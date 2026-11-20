@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { farmers, staffProfiles, user } from "@/lib/db/schema";
-import { getSession, requireAuth } from "@/lib/session";
+import { getSession, requireAuthAndRoles } from "@/lib/session";
 import { profileUpdateSchema } from "@/server/validators";
 import { createApiResponse, handleApiError } from "@/lib/http";
 import { z } from "zod";
@@ -72,7 +72,11 @@ export async function GET() {
 
 export async function PATCH(request: Request) {
   try {
-    const { user: sessionUser } = await requireAuth();
+    const session = await getSession();
+    if (!session?.user) {
+      return handleApiError(new Error("UNAUTHORIZED"));
+    }
+    const sessionUser = session.user;
     const body = await request.json();
 
     const parsed = profileUpdateSchema.safeParse(body);

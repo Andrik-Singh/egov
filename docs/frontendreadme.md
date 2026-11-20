@@ -3,7 +3,7 @@
 This document tracks frontend work for the Disease Reporting and Early Warning System.
 
 ## Last Updated
-`2026-11-20` - Step 1A: UI Foundation completed
+`2026-11-20` - Step 2 completed, Step 3 in progress
 
 ## Completed Work
 
@@ -57,8 +57,21 @@ src/
 │   ├── globals.css         # Tailwind + theme tokens
 │   ├── error.tsx           # Global error page
 │   ├── not-found.tsx       # Global not-found page
+│   ├── forbidden/          # 403 page
+│   ├── login/              # Sign-in page
+│   ├── my/                 # Personal info (farmer profile, settings)
+│   │   ├── page.tsx        # Personal info dashboard
+│   │   └── layout.tsx      # Farmer-gated layout
+│   ├── me/                 # Authenticated user area (any role)
+│   │   └── layout.tsx      # Auth-gated layout
+│   ├── office/             # Office staff area
+│   ├── lab/                # Laboratory area
+│   ├── scientist/          # Scientist area
+│   ├── admin/              # Admin area
+│   ├── farmer/             # Farmer management (for office users)
+│   │   └── page.tsx        # Farmer list/detail (not yet implemented)
 │   ├── api/                # API routes
-│   └── [locale]/           # Locale routes (removed - using simpler routing)
+│   └── [locale]/           # (removed - using simpler routing)
 ├── components/
 │   ├── ui/                 # shadcn components (installed)
 │   ├── shared/             # Shared component wrappers
@@ -87,10 +100,34 @@ Key translation paths used:
 - `errors.*` - Error messages
 
 ## Build Status
-- ✅ TypeScript: passes with no errors
-- ✅ Lint: passes (pre-existing issues fixed)
-- ✅ Build: compiles successfully
-- ✅ Tests: 129 tests passing
+- ✅ Tests: **132 passing**
+- ⚠️ TypeScript: Backend files need updates (`session.ts` exports, `services/admin.ts`, `services/farmer.ts`)
+- ⚠️ Lint: Minor formatting issues, unused locale variable in admin layout
+
+## Recent Changes (Steps 1-2)
+
+### Authentication & Authorization
+- Fixed import patterns: `requireAuth` → `requireAuthAndRoles`
+- Added helper functions in actions: `requireAdmin()`, `requireFarmer()`, `requireOfficeOrAdmin()`
+- All layouts now properly guard routes with role checks
+
+### Role-Based Layouts
+- `/my` - Farmer-gated layout (personal profile/settings)
+- `/me` - Any authenticated user
+- `/office` - Office staff only
+- `/lab` - Laboratory staff only
+- `/scientist` - Scientist only
+- `/admin` - Admin only
+
+### API Routes Updated
+- All admin routes now use `getSession()` + `getRoles()` pattern
+- All farmer routes support office + admin roles
+- Server actions return data directly (not Response) for server components
+
+### Directory Structure Update
+- **`/complete-profile` REMOVED** - Redundant with phone sign-up flow
+- **`/my`** - Now personal info (farmer profile, settings)
+- **`/farmer`** - Farmer directory/list (for office users, not yet implemented)
 
 ## Frontend Skill Reference
 See `docs/FRONTENDSKIL.md` for development guidelines:

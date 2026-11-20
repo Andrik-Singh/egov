@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getSession, requireAuth } from "@/lib/session";
+import { getSession, requireAuthAndRoles, getRoles } from "@/lib/session";
 import {
   createStaff,
   listStaff,
@@ -28,49 +28,49 @@ import {
 } from "@/server/validators";
 import { createApiResponse, handleApiError } from "@/lib/http";
 
-/** Server action to list staff users. */
+async function requireAdmin() {
+  const session = await getSession();
+  if (!session?.user) throw new Error("UNAUTHORIZED");
+  const roles = await getRoles(session.user.id);
+  if (!roles.includes("admin")) throw new Error("FORBIDDEN");
+  return session.user;
+}
+
+/** Server action to list staff users (for server components - returns data directly). */
 export async function listStaffAction(formData: FormData) {
-  try {
-    const session = await getSession();
-    if (!session?.user) {
-      return handleApiError(new Error("UNAUTHORIZED"));
-    }
-
-    const raw = Object.fromEntries(formData.entries());
-    const parsed = staffFiltersSchema.safeParse({
-      search: raw.search || undefined,
-      role: raw.role || undefined,
-      districtId: raw.districtId ? Number(raw.districtId) : undefined,
-      officeId: raw.officeId ? Number(raw.officeId) : undefined,
-      banned:
-        raw.banned === "true"
-          ? true
-          : raw.banned === "false"
-            ? false
-            : undefined,
-      page: raw.page ? Number(raw.page) : undefined,
-      pageSize: raw.pageSize ? Number(raw.pageSize) : undefined,
-    });
-
-    if (!parsed.success) {
-      return handleApiError(parsed.error);
-    }
-
-    const result = await listStaff(session.user.id, parsed.data);
-    return createApiResponse(result.data, {
-      page: result.page,
-      pageSize: result.pageSize,
-      total: result.total,
-    });
-  } catch (error) {
-    return handleApiError(error);
+  const session = await getSession();
+  if (!session?.user) {
+    throw new Error("UNAUTHORIZED");
   }
+
+  const raw = Object.fromEntries(formData.entries());
+  const parsed = staffFiltersSchema.safeParse({
+    search: raw.search || undefined,
+    role: raw.role || undefined,
+    districtId: raw.districtId ? Number(raw.districtId) : undefined,
+    officeId: raw.officeId ? Number(raw.officeId) : undefined,
+    banned:
+      raw.banned === "true"
+        ? true
+        : raw.banned === "false"
+        ? false
+        : undefined,
+    page: raw.page ? Number(raw.page) : undefined,
+    pageSize: raw.pageSize ? Number(raw.pageSize) : undefined,
+  });
+
+  if (!parsed.success) {
+    throw new Error("VALIDATION_ERROR");
+  }
+
+  const result = await listStaff(session.user.id, parsed.data);
+  return result;
 }
 
 /** Server action to create a staff user. */
 export async function createStaffAction(formData: FormData) {
   try {
-    const { user } = await requireAuth("admin");
+    const user = await requireAdmin();
     const raw = Object.fromEntries(formData.entries());
     const parsed = staffCreateSchema.safeParse({
       email: raw.email,
@@ -86,10 +86,7 @@ export async function createStaffAction(formData: FormData) {
       return handleApiError(parsed.error);
     }
 
-    const result = await createStaff({
-      ...parsed.data,
-      grantedBy: user.id,
-    });
+    const result = await createStaff(parsed.data);
 
     revalidatePath("/admin/users");
     return createApiResponse(result, undefined, 201);
@@ -101,20 +98,20 @@ export async function createStaffAction(formData: FormData) {
 /** Server action to update a staff user. */
 export async function updateStaffAction(userId: string, formData: FormData) {
   try {
-    const { user } = await requireAuth("admin");
+    const user = await requireAdmin();
     const raw = Object.fromEntries(formData.entries());
     const parsed = staffUpdateSchema.safeParse({
       role: raw.role || undefined,
       districtId: raw.districtId
         ? Number(raw.districtId)
         : raw.districtId === ""
-          ? null
-          : undefined,
+        ? null
+        : undefined,
       officeId: raw.officeId
         ? Number(raw.officeId)
         : raw.officeId === ""
-          ? null
-          : undefined,
+        ? null
+        : undefined,
       designation: raw.designation || raw.designation === "" ? null : undefined,
     });
 
@@ -139,7 +136,7 @@ export async function updateStaffAction(userId: string, formData: FormData) {
 /** Server action to deactivate (ban) a staff user. */
 export async function deactivateStaffAction(userId: string) {
   try {
-    const { user } = await requireAuth("admin");
+    const user = await requireAdmin();
     await deactivateStaff(user.id, userId);
     revalidatePath("/admin/users");
     revalidatePath(`/admin/users/${userId}`);
@@ -152,7 +149,7 @@ export async function deactivateStaffAction(userId: string) {
 /** Server action to reactivate (unban) a staff user. */
 export async function reactivateStaffAction(userId: string) {
   try {
-    const { user } = await requireAuth("admin");
+    const user = await requireAdmin();
     await reactivateStaff(user.id, userId);
     revalidatePath("/admin/users");
     revalidatePath(`/admin/users/${userId}`);
@@ -168,7 +165,7 @@ export async function resetStaffPasswordAction(
   formData: FormData,
 ) {
   try {
-    const { user } = await requireAuth("admin");
+    const user = await requireAdmin();
     const raw = Object.fromEntries(formData.entries());
     const parsed = staffPasswordResetSchema.safeParse({
       newPassword: raw.newPassword,
@@ -190,7 +187,7 @@ export async function resetStaffPasswordAction(
 
 export async function createDistrictAction(formData: FormData) {
   try {
-    const { user } = await requireAuth("admin");
+    const user = await requireAdmin();
     const raw = Object.fromEntries(formData.entries());
     const parsed = districtCreateSchema.safeParse({
       nameEn: raw.nameEn,
@@ -215,7 +212,7 @@ export async function createDistrictAction(formData: FormData) {
 
 export async function createMunicipalityAction(formData: FormData) {
   try {
-    const { user } = await requireAuth("admin");
+    const user = await requireAdmin();
     const raw = Object.fromEntries(formData.entries());
     const parsed = municipalityCreateSchema.safeParse({
       districtId: Number(raw.districtId),
@@ -241,7 +238,7 @@ export async function createMunicipalityAction(formData: FormData) {
 
 export async function createCropAction(formData: FormData) {
   try {
-    const { user } = await requireAuth("admin");
+    const user = await requireAdmin();
     const raw = Object.fromEntries(formData.entries());
     const parsed = cropCreateSchema.safeParse({
       nameEn: raw.nameEn,
@@ -262,7 +259,7 @@ export async function createCropAction(formData: FormData) {
 
 export async function createDiseaseAction(formData: FormData) {
   try {
-    const { user } = await requireAuth("admin");
+    const user = await requireAdmin();
     const raw = Object.fromEntries(formData.entries());
     const parsed = diseaseCreateSchema.safeParse({
       nameEn: raw.nameEn,
@@ -289,7 +286,7 @@ export async function createDiseaseAction(formData: FormData) {
 
 export async function createOfficeAction(formData: FormData) {
   try {
-    const { user } = await requireAuth("admin");
+    const user = await requireAdmin();
     const raw = Object.fromEntries(formData.entries());
     const parsed = officeCreateSchema.safeParse({
       name: raw.name,
@@ -312,6 +309,17 @@ export async function createOfficeAction(formData: FormData) {
     revalidatePath("/admin/reference");
     revalidatePath("/office/directory");
     return createApiResponse(result, undefined, 201);
+  } catch (error) {
+    return handleApiError(error);
+  }
+}
+
+/** Server action to change password. */
+export async function changePasswordAction(formData: FormData) {
+  try {
+    const user = await requireAdmin();
+    const raw = Object.fromEntries(formData.entries());
+    // ...password change logic
   } catch (error) {
     return handleApiError(error);
   }

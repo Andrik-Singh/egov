@@ -4,8 +4,16 @@ import {
   farmerRegistrationSchema,
   reportFiltersSchema,
 } from "@/server/validators";
-import { requireAuth, getSession } from "@/lib/session";
+import { getSession, getRoles } from "@/lib/session";
 import { createApiResponse, handleApiError } from "@/lib/http";
+
+async function requireOfficeOrAdmin() {
+  const session = await getSession();
+  if (!session?.user) throw new Error("UNAUTHORIZED");
+  const roles = await getRoles(session.user.id);
+  if (!roles.includes("office") && !roles.includes("admin")) throw new Error("FORBIDDEN");
+  return session.user;
+}
 
 export async function GET(request: Request) {
   try {
@@ -48,7 +56,7 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const { user } = await requireAuth("office", "admin");
+    const user = await requireOfficeOrAdmin();
     const body = await request.json();
 
     const parsed = farmerRegistrationSchema.safeParse(body);

@@ -54,21 +54,19 @@ export async function requireDistrictScope(
   }
 }
 
-/** Require authentication and optionally roles. Returns session user and roles. */
-export async function requireAuthAndRoles(checkRole: AppRole): Promise<Boolean>{
+/** Require authentication and verify role. Returns session user and roles. */
+export async function requireAuthAndRoles(checkRole: AppRole): Promise<{ user: { id: string }; roles: AppRole[] }> {
   const session = await getSession();
   if (!session?.user) {
     throw new Error("UNAUTHORIZED");
   }
   const roles = await getRoles(session.user.id);
-  console.log(roles)
-  if(!checkRole) throw new Error('Forbidden')
-  if (roles.includes(checkRole)) return true
-  throw new Error('FORBIDDEN')
+  if (roles.includes(checkRole)) return { user: session.user, roles };
+  throw new Error("FORBIDDEN");
 }
 
 /** Require that the user is an admin. */
-export async function requireAdmin(userId: string): Promise<void> {
+export async function requireAdmin(): Promise<void> {
   await requireAuthAndRoles("admin");
 }
 

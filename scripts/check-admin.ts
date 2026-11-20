@@ -6,9 +6,9 @@ import { eq } from "drizzle-orm";
 
 async function check() {
   const adminRoles = await db
-    .select({ userId: userRoles.userId, role: userRoles.role })
+    .select({ userId: userRoles.userId, role: userRoles.roles })
     .from(userRoles)
-    .where(eq(userRoles.role, "admin"));
+    .where(eq(userRoles.roles, "admin"));
 
   for (const ar of adminRoles) {
     const u = await db

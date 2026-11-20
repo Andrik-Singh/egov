@@ -1,7 +1,15 @@
 import { createApiResponse, handleApiError } from "@/lib/http";
-import { getSession, requireAuth } from "@/lib/session";
+import { getSession, getRoles } from "@/lib/session";
 import { staffCreateSchema, staffFiltersSchema } from "@/server/validators";
 import { createStaff, listStaff } from "@/server/services/admin";
+
+async function requireAdmin() {
+  const session = await getSession();
+  if (!session?.user) throw new Error("UNAUTHORIZED");
+  const roles = await getRoles(session.user.id);
+  if (!roles.includes("admin")) throw new Error("FORBIDDEN");
+  return session.user;
+}
 
 export async function GET(request: Request) {
   try {
@@ -49,7 +57,7 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const { user } = await requireAuth("admin");
+    const user = await requireAdmin();
     const body = await request.json();
 
     const parsed = staffCreateSchema.safeParse(body);
@@ -57,10 +65,7 @@ export async function POST(request: Request) {
       return handleApiError(parsed.error);
     }
 
-    const result = await createStaff({
-      ...parsed.data,
-      grantedBy: user.id,
-    });
+    const result = await createStaff(parsed.data);
 
     return createApiResponse(result, undefined, 201);
   } catch (error) {

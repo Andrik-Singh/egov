@@ -8,7 +8,7 @@ import {
   municipalities,
 } from "@/lib/db/schema/business-schema";
 import { user } from "@/lib/db/schema/auth-schema";
-import { requireRole, requireDistrictScope, getRoles } from "@/lib/session";
+import {  requireDistrictScope, getRoles } from "@/lib/session";
 import type { AppRole } from "@/lib/permissions";
 
 /** Result shape for farmer list. */

@@ -11,8 +11,8 @@ import {
 } from "@/lib/db/schema/business-schema";
 import { user } from "@/lib/db/schema/auth-schema";
 import { auth } from "@/lib/auth";
-import { requireRole } from "@/lib/session";
 import type { AppRole } from "@/lib/permissions";
+import { requireAdmin, requireAuthAndRoles } from "@/lib/session";
 
 /** Result shape for staff list. */
 export type StaffListItem = {
@@ -60,7 +60,7 @@ export async function listStaff(
   requesterId: string,
   filters: StaffFilters = {},
 ): Promise<PaginatedStaff> {
-  await requireRole(requesterId, "admin");
+  await requireAuthAndRoles("admin");
 
   const page = filters.page ?? 1;
   const pageSize = filters.pageSize ?? 20;
@@ -204,10 +204,9 @@ export async function createStaff(data: {
   districtId?: number;
   officeId?: number;
   designation?: string;
-  grantedBy: string;
 }): Promise<{ userId: string }> {
   // Verify requester is admin
-  await requireRole(data.grantedBy, "admin");
+  await requireAuthAndRoles("admin");
 
   // Create user via Better Auth admin API
   // The admin plugin expects `data` object for custom fields
@@ -252,7 +251,7 @@ export async function updateStaff(data: {
   officeId?: number | null;
   designation?: string | null;
 }): Promise<void> {
-  await requireRole(data.requesterId, "admin");
+  await requireAuthAndRoles("admin");
 
   // Update role if provided
   if (data.role) {
@@ -263,8 +262,7 @@ export async function updateStaff(data: {
       .insert(userRoles)
       .values({
         userId: data.userId,
-        role: data.role,
-        grantedBy: data.requesterId,
+        roles: data.role,
       })
       .onConflictDoNothing();
   }
@@ -291,7 +289,7 @@ export async function deactivateStaff(
   requesterId: string,
   userId: string,
 ): Promise<void> {
-  await requireRole(requesterId, "admin");
+  await requireAdmin();
   await (auth.api as any).admin.banUser({
     body: { userId },
   });
@@ -304,7 +302,7 @@ export async function reactivateStaff(
   requesterId: string,
   userId: string,
 ): Promise<void> {
-  await requireRole(requesterId, "admin");
+  await requireAdmin();
   await (auth.api as any).admin.unbanUser({
     body: { userId },
   });
@@ -319,7 +317,7 @@ export async function resetStaffPassword(
   userId: string,
   newPassword: string,
 ): Promise<void> {
-  await requireRole(requesterId, "admin");
+  await requireAdmin();
 
   // Set new password - the admin plugin's setUserPassword endpoint
   await (auth.api as any).admin.setUserPassword({
@@ -340,7 +338,7 @@ export async function createDistrict(data: {
   nameNe?: string;
   province: string;
 }): Promise<{ districtId: number }> {
-  await requireRole(data.requesterId, "admin");
+  await requireAdmin();
   const result = await db
     .insert(districts)
     .values({
@@ -363,7 +361,7 @@ export async function createMunicipality(data: {
     | "municipality"
     | "rural_municipality";
 }): Promise<{ municipalityId: number }> {
-  await requireRole(data.requesterId, "admin");
+  await requireAdmin();
   const result = await db
     .insert(municipalities)
     .values({
@@ -381,7 +379,7 @@ export async function createCrop(data: {
   nameEn: string;
   nameNe?: string;
 }): Promise<{ cropId: number }> {
-  await requireRole(data.requesterId, "admin");
+  await requireAdmin();
   const result = await db
     .insert(crops)
     .values({
@@ -406,7 +404,7 @@ export async function createDisease(data: {
     | "unknown";
   description?: string;
 }): Promise<{ diseaseId: number }> {
-  await requireRole(data.requesterId, "admin");
+  await requireAdmin();
   const result = await db
     .insert(diseases)
     .values({
@@ -431,7 +429,7 @@ export async function createOffice(data: {
   email?: string;
   address?: string;
 }): Promise<{ officeId: number }> {
-  await requireRole(data.requesterId, "admin");
+  await requireAdmin();
   const result = await db
     .insert(agriOffices)
     .values({

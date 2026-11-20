@@ -1,5 +1,5 @@
 import { createApiResponse, handleApiError } from "@/lib/http";
-import { requireAuth } from "@/lib/session";
+import { getSession, getRoles } from "@/lib/session";
 import {
   staffPasswordResetSchema,
   staffUpdateSchema,
@@ -11,12 +11,20 @@ import {
   updateStaff,
 } from "@/server/services/admin";
 
+async function requireAdmin() {
+  const session = await getSession();
+  if (!session?.user) throw new Error("UNAUTHORIZED");
+  const roles = await getRoles(session.user.id);
+  if (!roles.includes("admin")) throw new Error("FORBIDDEN");
+  return session.user;
+}
+
 export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    const { user } = await requireAuth("admin");
+    const user = await requireAdmin();
     const { id } = await params;
     const body = await request.json();
 
@@ -52,7 +60,7 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    const { user } = await requireAuth("admin");
+    const user = await requireAdmin();
     const { id } = await params;
     await deactivateStaff(user.id, id);
     return createApiResponse({ success: true });
@@ -66,7 +74,7 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    const { user } = await requireAuth("admin");
+    const user = await requireAdmin();
     const { id } = await params;
     await reactivateStaff(user.id, id);
     return createApiResponse({ success: true });

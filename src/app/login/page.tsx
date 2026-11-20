@@ -22,7 +22,7 @@ export function LoginPage() {
 
   const [activeTab, setActiveTab] = React.useState<"email" | "phone">("email");
   const [isLoading, setIsLoading] = React.useState(false);
-  const [error, setError] = React.useState<string | null>(null);
+  const [error, setError] = React.useState<string | undefined>(undefined);
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [phone, setPhone] = React.useState("");
@@ -45,7 +45,7 @@ export function LoginPage() {
   const handleEmailSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    setError(null);
+    setError(undefined);
 
     try {
       const { error } = await authClient.signIn.email({ email, password });
@@ -70,7 +70,7 @@ export function LoginPage() {
     }
 
     setIsLoading(true);
-    setError(null);
+    setError(undefined);
 
     try {
       const { error } = await authClient.phoneNumber.sendOtp({ phoneNumber: normalized });
@@ -94,7 +94,7 @@ export function LoginPage() {
     const normalized = normalizePhone(phone);
 
     setIsLoading(true);
-    setError(null);
+    setError(undefined);
 
     try {
       const { error, data } = await authClient.phoneNumber.verify({
@@ -148,7 +148,7 @@ export function LoginPage() {
           value={activeTab}
           onValueChange={(v) => {
             setActiveTab(v as "email" | "phone");
-            setError(null);
+            setError(undefined);
             setOtpSent(false);
             setOtp("");
             setAttemptsRemaining(3);

@@ -1,6 +1,6 @@
 "use server";
 
-import { getSession, requireAuth } from "@/lib/session";
+import { getSession, requireAuthAndRoles, getRoles } from "@/lib/session";
 import {
   registerFarmer,
   listFarmers,
@@ -16,7 +16,11 @@ import { revalidatePath } from "next/cache";
 
 /** Register a farmer (office-assisted). */
 export async function registerFarmerAction(formData: FormData) {
-  const { user, roles } = await requireAuth("office", "admin");
+  const session = await getSession();
+  if (!session?.user) throw new Error("UNAUTHORIZED");
+  const roles = await getRoles(session.user.id);
+  if (!roles.includes("office") && !roles.includes("admin")) throw new Error("FORBIDDEN");
+  const user = session.user;
 
   const rawData = {
     fullName: formData.get("fullName") as string,
@@ -160,7 +164,11 @@ export async function updateFarmerAction(farmerId: number, formData: FormData) {
 
 /** Link a user account to a farmer. */
 export async function linkUserToFarmerAction(farmerId: number, userId: string) {
-  const { user: requester, roles } = await requireAuth("office", "admin");
+  const session = await getSession();
+  if (!session?.user) throw new Error("UNAUTHORIZED");
+  const roles = await getRoles(session.user.id);
+  if (!roles.includes("office") && !roles.includes("admin")) throw new Error("FORBIDDEN");
+  const requester = session.user;
 
   try {
     await linkUserToFarmer(requester.id, farmerId, userId);

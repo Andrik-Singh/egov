@@ -22,9 +22,11 @@ async function LocaleInitializerWrapper({
   );
 }
 
+type RootLayoutProps = { children: React.ReactNode };
+
 export default function RootLayout({
   children,
-}: LayoutProps<"/">) {
+}: RootLayoutProps) {
   return (
     <html lang={defaultLocale} suppressHydrationWarning>
       <body className="min-h-full flex flex-col">

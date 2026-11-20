@@ -2,15 +2,13 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { Footer } from "@/components/shared/footer";
 import { requireAuthAndRoles } from "@/lib/session";
-import { getCookieLocale } from "@/lib/i18n";
 import Header from "@/components/shared/header";
+
 async function AdminLayoutContent({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const locale = await getCookieLocale();
-
   return (
     <div className="flex flex-col min-h-screen">
       <Header />

@@ -1,11 +1,19 @@
 import { createApiResponse, handleApiError } from "@/lib/http";
-import { requireAuth } from "@/lib/session";
+import { getSession, getRoles } from "@/lib/session";
 import { districtCreateSchema } from "@/server/validators";
 import { createDistrict } from "@/server/services/admin";
 
+async function requireAdmin() {
+  const session = await getSession();
+  if (!session?.user) throw new Error("UNAUTHORIZED");
+  const roles = await getRoles(session.user.id);
+  if (!roles.includes("admin")) throw new Error("FORBIDDEN");
+  return session.user;
+}
+
 export async function POST(request: Request) {
   try {
-    const { user } = await requireAuth("admin");
+    const user = await requireAdmin();
     const body = await request.json();
 
     const parsed = districtCreateSchema.safeParse(body);

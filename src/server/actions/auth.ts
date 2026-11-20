@@ -1,15 +1,23 @@
 "use server";
 
-import { getSession, requireAuth } from "@/lib/session";
+import { getSession, requireAuthAndRoles, getRoles } from "@/lib/session";
 import { completeFarmerProfile } from "@/server/services/auth";
 import { revalidatePath } from "next/cache";
+
+async function requireFarmer() {
+  const session = await getSession();
+  if (!session?.user) throw new Error("UNAUTHORIZED");
+  const roles = await getRoles(session.user.id);
+  if (!roles.includes("farmer")) throw new Error("FORBIDDEN");
+  return session.user;
+}
 
 export async function completeFarmerProfileAction(data: {
   fullName: string;
   districtId: number;
   municipalityId?: number;
 }) {
-  const { user } = await requireAuth("farmer");
+  const user = await requireFarmer();
 
   try {
     const result = await completeFarmerProfile(user.id, data);
