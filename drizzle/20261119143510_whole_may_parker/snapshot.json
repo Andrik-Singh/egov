@@ -1,0 +1,5592 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "3d9bb148-0a62-486c-9275-06b33e913ae7",
+  "prevIds": ["7736da1a-a2e7-4051-b8d4-330c1ffec84e"],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": ["enum", "public", "app_role"],
+      "writes": [
+        "s|enum|public.app_role",
+        "n|enum|public.app_role",
+        "e|enum|public.app_role",
+        "n|type|public.app_role"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": ["enum", "public", "report_channel"],
+      "writes": [
+        "s|enum|public.report_channel",
+        "n|enum|public.report_channel",
+        "e|enum|public.report_channel",
+        "n|type|public.report_channel"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": ["enum", "public", "farmer_status"],
+      "writes": [
+        "s|enum|public.farmer_status",
+        "n|enum|public.farmer_status",
+        "e|enum|public.farmer_status",
+        "n|type|public.farmer_status"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": ["enum", "public", "language"],
+      "writes": [
+        "s|enum|public.language",
+        "n|enum|public.language",
+        "e|enum|public.language",
+        "n|type|public.language"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": ["enum", "public", "municipality_type"],
+      "writes": [
+        "s|enum|public.municipality_type",
+        "n|enum|public.municipality_type",
+        "e|enum|public.municipality_type",
+        "n|type|public.municipality_type"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": ["enum", "public", "office_level"],
+      "writes": [
+        "s|enum|public.office_level",
+        "n|enum|public.office_level",
+        "e|enum|public.office_level",
+        "n|type|public.office_level"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": ["enum", "public", "pathogen_type"],
+      "writes": [
+        "s|enum|public.pathogen_type",
+        "n|enum|public.pathogen_type",
+        "e|enum|public.pathogen_type",
+        "n|type|public.pathogen_type"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": ["enum", "public", "query_status"],
+      "writes": [
+        "s|enum|public.query_status",
+        "n|enum|public.query_status",
+        "e|enum|public.query_status",
+        "n|type|public.query_status"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": ["enum", "public", "report_status"],
+      "writes": [
+        "s|enum|public.report_status",
+        "n|enum|public.report_status",
+        "e|enum|public.report_status",
+        "n|type|public.report_status"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": ["enum", "public", "sample_status"],
+      "writes": [
+        "s|enum|public.sample_status",
+        "n|enum|public.sample_status",
+        "e|enum|public.sample_status",
+        "n|type|public.sample_status"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": ["enum", "public", "report_severity"],
+      "writes": [
+        "s|enum|public.report_severity",
+        "n|enum|public.report_severity",
+        "e|enum|public.report_severity",
+        "n|type|public.report_severity"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": ["enum", "public", "test_type"],
+      "writes": [
+        "s|enum|public.test_type",
+        "n|enum|public.test_type",
+        "e|enum|public.test_type",
+        "n|type|public.test_type"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "agri_offices"],
+      "writes": [
+        "s|tbl|public.agri_offices",
+        "n|tbl|public.agri_offices",
+        "e|tbl|public.agri_offices",
+        "n|rel|public.agri_offices",
+        "n|type|public.agri_offices",
+        "n|rel|public.agri_offices_pkey"
+      ],
+      "reads": ["n|sch|public", "n|enum|public.office_level"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "crop_disease_photos"],
+      "writes": [
+        "s|tbl|public.crop_disease_photos",
+        "n|tbl|public.crop_disease_photos",
+        "e|tbl|public.crop_disease_photos",
+        "n|rel|public.crop_disease_photos",
+        "n|type|public.crop_disease_photos",
+        "n|rel|public.crop_disease_photos_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "crop_diseases"],
+      "writes": [
+        "s|tbl|public.crop_diseases",
+        "n|tbl|public.crop_diseases",
+        "e|tbl|public.crop_diseases",
+        "n|rel|public.crop_diseases",
+        "n|type|public.crop_diseases",
+        "n|rel|public.crop_diseases_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "crop_photos"],
+      "writes": [
+        "s|tbl|public.crop_photos",
+        "n|tbl|public.crop_photos",
+        "e|tbl|public.crop_photos",
+        "n|rel|public.crop_photos",
+        "n|type|public.crop_photos",
+        "n|rel|public.crop_photos_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "crops"],
+      "writes": [
+        "s|tbl|public.crops",
+        "n|tbl|public.crops",
+        "e|tbl|public.crops",
+        "n|rel|public.crops",
+        "n|type|public.crops",
+        "n|rel|public.crops_pkey",
+        "n|rel|public.crops_name_en_key"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "disease_photos"],
+      "writes": [
+        "s|tbl|public.disease_photos",
+        "n|tbl|public.disease_photos",
+        "e|tbl|public.disease_photos",
+        "n|rel|public.disease_photos",
+        "n|type|public.disease_photos",
+        "n|rel|public.disease_photos_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "disease_reports"],
+      "writes": [
+        "s|tbl|public.disease_reports",
+        "n|tbl|public.disease_reports",
+        "e|tbl|public.disease_reports",
+        "n|rel|public.disease_reports",
+        "n|type|public.disease_reports",
+        "n|rel|public.disease_reports_pkey",
+        "n|rel|public.disease_reports_report_code_key"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.report_severity",
+        "n|enum|public.report_channel",
+        "n|enum|public.report_status"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "diseases"],
+      "writes": [
+        "s|tbl|public.diseases",
+        "n|tbl|public.diseases",
+        "e|tbl|public.diseases",
+        "n|rel|public.diseases",
+        "n|type|public.diseases",
+        "n|rel|public.diseases_pkey",
+        "n|rel|public.diseases_name_en_key"
+      ],
+      "reads": ["n|sch|public", "n|enum|public.pathogen_type"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "districts"],
+      "writes": [
+        "s|tbl|public.districts",
+        "n|tbl|public.districts",
+        "e|tbl|public.districts",
+        "n|rel|public.districts",
+        "n|type|public.districts",
+        "n|rel|public.districts_pkey",
+        "n|rel|public.districts_name_en_key"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "farmers"],
+      "writes": [
+        "s|tbl|public.farmers",
+        "n|tbl|public.farmers",
+        "e|tbl|public.farmers",
+        "n|rel|public.farmers",
+        "n|type|public.farmers",
+        "n|rel|public.farmers_pkey",
+        "n|rel|public.farmers_user_id_key"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.language",
+        "n|enum|public.farmer_status"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "lab_results"],
+      "writes": [
+        "s|tbl|public.lab_results",
+        "n|tbl|public.lab_results",
+        "e|tbl|public.lab_results",
+        "n|rel|public.lab_results",
+        "n|type|public.lab_results",
+        "n|rel|public.lab_results_pkey",
+        "n|rel|public.lab_results_sample_id_key"
+      ],
+      "reads": ["n|sch|public", "n|enum|public.test_type"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "municipalities"],
+      "writes": [
+        "s|tbl|public.municipalities",
+        "n|tbl|public.municipalities",
+        "e|tbl|public.municipalities",
+        "n|rel|public.municipalities",
+        "n|type|public.municipalities",
+        "n|rel|public.municipalities_pkey"
+      ],
+      "reads": ["n|sch|public", "n|enum|public.municipality_type"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "queries"],
+      "writes": [
+        "s|tbl|public.queries",
+        "n|tbl|public.queries",
+        "e|tbl|public.queries",
+        "n|rel|public.queries",
+        "n|type|public.queries",
+        "n|rel|public.queries_pkey"
+      ],
+      "reads": ["n|sch|public", "n|enum|public.query_status"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "query_messages"],
+      "writes": [
+        "s|tbl|public.query_messages",
+        "n|tbl|public.query_messages",
+        "e|tbl|public.query_messages",
+        "n|rel|public.query_messages",
+        "n|type|public.query_messages",
+        "n|rel|public.query_messages_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "report_photos"],
+      "writes": [
+        "s|tbl|public.report_photos",
+        "n|tbl|public.report_photos",
+        "e|tbl|public.report_photos",
+        "n|rel|public.report_photos",
+        "n|type|public.report_photos",
+        "n|rel|public.report_photos_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "sample_status_history"],
+      "writes": [
+        "s|tbl|public.sample_status_history",
+        "n|tbl|public.sample_status_history",
+        "e|tbl|public.sample_status_history",
+        "n|rel|public.sample_status_history",
+        "n|type|public.sample_status_history",
+        "n|rel|public.sample_status_history_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.sample_status",
+        "n|enum|public.sample_status"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "samples"],
+      "writes": [
+        "s|tbl|public.samples",
+        "n|tbl|public.samples",
+        "e|tbl|public.samples",
+        "n|rel|public.samples",
+        "n|type|public.samples",
+        "n|rel|public.samples_pkey",
+        "n|rel|public.samples_sample_code_key"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.test_type",
+        "n|enum|public.sample_status"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "staff_profiles"],
+      "writes": [
+        "s|tbl|public.staff_profiles",
+        "n|tbl|public.staff_profiles",
+        "e|tbl|public.staff_profiles",
+        "n|rel|public.staff_profiles",
+        "n|type|public.staff_profiles",
+        "n|rel|public.staff_profiles_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "user_roles"],
+      "writes": [
+        "s|tbl|public.user_roles",
+        "n|tbl|public.user_roles",
+        "e|tbl|public.user_roles",
+        "n|rel|public.user_roles",
+        "n|type|public.user_roles",
+        "n|rel|public.user_roles_pkey"
+      ],
+      "reads": ["n|sch|public", "n|enum|public.app_role"]
+    },
+    {
+      "statementType": "drop_table",
+      "statementTarget": ["table", "public", "test"],
+      "writes": [
+        "s|tbl|public.test",
+        "n|tbl|public.test",
+        "e|tbl|public.test",
+        "n|rel|public.test",
+        "n|type|public.test"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "user", "phone_number_verified"],
+      "writes": [
+        "s|col|public.user.phone_number_verified",
+        "n|col|public.user.phone_number_verified",
+        "e|col|public.user.phone_number_verified"
+      ],
+      "reads": ["n|tbl|public.user", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "user", "role"],
+      "writes": [
+        "s|col|public.user.role",
+        "n|col|public.user.role",
+        "e|col|public.user.role"
+      ],
+      "reads": ["n|tbl|public.user", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "user", "banned"],
+      "writes": [
+        "s|col|public.user.banned",
+        "n|col|public.user.banned",
+        "e|col|public.user.banned"
+      ],
+      "reads": ["n|tbl|public.user", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "user", "ban_reason"],
+      "writes": [
+        "s|col|public.user.ban_reason",
+        "n|col|public.user.ban_reason",
+        "e|col|public.user.ban_reason"
+      ],
+      "reads": ["n|tbl|public.user", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "user", "ban_expires"],
+      "writes": [
+        "s|col|public.user.ban_expires",
+        "n|col|public.user.ban_expires",
+        "e|col|public.user.ban_expires"
+      ],
+      "reads": ["n|tbl|public.user", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "user", "district"],
+      "writes": [
+        "s|col|public.user.district",
+        "n|col|public.user.district",
+        "e|col|public.user.district"
+      ],
+      "reads": ["n|tbl|public.user", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "session", "impersonated_by"],
+      "writes": [
+        "s|col|public.session.impersonated_by",
+        "n|col|public.session.impersonated_by",
+        "e|col|public.session.impersonated_by"
+      ],
+      "reads": ["n|tbl|public.session", "n|sch|public"]
+    },
+    {
+      "statementType": "add_unique",
+      "statementTarget": ["table", "public", "user"],
+      "writes": [
+        "s|uq|public.user.user_phone_number_key",
+        "n|uq|public.user.user_phone_number_key",
+        "e|uq|public.user.user_phone_number_key",
+        "n|con|public.user.user_phone_number_key",
+        "n|rel|public.user_phone_number_key"
+      ],
+      "reads": [
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.user.phone_number"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "disease_reports",
+        "ix_reports_farmer"
+      ],
+      "writes": [
+        "s|idx|public.ix_reports_farmer",
+        "n|idx|public.ix_reports_farmer",
+        "e|idx|public.ix_reports_farmer",
+        "n|rel|public.ix_reports_farmer"
+      ],
+      "reads": [
+        "n|tbl|public.disease_reports",
+        "n|sch|public",
+        "n|col|public.disease_reports.farmer_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "disease_reports",
+        "ix_reports_status"
+      ],
+      "writes": [
+        "s|idx|public.ix_reports_status",
+        "n|idx|public.ix_reports_status",
+        "e|idx|public.ix_reports_status",
+        "n|rel|public.ix_reports_status"
+      ],
+      "reads": [
+        "n|tbl|public.disease_reports",
+        "n|sch|public",
+        "n|col|public.disease_reports.status",
+        "n|col|public.disease_reports.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "public", "farmers", "ix_farmers_phone"],
+      "writes": [
+        "s|idx|public.ix_farmers_phone",
+        "n|idx|public.ix_farmers_phone",
+        "e|idx|public.ix_farmers_phone",
+        "n|rel|public.ix_farmers_phone"
+      ],
+      "reads": [
+        "n|tbl|public.farmers",
+        "n|sch|public",
+        "n|col|public.farmers.phone"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "public", "farmers", "ix_farmers_location"],
+      "writes": [
+        "s|idx|public.ix_farmers_location",
+        "n|idx|public.ix_farmers_location",
+        "e|idx|public.ix_farmers_location",
+        "n|rel|public.ix_farmers_location"
+      ],
+      "reads": [
+        "n|tbl|public.farmers",
+        "n|sch|public",
+        "n|col|public.farmers.district_id",
+        "n|col|public.farmers.municipality_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "sample_status_history",
+        "ix_hist_sample"
+      ],
+      "writes": [
+        "s|idx|public.ix_hist_sample",
+        "n|idx|public.ix_hist_sample",
+        "e|idx|public.ix_hist_sample",
+        "n|rel|public.ix_hist_sample"
+      ],
+      "reads": [
+        "n|tbl|public.sample_status_history",
+        "n|sch|public",
+        "n|col|public.sample_status_history.sample_id",
+        "n|col|public.sample_status_history.changed_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "public", "samples", "ix_samples_status"],
+      "writes": [
+        "s|idx|public.ix_samples_status",
+        "n|idx|public.ix_samples_status",
+        "e|idx|public.ix_samples_status",
+        "n|rel|public.ix_samples_status"
+      ],
+      "reads": [
+        "n|tbl|public.samples",
+        "n|sch|public",
+        "n|col|public.samples.status",
+        "n|col|public.samples.collected_on"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "user_roles",
+        "ix_user_roles_role"
+      ],
+      "writes": [
+        "s|idx|public.ix_user_roles_role",
+        "n|idx|public.ix_user_roles_role",
+        "e|idx|public.ix_user_roles_role",
+        "n|rel|public.ix_user_roles_role"
+      ],
+      "reads": [
+        "n|tbl|public.user_roles",
+        "n|sch|public",
+        "n|col|public.user_roles.role"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "agri_offices"],
+      "writes": [
+        "s|fk|public.agri_offices.agri_offices_district_id_districts_district_id_fkey",
+        "n|fk|public.agri_offices.agri_offices_district_id_districts_district_id_fkey",
+        "e|fk|public.agri_offices.agri_offices_district_id_districts_district_id_fkey",
+        "n|con|public.agri_offices.agri_offices_district_id_districts_district_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.agri_offices",
+        "n|sch|public",
+        "n|tbl|public.districts",
+        "n|sch|public",
+        "n|col|public.agri_offices.district_id",
+        "n|col|public.districts.district_id",
+        "e|uniqueness|public.districts.district_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "agri_offices"],
+      "writes": [
+        "s|fk|public.agri_offices.agri_offices_hqr6dthlpRFa_fkey",
+        "n|fk|public.agri_offices.agri_offices_hqr6dthlpRFa_fkey",
+        "e|fk|public.agri_offices.agri_offices_hqr6dthlpRFa_fkey",
+        "n|con|public.agri_offices.agri_offices_hqr6dthlpRFa_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.agri_offices",
+        "n|sch|public",
+        "n|tbl|public.municipalities",
+        "n|sch|public",
+        "n|col|public.agri_offices.municipality_id",
+        "n|col|public.municipalities.municipality_id",
+        "e|uniqueness|public.municipalities.municipality_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "crop_disease_photos"],
+      "writes": [
+        "s|fk|public.crop_disease_photos.crop_disease_photos_crop_id_crops_crop_id_fkey",
+        "n|fk|public.crop_disease_photos.crop_disease_photos_crop_id_crops_crop_id_fkey",
+        "e|fk|public.crop_disease_photos.crop_disease_photos_crop_id_crops_crop_id_fkey",
+        "n|con|public.crop_disease_photos.crop_disease_photos_crop_id_crops_crop_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.crop_disease_photos",
+        "n|sch|public",
+        "n|tbl|public.crops",
+        "n|sch|public",
+        "n|col|public.crop_disease_photos.crop_id",
+        "n|col|public.crops.crop_id",
+        "e|uniqueness|public.crops.crop_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "crop_disease_photos"],
+      "writes": [
+        "s|fk|public.crop_disease_photos.crop_disease_photos_disease_id_diseases_disease_id_fkey",
+        "n|fk|public.crop_disease_photos.crop_disease_photos_disease_id_diseases_disease_id_fkey",
+        "e|fk|public.crop_disease_photos.crop_disease_photos_disease_id_diseases_disease_id_fkey",
+        "n|con|public.crop_disease_photos.crop_disease_photos_disease_id_diseases_disease_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.crop_disease_photos",
+        "n|sch|public",
+        "n|tbl|public.diseases",
+        "n|sch|public",
+        "n|col|public.crop_disease_photos.disease_id",
+        "n|col|public.diseases.disease_id",
+        "e|uniqueness|public.diseases.disease_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "crop_diseases"],
+      "writes": [
+        "s|fk|public.crop_diseases.crop_diseases_crop_id_crops_crop_id_fkey",
+        "n|fk|public.crop_diseases.crop_diseases_crop_id_crops_crop_id_fkey",
+        "e|fk|public.crop_diseases.crop_diseases_crop_id_crops_crop_id_fkey",
+        "n|con|public.crop_diseases.crop_diseases_crop_id_crops_crop_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.crop_diseases",
+        "n|sch|public",
+        "n|tbl|public.crops",
+        "n|sch|public",
+        "n|col|public.crop_diseases.crop_id",
+        "n|col|public.crops.crop_id",
+        "e|uniqueness|public.crops.crop_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "crop_diseases"],
+      "writes": [
+        "s|fk|public.crop_diseases.crop_diseases_disease_id_diseases_disease_id_fkey",
+        "n|fk|public.crop_diseases.crop_diseases_disease_id_diseases_disease_id_fkey",
+        "e|fk|public.crop_diseases.crop_diseases_disease_id_diseases_disease_id_fkey",
+        "n|con|public.crop_diseases.crop_diseases_disease_id_diseases_disease_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.crop_diseases",
+        "n|sch|public",
+        "n|tbl|public.diseases",
+        "n|sch|public",
+        "n|col|public.crop_diseases.disease_id",
+        "n|col|public.diseases.disease_id",
+        "e|uniqueness|public.diseases.disease_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "crop_photos"],
+      "writes": [
+        "s|fk|public.crop_photos.crop_photos_crop_id_crops_crop_id_fkey",
+        "n|fk|public.crop_photos.crop_photos_crop_id_crops_crop_id_fkey",
+        "e|fk|public.crop_photos.crop_photos_crop_id_crops_crop_id_fkey",
+        "n|con|public.crop_photos.crop_photos_crop_id_crops_crop_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.crop_photos",
+        "n|sch|public",
+        "n|tbl|public.crops",
+        "n|sch|public",
+        "n|col|public.crop_photos.crop_id",
+        "n|col|public.crops.crop_id",
+        "e|uniqueness|public.crops.crop_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "disease_photos"],
+      "writes": [
+        "s|fk|public.disease_photos.disease_photos_disease_id_diseases_disease_id_fkey",
+        "n|fk|public.disease_photos.disease_photos_disease_id_diseases_disease_id_fkey",
+        "e|fk|public.disease_photos.disease_photos_disease_id_diseases_disease_id_fkey",
+        "n|con|public.disease_photos.disease_photos_disease_id_diseases_disease_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.disease_photos",
+        "n|sch|public",
+        "n|tbl|public.diseases",
+        "n|sch|public",
+        "n|col|public.disease_photos.disease_id",
+        "n|col|public.diseases.disease_id",
+        "e|uniqueness|public.diseases.disease_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "disease_reports"],
+      "writes": [
+        "s|fk|public.disease_reports.disease_reports_farmer_id_farmers_farmer_id_fkey",
+        "n|fk|public.disease_reports.disease_reports_farmer_id_farmers_farmer_id_fkey",
+        "e|fk|public.disease_reports.disease_reports_farmer_id_farmers_farmer_id_fkey",
+        "n|con|public.disease_reports.disease_reports_farmer_id_farmers_farmer_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.disease_reports",
+        "n|sch|public",
+        "n|tbl|public.farmers",
+        "n|sch|public",
+        "n|col|public.disease_reports.farmer_id",
+        "n|col|public.farmers.farmer_id",
+        "e|uniqueness|public.farmers.farmer_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "disease_reports"],
+      "writes": [
+        "s|fk|public.disease_reports.disease_reports_entered_by_user_id_fkey",
+        "n|fk|public.disease_reports.disease_reports_entered_by_user_id_fkey",
+        "e|fk|public.disease_reports.disease_reports_entered_by_user_id_fkey",
+        "n|con|public.disease_reports.disease_reports_entered_by_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.disease_reports",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.disease_reports.entered_by",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "disease_reports"],
+      "writes": [
+        "s|fk|public.disease_reports.disease_reports_crop_id_crops_crop_id_fkey",
+        "n|fk|public.disease_reports.disease_reports_crop_id_crops_crop_id_fkey",
+        "e|fk|public.disease_reports.disease_reports_crop_id_crops_crop_id_fkey",
+        "n|con|public.disease_reports.disease_reports_crop_id_crops_crop_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.disease_reports",
+        "n|sch|public",
+        "n|tbl|public.crops",
+        "n|sch|public",
+        "n|col|public.disease_reports.crop_id",
+        "n|col|public.crops.crop_id",
+        "e|uniqueness|public.crops.crop_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "disease_reports"],
+      "writes": [
+        "s|fk|public.disease_reports.disease_reports_suspected_disease_id_diseases_disease_id_fkey",
+        "n|fk|public.disease_reports.disease_reports_suspected_disease_id_diseases_disease_id_fkey",
+        "e|fk|public.disease_reports.disease_reports_suspected_disease_id_diseases_disease_id_fkey",
+        "n|con|public.disease_reports.disease_reports_suspected_disease_id_diseases_disease_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.disease_reports",
+        "n|sch|public",
+        "n|tbl|public.diseases",
+        "n|sch|public",
+        "n|col|public.disease_reports.suspected_disease_id",
+        "n|col|public.diseases.disease_id",
+        "e|uniqueness|public.diseases.disease_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "disease_reports"],
+      "writes": [
+        "s|fk|public.disease_reports.disease_reports_district_id_districts_district_id_fkey",
+        "n|fk|public.disease_reports.disease_reports_district_id_districts_district_id_fkey",
+        "e|fk|public.disease_reports.disease_reports_district_id_districts_district_id_fkey",
+        "n|con|public.disease_reports.disease_reports_district_id_districts_district_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.disease_reports",
+        "n|sch|public",
+        "n|tbl|public.districts",
+        "n|sch|public",
+        "n|col|public.disease_reports.district_id",
+        "n|col|public.districts.district_id",
+        "e|uniqueness|public.districts.district_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "disease_reports"],
+      "writes": [
+        "s|fk|public.disease_reports.disease_reports_mU3O50P0GDP9_fkey",
+        "n|fk|public.disease_reports.disease_reports_mU3O50P0GDP9_fkey",
+        "e|fk|public.disease_reports.disease_reports_mU3O50P0GDP9_fkey",
+        "n|con|public.disease_reports.disease_reports_mU3O50P0GDP9_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.disease_reports",
+        "n|sch|public",
+        "n|tbl|public.municipalities",
+        "n|sch|public",
+        "n|col|public.disease_reports.municipality_id",
+        "n|col|public.municipalities.municipality_id",
+        "e|uniqueness|public.municipalities.municipality_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "disease_reports"],
+      "writes": [
+        "s|fk|public.disease_reports.disease_reports_assigned_to_user_id_fkey",
+        "n|fk|public.disease_reports.disease_reports_assigned_to_user_id_fkey",
+        "e|fk|public.disease_reports.disease_reports_assigned_to_user_id_fkey",
+        "n|con|public.disease_reports.disease_reports_assigned_to_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.disease_reports",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.disease_reports.assigned_to",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "farmers"],
+      "writes": [
+        "s|fk|public.farmers.farmers_user_id_user_id_fkey",
+        "n|fk|public.farmers.farmers_user_id_user_id_fkey",
+        "e|fk|public.farmers.farmers_user_id_user_id_fkey",
+        "n|con|public.farmers.farmers_user_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.farmers",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.farmers.user_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "farmers"],
+      "writes": [
+        "s|fk|public.farmers.farmers_district_id_districts_district_id_fkey",
+        "n|fk|public.farmers.farmers_district_id_districts_district_id_fkey",
+        "e|fk|public.farmers.farmers_district_id_districts_district_id_fkey",
+        "n|con|public.farmers.farmers_district_id_districts_district_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.farmers",
+        "n|sch|public",
+        "n|tbl|public.districts",
+        "n|sch|public",
+        "n|col|public.farmers.district_id",
+        "n|col|public.districts.district_id",
+        "e|uniqueness|public.districts.district_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "farmers"],
+      "writes": [
+        "s|fk|public.farmers.farmers_municipality_id_municipalities_municipality_id_fkey",
+        "n|fk|public.farmers.farmers_municipality_id_municipalities_municipality_id_fkey",
+        "e|fk|public.farmers.farmers_municipality_id_municipalities_municipality_id_fkey",
+        "n|con|public.farmers.farmers_municipality_id_municipalities_municipality_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.farmers",
+        "n|sch|public",
+        "n|tbl|public.municipalities",
+        "n|sch|public",
+        "n|col|public.farmers.municipality_id",
+        "n|col|public.municipalities.municipality_id",
+        "e|uniqueness|public.municipalities.municipality_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "farmers"],
+      "writes": [
+        "s|fk|public.farmers.farmers_registered_by_user_id_fkey",
+        "n|fk|public.farmers.farmers_registered_by_user_id_fkey",
+        "e|fk|public.farmers.farmers_registered_by_user_id_fkey",
+        "n|con|public.farmers.farmers_registered_by_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.farmers",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.farmers.registered_by",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "lab_results"],
+      "writes": [
+        "s|fk|public.lab_results.lab_results_sample_id_samples_sample_id_fkey",
+        "n|fk|public.lab_results.lab_results_sample_id_samples_sample_id_fkey",
+        "e|fk|public.lab_results.lab_results_sample_id_samples_sample_id_fkey",
+        "n|con|public.lab_results.lab_results_sample_id_samples_sample_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.lab_results",
+        "n|sch|public",
+        "n|tbl|public.samples",
+        "n|sch|public",
+        "n|col|public.lab_results.sample_id",
+        "n|col|public.samples.sample_id",
+        "e|uniqueness|public.samples.sample_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "lab_results"],
+      "writes": [
+        "s|fk|public.lab_results.lab_results_disease_id_diseases_disease_id_fkey",
+        "n|fk|public.lab_results.lab_results_disease_id_diseases_disease_id_fkey",
+        "e|fk|public.lab_results.lab_results_disease_id_diseases_disease_id_fkey",
+        "n|con|public.lab_results.lab_results_disease_id_diseases_disease_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.lab_results",
+        "n|sch|public",
+        "n|tbl|public.diseases",
+        "n|sch|public",
+        "n|col|public.lab_results.disease_id",
+        "n|col|public.diseases.disease_id",
+        "e|uniqueness|public.diseases.disease_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "lab_results"],
+      "writes": [
+        "s|fk|public.lab_results.lab_results_entered_by_user_id_fkey",
+        "n|fk|public.lab_results.lab_results_entered_by_user_id_fkey",
+        "e|fk|public.lab_results.lab_results_entered_by_user_id_fkey",
+        "n|con|public.lab_results.lab_results_entered_by_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.lab_results",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.lab_results.entered_by",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "lab_results"],
+      "writes": [
+        "s|fk|public.lab_results.lab_results_verified_by_user_id_fkey",
+        "n|fk|public.lab_results.lab_results_verified_by_user_id_fkey",
+        "e|fk|public.lab_results.lab_results_verified_by_user_id_fkey",
+        "n|con|public.lab_results.lab_results_verified_by_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.lab_results",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.lab_results.verified_by",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "lab_results"],
+      "writes": [
+        "s|fk|public.lab_results.lab_results_released_by_user_id_fkey",
+        "n|fk|public.lab_results.lab_results_released_by_user_id_fkey",
+        "e|fk|public.lab_results.lab_results_released_by_user_id_fkey",
+        "n|con|public.lab_results.lab_results_released_by_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.lab_results",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.lab_results.released_by",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "municipalities"],
+      "writes": [
+        "s|fk|public.municipalities.municipalities_district_id_districts_district_id_fkey",
+        "n|fk|public.municipalities.municipalities_district_id_districts_district_id_fkey",
+        "e|fk|public.municipalities.municipalities_district_id_districts_district_id_fkey",
+        "n|con|public.municipalities.municipalities_district_id_districts_district_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.municipalities",
+        "n|sch|public",
+        "n|tbl|public.districts",
+        "n|sch|public",
+        "n|col|public.municipalities.district_id",
+        "n|col|public.districts.district_id",
+        "e|uniqueness|public.districts.district_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "queries"],
+      "writes": [
+        "s|fk|public.queries.queries_farmer_id_farmers_farmer_id_fkey",
+        "n|fk|public.queries.queries_farmer_id_farmers_farmer_id_fkey",
+        "e|fk|public.queries.queries_farmer_id_farmers_farmer_id_fkey",
+        "n|con|public.queries.queries_farmer_id_farmers_farmer_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.queries",
+        "n|sch|public",
+        "n|tbl|public.farmers",
+        "n|sch|public",
+        "n|col|public.queries.farmer_id",
+        "n|col|public.farmers.farmer_id",
+        "e|uniqueness|public.farmers.farmer_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "queries"],
+      "writes": [
+        "s|fk|public.queries.queries_created_by_user_id_fkey",
+        "n|fk|public.queries.queries_created_by_user_id_fkey",
+        "e|fk|public.queries.queries_created_by_user_id_fkey",
+        "n|con|public.queries.queries_created_by_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.queries",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.queries.created_by",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "queries"],
+      "writes": [
+        "s|fk|public.queries.queries_report_id_disease_reports_report_id_fkey",
+        "n|fk|public.queries.queries_report_id_disease_reports_report_id_fkey",
+        "e|fk|public.queries.queries_report_id_disease_reports_report_id_fkey",
+        "n|con|public.queries.queries_report_id_disease_reports_report_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.queries",
+        "n|sch|public",
+        "n|tbl|public.disease_reports",
+        "n|sch|public",
+        "n|col|public.queries.report_id",
+        "n|col|public.disease_reports.report_id",
+        "e|uniqueness|public.disease_reports.report_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "queries"],
+      "writes": [
+        "s|fk|public.queries.queries_crop_id_crops_crop_id_fkey",
+        "n|fk|public.queries.queries_crop_id_crops_crop_id_fkey",
+        "e|fk|public.queries.queries_crop_id_crops_crop_id_fkey",
+        "n|con|public.queries.queries_crop_id_crops_crop_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.queries",
+        "n|sch|public",
+        "n|tbl|public.crops",
+        "n|sch|public",
+        "n|col|public.queries.crop_id",
+        "n|col|public.crops.crop_id",
+        "e|uniqueness|public.crops.crop_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "query_messages"],
+      "writes": [
+        "s|fk|public.query_messages.query_messages_query_id_queries_query_id_fkey",
+        "n|fk|public.query_messages.query_messages_query_id_queries_query_id_fkey",
+        "e|fk|public.query_messages.query_messages_query_id_queries_query_id_fkey",
+        "n|con|public.query_messages.query_messages_query_id_queries_query_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.query_messages",
+        "n|sch|public",
+        "n|tbl|public.queries",
+        "n|sch|public",
+        "n|col|public.query_messages.query_id",
+        "n|col|public.queries.query_id",
+        "e|uniqueness|public.queries.query_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "query_messages"],
+      "writes": [
+        "s|fk|public.query_messages.query_messages_sender_id_user_id_fkey",
+        "n|fk|public.query_messages.query_messages_sender_id_user_id_fkey",
+        "e|fk|public.query_messages.query_messages_sender_id_user_id_fkey",
+        "n|con|public.query_messages.query_messages_sender_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.query_messages",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.query_messages.sender_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "report_photos"],
+      "writes": [
+        "s|fk|public.report_photos.report_photos_report_id_disease_reports_report_id_fkey",
+        "n|fk|public.report_photos.report_photos_report_id_disease_reports_report_id_fkey",
+        "e|fk|public.report_photos.report_photos_report_id_disease_reports_report_id_fkey",
+        "n|con|public.report_photos.report_photos_report_id_disease_reports_report_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.report_photos",
+        "n|sch|public",
+        "n|tbl|public.disease_reports",
+        "n|sch|public",
+        "n|col|public.report_photos.report_id",
+        "n|col|public.disease_reports.report_id",
+        "e|uniqueness|public.disease_reports.report_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "sample_status_history"],
+      "writes": [
+        "s|fk|public.sample_status_history.sample_status_history_sample_id_samples_sample_id_fkey",
+        "n|fk|public.sample_status_history.sample_status_history_sample_id_samples_sample_id_fkey",
+        "e|fk|public.sample_status_history.sample_status_history_sample_id_samples_sample_id_fkey",
+        "n|con|public.sample_status_history.sample_status_history_sample_id_samples_sample_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.sample_status_history",
+        "n|sch|public",
+        "n|tbl|public.samples",
+        "n|sch|public",
+        "n|col|public.sample_status_history.sample_id",
+        "n|col|public.samples.sample_id",
+        "e|uniqueness|public.samples.sample_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "sample_status_history"],
+      "writes": [
+        "s|fk|public.sample_status_history.sample_status_history_changed_by_user_id_fkey",
+        "n|fk|public.sample_status_history.sample_status_history_changed_by_user_id_fkey",
+        "e|fk|public.sample_status_history.sample_status_history_changed_by_user_id_fkey",
+        "n|con|public.sample_status_history.sample_status_history_changed_by_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.sample_status_history",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.sample_status_history.changed_by",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "samples"],
+      "writes": [
+        "s|fk|public.samples.samples_report_id_disease_reports_report_id_fkey",
+        "n|fk|public.samples.samples_report_id_disease_reports_report_id_fkey",
+        "e|fk|public.samples.samples_report_id_disease_reports_report_id_fkey",
+        "n|con|public.samples.samples_report_id_disease_reports_report_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.samples",
+        "n|sch|public",
+        "n|tbl|public.disease_reports",
+        "n|sch|public",
+        "n|col|public.samples.report_id",
+        "n|col|public.disease_reports.report_id",
+        "e|uniqueness|public.disease_reports.report_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "samples"],
+      "writes": [
+        "s|fk|public.samples.samples_farmer_id_farmers_farmer_id_fkey",
+        "n|fk|public.samples.samples_farmer_id_farmers_farmer_id_fkey",
+        "e|fk|public.samples.samples_farmer_id_farmers_farmer_id_fkey",
+        "n|con|public.samples.samples_farmer_id_farmers_farmer_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.samples",
+        "n|sch|public",
+        "n|tbl|public.farmers",
+        "n|sch|public",
+        "n|col|public.samples.farmer_id",
+        "n|col|public.farmers.farmer_id",
+        "e|uniqueness|public.farmers.farmer_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "samples"],
+      "writes": [
+        "s|fk|public.samples.samples_crop_id_crops_crop_id_fkey",
+        "n|fk|public.samples.samples_crop_id_crops_crop_id_fkey",
+        "e|fk|public.samples.samples_crop_id_crops_crop_id_fkey",
+        "n|con|public.samples.samples_crop_id_crops_crop_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.samples",
+        "n|sch|public",
+        "n|tbl|public.crops",
+        "n|sch|public",
+        "n|col|public.samples.crop_id",
+        "n|col|public.crops.crop_id",
+        "e|uniqueness|public.crops.crop_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "samples"],
+      "writes": [
+        "s|fk|public.samples.samples_submitted_by_user_id_fkey",
+        "n|fk|public.samples.samples_submitted_by_user_id_fkey",
+        "e|fk|public.samples.samples_submitted_by_user_id_fkey",
+        "n|con|public.samples.samples_submitted_by_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.samples",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.samples.submitted_by",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "samples"],
+      "writes": [
+        "s|fk|public.samples.samples_origin_district_id_districts_district_id_fkey",
+        "n|fk|public.samples.samples_origin_district_id_districts_district_id_fkey",
+        "e|fk|public.samples.samples_origin_district_id_districts_district_id_fkey",
+        "n|con|public.samples.samples_origin_district_id_districts_district_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.samples",
+        "n|sch|public",
+        "n|tbl|public.districts",
+        "n|sch|public",
+        "n|col|public.samples.origin_district_id",
+        "n|col|public.districts.district_id",
+        "e|uniqueness|public.districts.district_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "samples"],
+      "writes": [
+        "s|fk|public.samples.samples_origin_muni_id_municipalities_municipality_id_fkey",
+        "n|fk|public.samples.samples_origin_muni_id_municipalities_municipality_id_fkey",
+        "e|fk|public.samples.samples_origin_muni_id_municipalities_municipality_id_fkey",
+        "n|con|public.samples.samples_origin_muni_id_municipalities_municipality_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.samples",
+        "n|sch|public",
+        "n|tbl|public.municipalities",
+        "n|sch|public",
+        "n|col|public.samples.origin_muni_id",
+        "n|col|public.municipalities.municipality_id",
+        "e|uniqueness|public.municipalities.municipality_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "samples"],
+      "writes": [
+        "s|fk|public.samples.samples_received_by_user_id_fkey",
+        "n|fk|public.samples.samples_received_by_user_id_fkey",
+        "e|fk|public.samples.samples_received_by_user_id_fkey",
+        "n|con|public.samples.samples_received_by_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.samples",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.samples.received_by",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "staff_profiles"],
+      "writes": [
+        "s|fk|public.staff_profiles.staff_profiles_user_id_user_id_fkey",
+        "n|fk|public.staff_profiles.staff_profiles_user_id_user_id_fkey",
+        "e|fk|public.staff_profiles.staff_profiles_user_id_user_id_fkey",
+        "n|con|public.staff_profiles.staff_profiles_user_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.staff_profiles",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.staff_profiles.user_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "staff_profiles"],
+      "writes": [
+        "s|fk|public.staff_profiles.staff_profiles_office_id_agri_offices_office_id_fkey",
+        "n|fk|public.staff_profiles.staff_profiles_office_id_agri_offices_office_id_fkey",
+        "e|fk|public.staff_profiles.staff_profiles_office_id_agri_offices_office_id_fkey",
+        "n|con|public.staff_profiles.staff_profiles_office_id_agri_offices_office_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.staff_profiles",
+        "n|sch|public",
+        "n|tbl|public.agri_offices",
+        "n|sch|public",
+        "n|col|public.staff_profiles.office_id",
+        "n|col|public.agri_offices.office_id",
+        "e|uniqueness|public.agri_offices.office_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "staff_profiles"],
+      "writes": [
+        "s|fk|public.staff_profiles.staff_profiles_district_id_districts_district_id_fkey",
+        "n|fk|public.staff_profiles.staff_profiles_district_id_districts_district_id_fkey",
+        "e|fk|public.staff_profiles.staff_profiles_district_id_districts_district_id_fkey",
+        "n|con|public.staff_profiles.staff_profiles_district_id_districts_district_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.staff_profiles",
+        "n|sch|public",
+        "n|tbl|public.districts",
+        "n|sch|public",
+        "n|col|public.staff_profiles.district_id",
+        "n|col|public.districts.district_id",
+        "e|uniqueness|public.districts.district_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "user_roles"],
+      "writes": [
+        "s|fk|public.user_roles.user_roles_user_id_user_id_fkey",
+        "n|fk|public.user_roles.user_roles_user_id_user_id_fkey",
+        "e|fk|public.user_roles.user_roles_user_id_user_id_fkey",
+        "n|con|public.user_roles.user_roles_user_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.user_roles",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.user_roles.user_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "user_roles"],
+      "writes": [
+        "s|fk|public.user_roles.user_roles_granted_by_user_id_fkey",
+        "n|fk|public.user_roles.user_roles_granted_by_user_id_fkey",
+        "e|fk|public.user_roles.user_roles_granted_by_user_id_fkey",
+        "n|con|public.user_roles.user_roles_granted_by_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.user_roles",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.user_roles.granted_by",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "agri_offices",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "crop_disease_photos",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "crop_diseases",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "crop_photos",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "crops",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "disease_photos",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "disease_reports",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "diseases",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "districts",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "farmers",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "lab_results",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "municipalities",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "queries",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "query_messages",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "report_photos",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "sample_status_history",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "samples",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "staff_profiles",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "user_roles",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "app_role",
+        "values": ["farmer", "office", "lab", "scientist", "info", "admin"],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "report_channel",
+        "values": ["web", "sms", "office_assisted"],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "farmer_status",
+        "values": ["active", "inactive"],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "language",
+        "values": ["ne", "en"],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "municipality_type",
+        "values": [
+          "metropolitan",
+          "sub_metropolitan",
+          "municipality",
+          "rural_municipality"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "office_level",
+        "values": ["npprc", "district", "municipal", "sub_office", "other"],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "pathogen_type",
+        "values": [
+          "fungus",
+          "bacterium",
+          "virus",
+          "nematode",
+          "other",
+          "unknown"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "query_status",
+        "values": ["open", "answered", "closed"],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "report_status",
+        "values": [
+          "submitted",
+          "under_review",
+          "sample_requested",
+          "resolved",
+          "closed"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "sample_status",
+        "values": [
+          "registered",
+          "in_transit",
+          "received",
+          "testing",
+          "result_ready",
+          "released",
+          "rejected"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "report_severity",
+        "values": ["low", "moderate", "high", "unknown"],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "test_type",
+        "values": ["conventional", "molecular", "both"],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user",
+        "name": "phone_number_verified",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "agri_offices",
+        "name": "office_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "always",
+          "name": "agri_offices_office_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "2147483647",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "agri_offices",
+        "name": "name",
+        "type": "varchar(150)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "agri_offices",
+        "name": "office_level",
+        "type": "office_level",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "agri_offices",
+        "name": "district_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "agri_offices",
+        "name": "municipality_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "agri_offices",
+        "name": "phone",
+        "type": "varchar(20)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "agri_offices",
+        "name": "whatsapp_no",
+        "type": "varchar(20)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "agri_offices",
+        "name": "email",
+        "type": "varchar(150)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "agri_offices",
+        "name": "address",
+        "type": "varchar(255)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "agri_offices",
+        "name": "is_active",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "crop_disease_photos",
+        "name": "crop_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "crop_disease_photos",
+        "name": "disease_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "crop_disease_photos",
+        "name": "url",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "crop_disease_photos",
+        "name": "file_size",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "crop_diseases",
+        "name": "crop_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "crop_diseases",
+        "name": "disease_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "crop_diseases",
+        "name": "description",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "crop_photos",
+        "name": "crop_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "crop_photos",
+        "name": "url",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "crop_photos",
+        "name": "file_size",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "crops",
+        "name": "crop_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "always",
+          "name": "crops_crop_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "2147483647",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "crops",
+        "name": "name_en",
+        "type": "varchar(80)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "crops",
+        "name": "name_ne",
+        "type": "varchar(80)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "crops",
+        "name": "is_active",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "disease_photos",
+        "name": "disease_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "disease_photos",
+        "name": "url",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "disease_photos",
+        "name": "file_size",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "disease_reports",
+        "name": "report_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "always",
+          "name": "disease_reports_report_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "2147483647",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "disease_reports",
+        "name": "report_code",
+        "type": "varchar(20)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "disease_reports",
+        "name": "farmer_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "disease_reports",
+        "name": "entered_by",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "disease_reports",
+        "name": "crop_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "disease_reports",
+        "name": "suspected_disease_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "disease_reports",
+        "name": "symptoms_text",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "disease_reports",
+        "name": "severity",
+        "type": "report_severity",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'unknown'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "disease_reports",
+        "name": "observed_on",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "disease_reports",
+        "name": "district_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "disease_reports",
+        "name": "municipality_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "disease_reports",
+        "name": "ward_no",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "disease_reports",
+        "name": "latitude",
+        "type": "numeric(9,6)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "disease_reports",
+        "name": "longitude",
+        "type": "numeric(9,6)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "disease_reports",
+        "name": "channel",
+        "type": "report_channel",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'web'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "disease_reports",
+        "name": "status",
+        "type": "report_status",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'submitted'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "disease_reports",
+        "name": "assigned_to",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "disease_reports",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "disease_reports",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "diseases",
+        "name": "disease_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "always",
+          "name": "diseases_disease_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "2147483647",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "diseases",
+        "name": "name_en",
+        "type": "varchar(150)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "diseases",
+        "name": "name_ne",
+        "type": "varchar(150)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "diseases",
+        "name": "pathogen_name",
+        "type": "varchar(150)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "diseases",
+        "name": "pathogen_type",
+        "type": "pathogen_type",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'unknown'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "diseases",
+        "name": "description",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "diseases",
+        "name": "is_active",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "districts",
+        "name": "district_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "always",
+          "name": "districts_district_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "2147483647",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "districts",
+        "name": "name_en",
+        "type": "varchar(80)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "districts",
+        "name": "name_ne",
+        "type": "varchar(80)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "districts",
+        "name": "province",
+        "type": "varchar(60)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "farmers",
+        "name": "farmer_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "always",
+          "name": "farmers_farmer_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "2147483647",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "farmers",
+        "name": "user_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "farmers",
+        "name": "full_name",
+        "type": "varchar(120)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "farmers",
+        "name": "phone",
+        "type": "varchar(20)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "farmers",
+        "name": "district_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "farmers",
+        "name": "municipality_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "farmers",
+        "name": "ward_no",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "farmers",
+        "name": "preferred_language",
+        "type": "language",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'ne'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "farmers",
+        "name": "sms_opt_in",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "farmers",
+        "name": "registered_by",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "farmers",
+        "name": "status",
+        "type": "farmer_status",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'active'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "farmers",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "farmers",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_results",
+        "name": "result_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "always",
+          "name": "lab_results_result_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "2147483647",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_results",
+        "name": "sample_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_results",
+        "name": "disease_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_results",
+        "name": "finding_text",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_results",
+        "name": "test_type",
+        "type": "test_type",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_results",
+        "name": "recommendation",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_results",
+        "name": "report_file",
+        "type": "varchar(255)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_results",
+        "name": "entered_by",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_results",
+        "name": "verified_by",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_results",
+        "name": "verified_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_results",
+        "name": "released_by",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_results",
+        "name": "released_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_results",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_results",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "municipalities",
+        "name": "municipality_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "always",
+          "name": "municipalities_municipality_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "2147483647",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "municipalities",
+        "name": "district_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "municipalities",
+        "name": "name_en",
+        "type": "varchar(100)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "municipalities",
+        "name": "name_ne",
+        "type": "varchar(100)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "municipalities",
+        "name": "type",
+        "type": "municipality_type",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queries",
+        "name": "query_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "always",
+          "name": "queries_query_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "2147483647",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queries",
+        "name": "farmer_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queries",
+        "name": "created_by",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queries",
+        "name": "report_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queries",
+        "name": "crop_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queries",
+        "name": "subject",
+        "type": "varchar(200)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queries",
+        "name": "status",
+        "type": "query_status",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'open'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queries",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queries",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "query_messages",
+        "name": "message_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "always",
+          "name": "query_messages_message_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "2147483647",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "query_messages",
+        "name": "query_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "query_messages",
+        "name": "sender_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "query_messages",
+        "name": "body",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "query_messages",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_photos",
+        "name": "photo_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "always",
+          "name": "report_photos_photo_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "2147483647",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_photos",
+        "name": "report_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_photos",
+        "name": "storage_key",
+        "type": "varchar(255)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_photos",
+        "name": "mime_type",
+        "type": "varchar(50)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_photos",
+        "name": "file_size_kb",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_photos",
+        "name": "caption",
+        "type": "varchar(200)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_photos",
+        "name": "uploaded_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sample_status_history",
+        "name": "history_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "always",
+          "name": "sample_status_history_history_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "2147483647",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sample_status_history",
+        "name": "sample_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sample_status_history",
+        "name": "old_status",
+        "type": "sample_status",
+        "typeSchema": "public",
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sample_status_history",
+        "name": "new_status",
+        "type": "sample_status",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sample_status_history",
+        "name": "changed_by",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sample_status_history",
+        "name": "note",
+        "type": "varchar(255)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sample_status_history",
+        "name": "changed_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "samples",
+        "name": "sample_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "always",
+          "name": "samples_sample_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "2147483647",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "samples",
+        "name": "sample_code",
+        "type": "varchar(20)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "samples",
+        "name": "report_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "samples",
+        "name": "farmer_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "samples",
+        "name": "crop_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "samples",
+        "name": "submitted_by",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "samples",
+        "name": "origin_district_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "samples",
+        "name": "origin_muni_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "samples",
+        "name": "latitude",
+        "type": "numeric(9,6)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "samples",
+        "name": "longitude",
+        "type": "numeric(9,6)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "samples",
+        "name": "collected_on",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "samples",
+        "name": "dispatched_on",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "samples",
+        "name": "received_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "samples",
+        "name": "received_by",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "samples",
+        "name": "test_type",
+        "type": "test_type",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'conventional'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "samples",
+        "name": "status",
+        "type": "sample_status",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'registered'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "samples",
+        "name": "rejection_reason",
+        "type": "varchar(255)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "samples",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "samples",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "staff_profiles",
+        "name": "user_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "staff_profiles",
+        "name": "office_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "staff_profiles",
+        "name": "district_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "staff_profiles",
+        "name": "designation",
+        "type": "varchar(100)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "staff_profiles",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "staff_profiles",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_roles",
+        "name": "user_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_roles",
+        "name": "role",
+        "type": "app_role",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_roles",
+        "name": "granted_by",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_roles",
+        "name": "granted_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "disease_reports",
+        "name": "ix_reports_farmer",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "farmer_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "disease_reports",
+        "name": "ix_reports_status",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "status",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "farmers",
+        "name": "ix_farmers_phone",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "phone",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "farmers",
+        "name": "ix_farmers_location",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "district_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "municipality_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sample_status_history",
+        "name": "ix_hist_sample",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "sample_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "changed_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "samples",
+        "name": "ix_samples_status",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "status",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "collected_on",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_roles",
+        "name": "ix_user_roles_role",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "role",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "agri_offices",
+        "name": "agri_offices_district_id_districts_district_id_fkey",
+        "nameExplicit": false,
+        "columns": ["district_id"],
+        "schemaTo": "public",
+        "tableTo": "districts",
+        "columnsTo": ["district_id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "agri_offices",
+        "name": "agri_offices_hqr6dthlpRFa_fkey",
+        "nameExplicit": false,
+        "columns": ["municipality_id"],
+        "schemaTo": "public",
+        "tableTo": "municipalities",
+        "columnsTo": ["municipality_id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "crop_disease_photos",
+        "name": "crop_disease_photos_crop_id_crops_crop_id_fkey",
+        "nameExplicit": false,
+        "columns": ["crop_id"],
+        "schemaTo": "public",
+        "tableTo": "crops",
+        "columnsTo": ["crop_id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "crop_disease_photos",
+        "name": "crop_disease_photos_disease_id_diseases_disease_id_fkey",
+        "nameExplicit": false,
+        "columns": ["disease_id"],
+        "schemaTo": "public",
+        "tableTo": "diseases",
+        "columnsTo": ["disease_id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "crop_diseases",
+        "name": "crop_diseases_crop_id_crops_crop_id_fkey",
+        "nameExplicit": false,
+        "columns": ["crop_id"],
+        "schemaTo": "public",
+        "tableTo": "crops",
+        "columnsTo": ["crop_id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "crop_diseases",
+        "name": "crop_diseases_disease_id_diseases_disease_id_fkey",
+        "nameExplicit": false,
+        "columns": ["disease_id"],
+        "schemaTo": "public",
+        "tableTo": "diseases",
+        "columnsTo": ["disease_id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "crop_photos",
+        "name": "crop_photos_crop_id_crops_crop_id_fkey",
+        "nameExplicit": false,
+        "columns": ["crop_id"],
+        "schemaTo": "public",
+        "tableTo": "crops",
+        "columnsTo": ["crop_id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "disease_photos",
+        "name": "disease_photos_disease_id_diseases_disease_id_fkey",
+        "nameExplicit": false,
+        "columns": ["disease_id"],
+        "schemaTo": "public",
+        "tableTo": "diseases",
+        "columnsTo": ["disease_id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "disease_reports",
+        "name": "disease_reports_farmer_id_farmers_farmer_id_fkey",
+        "nameExplicit": false,
+        "columns": ["farmer_id"],
+        "schemaTo": "public",
+        "tableTo": "farmers",
+        "columnsTo": ["farmer_id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "disease_reports",
+        "name": "disease_reports_entered_by_user_id_fkey",
+        "nameExplicit": false,
+        "columns": ["entered_by"],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "disease_reports",
+        "name": "disease_reports_crop_id_crops_crop_id_fkey",
+        "nameExplicit": false,
+        "columns": ["crop_id"],
+        "schemaTo": "public",
+        "tableTo": "crops",
+        "columnsTo": ["crop_id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "disease_reports",
+        "name": "disease_reports_suspected_disease_id_diseases_disease_id_fkey",
+        "nameExplicit": false,
+        "columns": ["suspected_disease_id"],
+        "schemaTo": "public",
+        "tableTo": "diseases",
+        "columnsTo": ["disease_id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "disease_reports",
+        "name": "disease_reports_district_id_districts_district_id_fkey",
+        "nameExplicit": false,
+        "columns": ["district_id"],
+        "schemaTo": "public",
+        "tableTo": "districts",
+        "columnsTo": ["district_id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "disease_reports",
+        "name": "disease_reports_mU3O50P0GDP9_fkey",
+        "nameExplicit": false,
+        "columns": ["municipality_id"],
+        "schemaTo": "public",
+        "tableTo": "municipalities",
+        "columnsTo": ["municipality_id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "disease_reports",
+        "name": "disease_reports_assigned_to_user_id_fkey",
+        "nameExplicit": false,
+        "columns": ["assigned_to"],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "farmers",
+        "name": "farmers_user_id_user_id_fkey",
+        "nameExplicit": false,
+        "columns": ["user_id"],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "farmers",
+        "name": "farmers_district_id_districts_district_id_fkey",
+        "nameExplicit": false,
+        "columns": ["district_id"],
+        "schemaTo": "public",
+        "tableTo": "districts",
+        "columnsTo": ["district_id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "farmers",
+        "name": "farmers_municipality_id_municipalities_municipality_id_fkey",
+        "nameExplicit": false,
+        "columns": ["municipality_id"],
+        "schemaTo": "public",
+        "tableTo": "municipalities",
+        "columnsTo": ["municipality_id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "farmers",
+        "name": "farmers_registered_by_user_id_fkey",
+        "nameExplicit": false,
+        "columns": ["registered_by"],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_results",
+        "name": "lab_results_sample_id_samples_sample_id_fkey",
+        "nameExplicit": false,
+        "columns": ["sample_id"],
+        "schemaTo": "public",
+        "tableTo": "samples",
+        "columnsTo": ["sample_id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_results",
+        "name": "lab_results_disease_id_diseases_disease_id_fkey",
+        "nameExplicit": false,
+        "columns": ["disease_id"],
+        "schemaTo": "public",
+        "tableTo": "diseases",
+        "columnsTo": ["disease_id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_results",
+        "name": "lab_results_entered_by_user_id_fkey",
+        "nameExplicit": false,
+        "columns": ["entered_by"],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_results",
+        "name": "lab_results_verified_by_user_id_fkey",
+        "nameExplicit": false,
+        "columns": ["verified_by"],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_results",
+        "name": "lab_results_released_by_user_id_fkey",
+        "nameExplicit": false,
+        "columns": ["released_by"],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "municipalities",
+        "name": "municipalities_district_id_districts_district_id_fkey",
+        "nameExplicit": false,
+        "columns": ["district_id"],
+        "schemaTo": "public",
+        "tableTo": "districts",
+        "columnsTo": ["district_id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queries",
+        "name": "queries_farmer_id_farmers_farmer_id_fkey",
+        "nameExplicit": false,
+        "columns": ["farmer_id"],
+        "schemaTo": "public",
+        "tableTo": "farmers",
+        "columnsTo": ["farmer_id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queries",
+        "name": "queries_created_by_user_id_fkey",
+        "nameExplicit": false,
+        "columns": ["created_by"],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queries",
+        "name": "queries_report_id_disease_reports_report_id_fkey",
+        "nameExplicit": false,
+        "columns": ["report_id"],
+        "schemaTo": "public",
+        "tableTo": "disease_reports",
+        "columnsTo": ["report_id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queries",
+        "name": "queries_crop_id_crops_crop_id_fkey",
+        "nameExplicit": false,
+        "columns": ["crop_id"],
+        "schemaTo": "public",
+        "tableTo": "crops",
+        "columnsTo": ["crop_id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "query_messages",
+        "name": "query_messages_query_id_queries_query_id_fkey",
+        "nameExplicit": false,
+        "columns": ["query_id"],
+        "schemaTo": "public",
+        "tableTo": "queries",
+        "columnsTo": ["query_id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "query_messages",
+        "name": "query_messages_sender_id_user_id_fkey",
+        "nameExplicit": false,
+        "columns": ["sender_id"],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_photos",
+        "name": "report_photos_report_id_disease_reports_report_id_fkey",
+        "nameExplicit": false,
+        "columns": ["report_id"],
+        "schemaTo": "public",
+        "tableTo": "disease_reports",
+        "columnsTo": ["report_id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sample_status_history",
+        "name": "sample_status_history_sample_id_samples_sample_id_fkey",
+        "nameExplicit": false,
+        "columns": ["sample_id"],
+        "schemaTo": "public",
+        "tableTo": "samples",
+        "columnsTo": ["sample_id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sample_status_history",
+        "name": "sample_status_history_changed_by_user_id_fkey",
+        "nameExplicit": false,
+        "columns": ["changed_by"],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "samples",
+        "name": "samples_report_id_disease_reports_report_id_fkey",
+        "nameExplicit": false,
+        "columns": ["report_id"],
+        "schemaTo": "public",
+        "tableTo": "disease_reports",
+        "columnsTo": ["report_id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "samples",
+        "name": "samples_farmer_id_farmers_farmer_id_fkey",
+        "nameExplicit": false,
+        "columns": ["farmer_id"],
+        "schemaTo": "public",
+        "tableTo": "farmers",
+        "columnsTo": ["farmer_id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "samples",
+        "name": "samples_crop_id_crops_crop_id_fkey",
+        "nameExplicit": false,
+        "columns": ["crop_id"],
+        "schemaTo": "public",
+        "tableTo": "crops",
+        "columnsTo": ["crop_id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "samples",
+        "name": "samples_submitted_by_user_id_fkey",
+        "nameExplicit": false,
+        "columns": ["submitted_by"],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "samples",
+        "name": "samples_origin_district_id_districts_district_id_fkey",
+        "nameExplicit": false,
+        "columns": ["origin_district_id"],
+        "schemaTo": "public",
+        "tableTo": "districts",
+        "columnsTo": ["district_id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "samples",
+        "name": "samples_origin_muni_id_municipalities_municipality_id_fkey",
+        "nameExplicit": false,
+        "columns": ["origin_muni_id"],
+        "schemaTo": "public",
+        "tableTo": "municipalities",
+        "columnsTo": ["municipality_id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "samples",
+        "name": "samples_received_by_user_id_fkey",
+        "nameExplicit": false,
+        "columns": ["received_by"],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "staff_profiles",
+        "name": "staff_profiles_user_id_user_id_fkey",
+        "nameExplicit": false,
+        "columns": ["user_id"],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "staff_profiles",
+        "name": "staff_profiles_office_id_agri_offices_office_id_fkey",
+        "nameExplicit": false,
+        "columns": ["office_id"],
+        "schemaTo": "public",
+        "tableTo": "agri_offices",
+        "columnsTo": ["office_id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "staff_profiles",
+        "name": "staff_profiles_district_id_districts_district_id_fkey",
+        "nameExplicit": false,
+        "columns": ["district_id"],
+        "schemaTo": "public",
+        "tableTo": "districts",
+        "columnsTo": ["district_id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_roles",
+        "name": "user_roles_user_id_user_id_fkey",
+        "nameExplicit": false,
+        "columns": ["user_id"],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_roles",
+        "name": "user_roles_granted_by_user_id_fkey",
+        "nameExplicit": false,
+        "columns": ["granted_by"],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "crop_disease_photos",
+        "name": "crop_disease_photos_pkey",
+        "columns": ["crop_id", "disease_id", "url"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "crop_diseases",
+        "name": "crop_diseases_pkey",
+        "columns": ["crop_id", "disease_id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "crop_photos",
+        "name": "crop_photos_pkey",
+        "columns": ["crop_id", "url"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "disease_photos",
+        "name": "disease_photos_pkey",
+        "columns": ["disease_id", "url"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_roles",
+        "name": "user_roles_pkey",
+        "columns": ["user_id", "role"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "agri_offices",
+        "name": "agri_offices_pkey",
+        "columns": ["office_id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "crops",
+        "name": "crops_pkey",
+        "columns": ["crop_id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "disease_reports",
+        "name": "disease_reports_pkey",
+        "columns": ["report_id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "diseases",
+        "name": "diseases_pkey",
+        "columns": ["disease_id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "districts",
+        "name": "districts_pkey",
+        "columns": ["district_id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "farmers",
+        "name": "farmers_pkey",
+        "columns": ["farmer_id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_results",
+        "name": "lab_results_pkey",
+        "columns": ["result_id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "municipalities",
+        "name": "municipalities_pkey",
+        "columns": ["municipality_id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queries",
+        "name": "queries_pkey",
+        "columns": ["query_id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "query_messages",
+        "name": "query_messages_pkey",
+        "columns": ["message_id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_photos",
+        "name": "report_photos_pkey",
+        "columns": ["photo_id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sample_status_history",
+        "name": "sample_status_history_pkey",
+        "columns": ["history_id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "samples",
+        "name": "samples_pkey",
+        "columns": ["sample_id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "staff_profiles",
+        "name": "staff_profiles_pkey",
+        "columns": ["user_id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user",
+        "name": "user_phone_number_key",
+        "nameExplicit": false,
+        "columns": ["phone_number"],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "crops",
+        "name": "crops_name_en_key",
+        "nameExplicit": false,
+        "columns": ["name_en"],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "disease_reports",
+        "name": "disease_reports_report_code_key",
+        "nameExplicit": false,
+        "columns": ["report_code"],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "diseases",
+        "name": "diseases_name_en_key",
+        "nameExplicit": false,
+        "columns": ["name_en"],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "districts",
+        "name": "districts_name_en_key",
+        "nameExplicit": false,
+        "columns": ["name_en"],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "farmers",
+        "name": "farmers_user_id_key",
+        "nameExplicit": false,
+        "columns": ["user_id"],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_results",
+        "name": "lab_results_sample_id_key",
+        "nameExplicit": false,
+        "columns": ["sample_id"],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "samples",
+        "name": "samples_sample_code_key",
+        "nameExplicit": false,
+        "columns": ["sample_code"],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "disease_reports",
+        "name": "chk_reports_lat",
+        "value": "\"latitude\" IS NULL OR \"latitude\" BETWEEN -90 AND 90",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "disease_reports",
+        "name": "chk_reports_lng",
+        "value": "\"longitude\" IS NULL OR \"longitude\" BETWEEN -180 AND 180",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_results",
+        "name": "chk_results_release",
+        "value": "\"released_at\" IS NULL OR \"verified_at\" IS NOT NULL",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"test\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"session\",\"impersonated_by\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"user\",\"role\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"user\",\"banned\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"user\",\"ban_reason\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"user\",\"ban_expires\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"user\",\"district\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"test\",\"id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"test\",\"test_pkey\"]"
+    }
+  ]
+}

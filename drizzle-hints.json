@@ -1,0 +1,38 @@
+[
+  { "type": "create", "kind": "table", "entity": ["public", "agri_offices"] },
+  {
+    "type": "create",
+    "kind": "table",
+    "entity": ["public", "crop_disease_photos"]
+  },
+  { "type": "create", "kind": "table", "entity": ["public", "crop_diseases"] },
+  { "type": "create", "kind": "table", "entity": ["public", "crop_photos"] },
+  { "type": "create", "kind": "table", "entity": ["public", "crops"] },
+  { "type": "create", "kind": "table", "entity": ["public", "disease_photos"] },
+  {
+    "type": "create",
+    "kind": "table",
+    "entity": ["public", "disease_reports"]
+  },
+  { "type": "create", "kind": "table", "entity": ["public", "diseases"] },
+  { "type": "create", "kind": "table", "entity": ["public", "districts"] },
+  { "type": "create", "kind": "table", "entity": ["public", "farmers"] },
+  { "type": "create", "kind": "table", "entity": ["public", "lab_results"] },
+  { "type": "create", "kind": "table", "entity": ["public", "municipalities"] },
+  { "type": "create", "kind": "table", "entity": ["public", "queries"] },
+  { "type": "create", "kind": "table", "entity": ["public", "query_messages"] },
+  { "type": "create", "kind": "table", "entity": ["public", "report_photos"] },
+  {
+    "type": "create",
+    "kind": "table",
+    "entity": ["public", "sample_status_history"]
+  },
+  { "type": "create", "kind": "table", "entity": ["public", "samples"] },
+  { "type": "create", "kind": "table", "entity": ["public", "staff_profiles"] },
+  { "type": "create", "kind": "table", "entity": ["public", "user_roles"] },
+  {
+    "type": "create",
+    "kind": "column",
+    "entity": ["public", "user", "phone_number_verified"]
+  }
+]

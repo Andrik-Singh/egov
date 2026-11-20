@@ -40,3 +40,7 @@ Read only the sections a task needs.
 - **Role enforcement:** Roles live in `two categories one for staff and other for farmer` in db not better auth use our own roles see the schema.ts . Authorization is done in `src/lib/session.ts` by querying `user.role` and `staff_profiles.district_id` directly — do NOT use Better Auth's access-control feature.
 - **Sample status history:** `sample_status_history` table is added manually for MVP (Step 2 migration).
 - **SMS:** Twilio. **Object storage:** Cloudflare R2. **Package manager:** npm.
+- Frontend sessions must not modify files under src/server, src/lib/session.ts, src/auth.ts, src/db or any *.test.ts file.
+If a change there seems necessary, stop and write it under "Requests to backend".
+Every session ends with npm run build and npm test passing. If a change breaks the build, undo it and report; never fix forward across many files.
+Do not run git reset, git clean or git checkout -- ; I do the commits.

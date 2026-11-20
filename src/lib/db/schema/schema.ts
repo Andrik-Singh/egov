@@ -1,6 +1,6 @@
 import { defineRelations } from 'drizzle-orm'
-import * as auth from './auth-schema.js'
-import * as buisness from './business-schema.js'
+import * as auth from './auth-schema'
+import * as buisness from './business-schema'
 export const schema = {
   ...auth,
   ...buisness

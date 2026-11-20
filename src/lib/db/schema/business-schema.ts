@@ -27,7 +27,7 @@ export const reportStatusEnum = pgEnum("report_status", ["submitted", "under_rev
 export const testTypeEnum = pgEnum("test_type", ["conventional", "molecular", "both"]);
 export const sampleStatusEnum = pgEnum("sample_status", ["registered", "in_transit", "received", "testing", "result_ready", "released", "rejected"]);
 export const queryStatusEnum = pgEnum("query_status", ["open", "answered", "closed"]);
-export const staffRole =pgEnum("staff_role",["officer,scientist,admin"])
+export const appRole =pgEnum("app_role",['farmer', 'office', 'lab', 'scientist', 'info', 'admin'])
 const timestamps = {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
@@ -67,10 +67,12 @@ export const staffProfiles = pgTable("staff_profiles", {
   userId: text("user_id").primaryKey().references(() => user.id, { onDelete: "cascade" }),
   officeId: integer("office_id").references(() => agriOffices.id),
   districtId: integer("district_id").references(() => districts.id),
-  roles: staffRole("staffRole").notNull(),
   ...timestamps,
 });
-
+export const userRoles = pgTable("user_roles", {
+  userId: text("user_id").primaryKey().references(() => user.id, { onDelete: "cascade" }),
+  roles:appRole("role").notNull()
+})
 export const farmers = pgTable("farmers", {
   id: integer("farmer_id").primaryKey().generatedAlwaysAsIdentity(),
   userId: text("user_id").unique().references(() => user.id, { onDelete: "set null" }),
