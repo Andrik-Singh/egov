@@ -273,6 +273,7 @@
   "common.menu": "Menu",
   "common.role": "Role",
   "common.backToHome": "Go to Home",
+  "common.name": "Name",
 
   "validation.required": "This field is required",
   "validation.email": "Please enter a valid email",

@@ -34,7 +34,10 @@ function chain(methods: string[], result: unknown) {
 }
 
 const rolesQuery = (roles: string[]) =>
-  chain(["from", "where"], roles.map((role) => ({ role })));
+  chain(
+    ["from", "where"],
+    roles.map((role) => ({ role })),
+  );
 
 const districtQuery = (rows: { districtId: number }[]) =>
   chain(["from", "where", "limit"], rows);
@@ -130,7 +133,9 @@ describe("Session Helpers", () => {
 
   describe("getDistrictScope", () => {
     it("returns the district ID for office staff", async () => {
-      vi.mocked(db.select).mockReturnValue(districtQuery([{ districtId: 5 }]) as any);
+      vi.mocked(db.select).mockReturnValue(
+        districtQuery([{ districtId: 5 }]) as any,
+      );
 
       await expect(getDistrictScope(mockUserId)).resolves.toBe(5);
     });
@@ -148,7 +153,9 @@ describe("Session Helpers", () => {
         .mockReturnValueOnce(rolesQuery(["office"]) as any)
         .mockReturnValueOnce(districtQuery([{ districtId: 5 }]) as any);
 
-      await expect(requireDistrictScope(mockUserId, 5)).resolves.toBeUndefined();
+      await expect(
+        requireDistrictScope(mockUserId, 5),
+      ).resolves.toBeUndefined();
     });
 
     it("throws FORBIDDEN_DISTRICT when office staff access another district", async () => {

@@ -7,8 +7,12 @@ export default function ScientistHomePage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold font-heading">{t("dashboard.title")}</h1>
-        <p className="text-muted-foreground">{t("dashboard.welcomeScientist")}</p>
+        <h1 className="text-2xl font-bold font-heading">
+          {t("dashboard.title")}
+        </h1>
+        <p className="text-muted-foreground">
+          {t("dashboard.welcomeScientist")}
+        </p>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">

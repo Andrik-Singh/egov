@@ -7,7 +7,9 @@ export default function LabHomePage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold font-heading">{t("dashboard.title")}</h1>
+        <h1 className="text-2xl font-bold font-heading">
+          {t("dashboard.title")}
+        </h1>
         <p className="text-muted-foreground">{t("dashboard.welcomeLab")}</p>
       </div>
 

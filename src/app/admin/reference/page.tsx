@@ -3,7 +3,14 @@ import { useTranslations } from "@/components/providers/translation-provider";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Plus } from "lucide-react";
 
 export default function AdminReferencePage() {
@@ -11,12 +18,17 @@ export default function AdminReferencePage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t("admin.reference")} description={t("admin.referenceDesc")} />
+      <PageHeader
+        title={t("admin.reference")}
+        description={t("admin.referenceDesc")}
+      />
 
       <Tabs defaultValue="districts" className="space-y-6">
         <TabsList className="grid w-full grid-cols-5">
           <TabsTrigger value="districts">{t("admin.districts")}</TabsTrigger>
-          <TabsTrigger value="municipalities">{t("admin.municipalities")}</TabsTrigger>
+          <TabsTrigger value="municipalities">
+            {t("admin.municipalities")}
+          </TabsTrigger>
           <TabsTrigger value="crops">{t("admin.crops")}</TabsTrigger>
           <TabsTrigger value="diseases">{t("admin.diseases")}</TabsTrigger>
           <TabsTrigger value="offices">{t("admin.offices")}</TabsTrigger>
@@ -39,12 +51,17 @@ export default function AdminReferencePage() {
                   <TableHead>{t("common.nameEn")}</TableHead>
                   <TableHead>{t("common.nameNe")}</TableHead>
                   <TableHead>{t("common.province")}</TableHead>
-                  <TableHead className="text-right">{t("common.actions")}</TableHead>
+                  <TableHead className="text-right">
+                    {t("common.actions")}
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 <TableRow>
-                  <TableCell colSpan={4} className="text-center py-8 text-muted-foreground">
+                  <TableCell
+                    colSpan={4}
+                    className="text-center py-8 text-muted-foreground"
+                  >
                     {t("admin.noData")}
                   </TableCell>
                 </TableRow>
@@ -55,7 +72,9 @@ export default function AdminReferencePage() {
 
         <TabsContent value="municipalities" className="space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-semibold">{t("admin.municipalities")}</h3>
+            <h3 className="text-lg font-semibold">
+              {t("admin.municipalities")}
+            </h3>
             <Link href="/admin/reference/municipalities/new">
               <Button>
                 <Plus className="mr-2 h-4 w-4" />
@@ -71,12 +90,17 @@ export default function AdminReferencePage() {
                   <TableHead>{t("common.nameNe")}</TableHead>
                   <TableHead>{t("admin.district")}</TableHead>
                   <TableHead>{t("admin.type")}</TableHead>
-                  <TableHead className="text-right">{t("common.actions")}</TableHead>
+                  <TableHead className="text-right">
+                    {t("common.actions")}
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 <TableRow>
-                  <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
+                  <TableCell
+                    colSpan={5}
+                    className="text-center py-8 text-muted-foreground"
+                  >
                     {t("admin.noData")}
                   </TableCell>
                 </TableRow>
@@ -101,12 +125,17 @@ export default function AdminReferencePage() {
                 <TableRow>
                   <TableHead>{t("common.nameEn")}</TableHead>
                   <TableHead>{t("common.nameNe")}</TableHead>
-                  <TableHead className="text-right">{t("common.actions")}</TableHead>
+                  <TableHead className="text-right">
+                    {t("common.actions")}
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 <TableRow>
-                  <TableCell colSpan={3} className="text-center py-8 text-muted-foreground">
+                  <TableCell
+                    colSpan={3}
+                    className="text-center py-8 text-muted-foreground"
+                  >
                     {t("admin.noData")}
                   </TableCell>
                 </TableRow>
@@ -132,12 +161,17 @@ export default function AdminReferencePage() {
                   <TableHead>{t("common.nameEn")}</TableHead>
                   <TableHead>{t("common.nameNe")}</TableHead>
                   <TableHead>{t("admin.pathogen")}</TableHead>
-                  <TableHead className="text-right">{t("common.actions")}</TableHead>
+                  <TableHead className="text-right">
+                    {t("common.actions")}
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 <TableRow>
-                  <TableCell colSpan={4} className="text-center py-8 text-muted-foreground">
+                  <TableCell
+                    colSpan={4}
+                    className="text-center py-8 text-muted-foreground"
+                  >
                     {t("admin.noData")}
                   </TableCell>
                 </TableRow>
@@ -164,12 +198,17 @@ export default function AdminReferencePage() {
                   <TableHead>{t("admin.level")}</TableHead>
                   <TableHead>{t("admin.district")}</TableHead>
                   <TableHead>{t("admin.municipality")}</TableHead>
-                  <TableHead className="text-right">{t("common.actions")}</TableHead>
+                  <TableHead className="text-right">
+                    {t("common.actions")}
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 <TableRow>
-                  <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
+                  <TableCell
+                    colSpan={5}
+                    className="text-center py-8 text-muted-foreground"
+                  >
                     {t("admin.noData")}
                   </TableCell>
                 </TableRow>

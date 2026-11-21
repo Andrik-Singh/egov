@@ -1,4 +1,4 @@
-'use client'
+"use client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Users, Database, Settings, Shield, Plus } from "lucide-react";
@@ -9,10 +9,34 @@ export default function AdminHomePage() {
   const { t } = useTranslations();
 
   const stats = [
-    { icon: Users, label: t("admin.users"), value: "0", href: "/admin/users", color: "text-blue-600" },
-    { icon: Database, label: t("admin.reference"), value: "0", href: "/admin/reference", color: "text-green-600" },
-    { icon: Shield, label: t("admin.audit"), value: "0", href: "/admin/audit", color: "text-purple-600" },
-    { icon: Settings, label: t("admin.settings"), value: "0", href: "/admin/settings", color: "text-orange-600" },
+    {
+      icon: Users,
+      label: t("admin.users"),
+      value: "0",
+      href: "/admin/users",
+      color: "text-blue-600",
+    },
+    {
+      icon: Database,
+      label: t("admin.reference"),
+      value: "0",
+      href: "/admin/reference",
+      color: "text-green-600",
+    },
+    {
+      icon: Shield,
+      label: t("admin.audit"),
+      value: "0",
+      href: "/admin/audit",
+      color: "text-purple-600",
+    },
+    {
+      icon: Settings,
+      label: t("admin.settings"),
+      value: "0",
+      href: "/admin/settings",
+      color: "text-orange-600",
+    },
   ];
 
   return (
@@ -26,7 +50,10 @@ export default function AdminHomePage() {
         {stats.map((stat) => {
           const Icon = stat.icon;
           return (
-            <Card key={stat.label} className="hover:shadow-lg transition-shadow">
+            <Card
+              key={stat.label}
+              className="hover:shadow-lg transition-shadow"
+            >
               <CardHeader className="pb-3">
                 <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10 text-primary">
                   <Icon className={`h-6 w-6 ${stat.color}`} />

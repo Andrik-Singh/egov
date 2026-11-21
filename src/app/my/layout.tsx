@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { Footer } from "@/components/shared/footer";
-import Header from "@/components/shared/header";
-import { requireAuthAndRoles } from "@/lib/session";
+import Header from "@/components/shared/header/header";
+import { getSession, requireAuthAndRoles } from "@/lib/session";
 
 export default async function MyLayout({
   children,
@@ -9,7 +9,8 @@ export default async function MyLayout({
   children: React.ReactNode;
 }) {
   try {
-    await requireAuthAndRoles("farmer");
+    const session = await getSession();
+    if(!session?.user) redirect("/login")
   } catch {
     redirect("/login");
   }

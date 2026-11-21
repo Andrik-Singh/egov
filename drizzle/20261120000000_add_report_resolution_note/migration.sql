@@ -1,0 +1,1 @@
+ALTER TABLE "disease_reports" ADD COLUMN "resolution_note" text;

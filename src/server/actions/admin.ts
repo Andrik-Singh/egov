@@ -50,11 +50,7 @@ export async function listStaffAction(formData: FormData) {
     districtId: raw.districtId ? Number(raw.districtId) : undefined,
     officeId: raw.officeId ? Number(raw.officeId) : undefined,
     banned:
-      raw.banned === "true"
-        ? true
-        : raw.banned === "false"
-        ? false
-        : undefined,
+      raw.banned === "true" ? true : raw.banned === "false" ? false : undefined,
     page: raw.page ? Number(raw.page) : undefined,
     pageSize: raw.pageSize ? Number(raw.pageSize) : undefined,
   });
@@ -105,13 +101,13 @@ export async function updateStaffAction(userId: string, formData: FormData) {
       districtId: raw.districtId
         ? Number(raw.districtId)
         : raw.districtId === ""
-        ? null
-        : undefined,
+          ? null
+          : undefined,
       officeId: raw.officeId
         ? Number(raw.officeId)
         : raw.officeId === ""
-        ? null
-        : undefined,
+          ? null
+          : undefined,
       designation: raw.designation || raw.designation === "" ? null : undefined,
     });
 

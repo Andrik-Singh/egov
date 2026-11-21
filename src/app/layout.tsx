@@ -1,4 +1,3 @@
-
 import "./globals.css";
 import { Suspense } from "react";
 import { TranslationProvider } from "@/components/providers/translation-provider";
@@ -24,25 +23,18 @@ async function LocaleInitializerWrapper({
 
 type RootLayoutProps = { children: React.ReactNode };
 
-export default function RootLayout({
-  children,
-}: RootLayoutProps) {
+export default function RootLayout({ children }: RootLayoutProps) {
   return (
     <html lang={defaultLocale} suppressHydrationWarning>
       <body className="min-h-full flex flex-col">
         <Suspense
           fallback={
-            <TranslationProvider
-              locale={defaultLocale}
-              messages={{}}
-            >
+            <TranslationProvider locale={defaultLocale} messages={{}}>
               {children}
             </TranslationProvider>
           }
         >
-          <LocaleInitializerWrapper>
-            {children}
-          </LocaleInitializerWrapper>
+          <LocaleInitializerWrapper>{children}</LocaleInitializerWrapper>
         </Suspense>
       </body>
     </html>

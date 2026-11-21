@@ -2,10 +2,26 @@
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, FileText, HelpCircle, Users, FlaskConical, Shield, Search, Plus } from "lucide-react";
+import {
+  ArrowRight,
+  FileText,
+  HelpCircle,
+  Users,
+  FlaskConical,
+  Shield,
+  Search,
+  Plus,
+} from "lucide-react";
 
 interface EmptyStateProps {
-  icon?: "file-text" | "help-circle" | "users" | "flask-conical" | "shield" | "search" | "plus";
+  icon?:
+    | "file-text"
+    | "help-circle"
+    | "users"
+    | "flask-conical"
+    | "shield"
+    | "search"
+    | "plus";
   title: string;
   description: string;
   action?: {
@@ -49,7 +65,7 @@ export function EmptyState({
         {description}
       </p>
       {action && (
-        <Button variant="outline" size="sm" >
+        <Button variant="outline" size="sm">
           <a href={action.href} className="flex items-center gap-2">
             {action.label}
             <ArrowRight className="h-3.5 w-3.5" />

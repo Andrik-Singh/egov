@@ -8,7 +8,9 @@ interface TranslationContextValue {
   t: (key: string) => string;
 }
 
-const TranslationContext = React.createContext<TranslationContextValue | null>(null);
+const TranslationContext = React.createContext<TranslationContextValue | null>(
+  null,
+);
 
 export function useTranslations() {
   const ctx = React.useContext(TranslationContext);
@@ -31,9 +33,9 @@ export function TranslationProvider({
   locale?: Locale;
   messages?: Record<string, string>;
 }) {
-  const [loadedMessages, setLoadedMessages] = React.useState<Record<string, string>>(
-    messages ?? {}
-  );
+  const [loadedMessages, setLoadedMessages] = React.useState<
+    Record<string, string>
+  >(messages ?? {});
   const [currentLocale, setCurrentLocale] = React.useState<Locale>(locale);
 
   React.useEffect(() => {
@@ -47,7 +49,7 @@ export function TranslationProvider({
     (key: string): string => {
       return loadedMessages[key] || key;
     },
-    [loadedMessages]
+    [loadedMessages],
   );
 
   return (

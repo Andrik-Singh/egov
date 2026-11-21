@@ -9,7 +9,12 @@ interface PageHeaderProps {
   className?: string;
 }
 
-export function PageHeader({ title, description, action, className }: PageHeaderProps) {
+export function PageHeader({
+  title,
+  description,
+  action,
+  className,
+}: PageHeaderProps) {
   return (
     <div className={cn("space-y-2 mb-6", className)}>
       <div className="flex items-center justify-between">

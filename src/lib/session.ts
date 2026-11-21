@@ -55,7 +55,9 @@ export async function requireDistrictScope(
 }
 
 /** Require authentication and verify role. Returns session user and roles. */
-export async function requireAuthAndRoles(checkRole: AppRole): Promise<{ user: { id: string }; roles: AppRole[] }> {
+export async function requireAuthAndRoles(
+  checkRole: AppRole,
+): Promise<{ user: { id: string }; roles: AppRole[] }> {
   const session = await getSession();
   if (!session?.user) {
     throw new Error("UNAUTHORIZED");

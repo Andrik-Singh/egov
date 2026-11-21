@@ -1158,8 +1158,7 @@ Use official documentation as the primary reference.
 - Drizzle ORM: https://orm.drizzle.team/docs/overview
 - PostgreSQL: https://www.postgresql.org/docs/
 - Neon: https://neon.com/docs
-- Cloudflare R2: https://developers.cloudflare.com/r2/
-- AWS SDK for JavaScript: https://docs.aws.amazon.com/sdk-for-javascript/v3/developer-guide/
+- Imagekit: https://imagekit.io/docs/integration/nextjs
 - Twilio: https://www.twilio.com/docs
 - Vercel Cron: https://vercel.com/docs/cron-jobs
 - Zod: https://zod.dev

@@ -1,15 +1,21 @@
 import Link from "next/link";
-import { useTranslations } from "@/components/providers/translation-provider";
 import { PageHeader } from "@/components/shared/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Plus, Edit, UserX } from "lucide-react";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { listStaffAction } from "@/server/actions/admin";
+import { getLocaleData, getServerLocaleMessage } from "@/components/locale-initializer";
 
 export default async function AdminUsersPage() {
-  const { t } = useTranslations();
-
+  const t=await getServerLocaleMessage()
   // Get initial data server-side
   const result = await listStaffAction(new FormData());
   const staff = result?.data || [];
@@ -40,13 +46,17 @@ export default async function AdminUsersPage() {
               <TableHead>{t("admin.district")}</TableHead>
               <TableHead>{t("admin.office")}</TableHead>
               <TableHead>{t("admin.status")}</TableHead>
-              <TableHead className="text-right">{t("common.actions")}</TableHead>
+              <TableHead className="text-right">
+                {t("common.actions")}
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {staff.map((user) => (
               <TableRow key={user.userId}>
-                <TableCell className="font-medium">{user.name || "—"}</TableCell>
+                <TableCell className="font-medium">
+                  {user.name || "—"}
+                </TableCell>
                 <TableCell>{user.email}</TableCell>
                 <TableCell>
                   <div className="flex flex-wrap gap-1">
@@ -76,7 +86,11 @@ export default async function AdminUsersPage() {
                         <Edit className="h-4 w-4" />
                       </Button>
                     </Link>
-                    <Button variant="ghost" size="icon" className="text-destructive">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="text-destructive"
+                    >
                       <UserX className="h-4 w-4" />
                     </Button>
                   </div>
@@ -85,7 +99,10 @@ export default async function AdminUsersPage() {
             ))}
             {staff.length === 0 && (
               <TableRow>
-                <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
+                <TableCell
+                  colSpan={7}
+                  className="text-center py-8 text-muted-foreground"
+                >
                   {t("admin.noUsers")}
                 </TableCell>
               </TableRow>

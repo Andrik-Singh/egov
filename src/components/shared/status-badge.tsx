@@ -12,16 +12,21 @@ interface StatusBadgeProps {
 const statusColors: Record<string, string> = {
   // Report statuses
   submitted: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200",
-  under_review: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200",
-  sample_requested: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200",
+  under_review:
+    "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200",
+  sample_requested:
+    "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200",
   resolved: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
   closed: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300",
   // Sample statuses
   registered: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300",
   in_transit: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200",
-  received: "bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200",
-  testing: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200",
-  result_ready: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200",
+  received:
+    "bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200",
+  testing:
+    "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200",
+  result_ready:
+    "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200",
   released: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
   rejected: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200",
   // Query statuses
@@ -55,5 +60,9 @@ export function StatusBadge({ status, variant, className }: StatusBadgeProps) {
   const colorClass = statusColors[status] || "bg-gray-100 text-gray-800";
   const label = statusLabels[status] || status;
 
-  return <Badge variant={variant || "default"} className={cn(colorClass, className)}>{label}</Badge>;
+  return (
+    <Badge variant={variant || "default"} className={cn(colorClass, className)}>
+      {label}
+    </Badge>
+  );
 }

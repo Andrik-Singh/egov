@@ -242,6 +242,40 @@ export const reportFiltersSchema = paginationSchema.extend({
   ...dateRangeSchema.shape,
 });
 
+/** Report status update (scientist triage). */
+export const reportStatusUpdateSchema = z
+  .object({
+    status: reportStatusSchema,
+    assignedTo: z.string().optional(),
+    resolutionNote: z.string().max(5000).optional(),
+  })
+  .refine(
+    (data) => {
+      if (data.status === "resolved" && !data.resolutionNote) {
+        return false;
+      }
+      return true;
+    },
+    {
+      message: "Resolution note is required when resolving a report",
+      path: ["resolutionNote"],
+    },
+  );
+
+/** Photo upload URL request. */
+export const photoUploadUrlSchema = z.object({
+  mimeType: z.enum(["image/jpeg", "image/png"]),
+  fileSize: z.number().int().positive(),
+});
+
+/** Photo metadata save after upload. */
+export const photoSaveSchema = z.object({
+  storageKey: z.string().min(1),
+  mimeType: z.enum(["image/jpeg", "image/png"]),
+  fileSizeKb: z.number().int().positive(),
+  caption: z.string().max(200).optional(),
+});
+
 /** Sample list filters. */
 export const sampleFiltersSchema = paginationSchema.extend({
   status: sampleStatusSchema.optional(),

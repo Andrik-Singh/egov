@@ -8,7 +8,9 @@ export default function MyHomePage() {
     <div className="space-y-8">
       <div>
         <h1 className="text-2xl font-bold font-heading">My Account</h1>
-        <p className="text-muted-foreground">Manage your profile and preferences</p>
+        <p className="text-muted-foreground">
+          Manage your profile and preferences
+        </p>
       </div>
 
       <div className="grid gap-6">
@@ -17,7 +19,9 @@ export default function MyHomePage() {
             <CardTitle>Profile Settings</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-muted-foreground">Profile management coming soon.</p>
+            <p className="text-muted-foreground">
+              Profile management coming soon.
+            </p>
           </CardContent>
         </Card>
       </div>

@@ -8,7 +8,7 @@ import {
   municipalities,
 } from "@/lib/db/schema/business-schema";
 import { user } from "@/lib/db/schema/auth-schema";
-import {  requireDistrictScope, getRoles } from "@/lib/session";
+import { requireDistrictScope, getRoles } from "@/lib/session";
 import type { AppRole } from "@/lib/permissions";
 
 /** Result shape for farmer list. */
@@ -460,6 +460,6 @@ export async function linkUserToFarmer(
   // Grant farmer role to the user
   await db
     .insert(userRoles)
-    .values({ userId, roles: "farmer"})
+    .values({ userId, roles: "farmer" })
     .onConflictDoNothing();
 }

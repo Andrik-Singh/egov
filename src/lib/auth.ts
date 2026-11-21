@@ -14,7 +14,9 @@ export const auth = betterAuth({
   appName: "NPPRC-DRES",
   baseURL: process.env.BETTER_AUTH_URL,
   secret: process.env.BETTER_AUTH_SECRET,
-  trustedOrigins: process.env.NEXT_PUBLIC_APP_URL ? [process.env.NEXT_PUBLIC_APP_URL] : [],
+  trustedOrigins: process.env.NEXT_PUBLIC_APP_URL
+    ? [process.env.NEXT_PUBLIC_APP_URL]
+    : [],
 
   database: drizzleAdapter(db, {
     provider: "pg",
@@ -48,7 +50,8 @@ export const auth = betterAuth({
       ...(usingTwilio ? { verifyOTP: verifyOtp } : {}),
 
       signUpOnVerification: {
-        getTempEmail: (phone) => `${phone.replace("+", "")}@phone.npprc.invalid`,
+        getTempEmail: (phone) =>
+          `${phone.replace("+", "")}@phone.npprc.invalid`,
         getTempName: (phone) => phone,
       },
       callbackOnVerification: async ({ phoneNumber: phone, user }) => {

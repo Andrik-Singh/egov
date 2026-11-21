@@ -38,7 +38,13 @@ export function LoginPage() {
     const digits = input.replace(/\D/g, "");
     if (digits.startsWith("977")) return "+" + digits;
     if (digits.startsWith("98") && digits.length === 10) return "+977" + digits;
-    if (digits.length === 10 && (digits.startsWith("97") || digits.startsWith("96") || digits.startsWith("98"))) return "+977" + digits;
+    if (
+      digits.length === 10 &&
+      (digits.startsWith("97") ||
+        digits.startsWith("96") ||
+        digits.startsWith("98"))
+    )
+      return "+977" + digits;
     return input;
   };
 
@@ -73,7 +79,9 @@ export function LoginPage() {
     setError(undefined);
 
     try {
-      const { error } = await authClient.phoneNumber.sendOtp({ phoneNumber: normalized });
+      const { error } = await authClient.phoneNumber.sendOtp({
+        phoneNumber: normalized,
+      });
       if (error) {
         setError(error.message || t("errors.serverError"));
         return;
@@ -138,7 +146,9 @@ export function LoginPage() {
     <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center py-12 px-4">
       <div className="w-full max-w-md space-y-8">
         <div className="space-y-2 text-center">
-          <h1 className="text-2xl font-bold font-heading">{t("auth.signIn")}</h1>
+          <h1 className="text-2xl font-bold font-heading">
+            {t("auth.signIn")}
+          </h1>
           <p className="text-sm text-muted-foreground">
             {t("auth.findAccount")}
           </p>
@@ -200,9 +210,7 @@ export function LoginPage() {
                   autoComplete="current-password"
                 />
               </FormField>
-              {activeTab === "email" && error && (
-                <FormError message={error} />
-              )}
+              {activeTab === "email" && error && <FormError message={error} />}
               <Button type="submit" className="w-full" disabled={isLoading}>
                 {isLoading ? (
                   <>
@@ -226,12 +234,14 @@ export function LoginPage() {
 
           <TabsContent value="phone" className="space-y-4">
             {!otpSent ? (
-              <form onSubmit={(e) => { e.preventDefault(); sendOtp(); }} className="space-y-4">
-                <FormField
-                  label={t("auth.phoneNumber")}
-                  error={error}
-                  required
-                >
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  sendOtp();
+                }}
+                className="space-y-4"
+              >
+                <FormField label={t("auth.phoneNumber")} error={error} required>
                   <Input
                     id="phone"
                     type="tel"
@@ -258,14 +268,11 @@ export function LoginPage() {
             ) : (
               <div className="space-y-4">
                 <div className="text-center text-sm text-muted-foreground">
-                  {t("auth.otpSentTo")} <span className="font-medium">{normalizePhone(phone)}</span>
+                  {t("auth.otpSentTo")}{" "}
+                  <span className="font-medium">{normalizePhone(phone)}</span>
                 </div>
                 <form onSubmit={verifyOtp} className="space-y-4">
-                  <FormField
-                    label={t("auth.otp")}
-                    error={error}
-                    required
-                  >
+                  <FormField label={t("auth.otp")} error={error} required>
                     <Input
                       id="otp"
                       type="text"
@@ -295,11 +302,16 @@ export function LoginPage() {
                 </form>
                 <div className="text-center text-sm text-muted-foreground">
                   {resendCooldown > 0 ? (
-                    <span>{t("auth.resendIn")} {resendCooldown}s</span>
+                    <span>
+                      {t("auth.resendIn")} {resendCooldown}s
+                    </span>
                   ) : (
                     <button
                       type="button"
-                      onClick={() => { setOtpSent(false); setOtp(""); }}
+                      onClick={() => {
+                        setOtpSent(false);
+                        setOtp("");
+                      }}
                       className="text-primary underline underline-offset-4 hover:no-underline"
                     >
                       {t("auth.resendOtp")}

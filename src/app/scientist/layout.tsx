@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { Footer } from "@/components/shared/footer";
-import Header from "@/components/shared/header";
+import Header from "@/components/shared/header/header";
 import { requireAuthAndRoles } from "@/lib/session";
 
 export default async function ScientistLayout({

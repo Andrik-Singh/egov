@@ -49,15 +49,12 @@ export async function registerFarmer(data: {
 }
 
 /** Assign a role to a user (admin only). */
-export async function assignRole(
-  userId: string,
-  role: AppRole,
-): Promise<void> {
+export async function assignRole(userId: string, role: AppRole): Promise<void> {
   await db
     .insert(userRoles)
     .values({
       userId,
-      roles:role,
+      roles: role,
     })
     .onConflictDoNothing();
 }
@@ -135,7 +132,7 @@ export async function completeFarmerProfile(
   // Grant farmer role
   await db
     .insert(userRoles)
-    .values({ userId, roles: "farmer", })
+    .values({ userId, roles: "farmer" })
     .onConflictDoNothing();
 
   return { farmerId: result[0].farmerId };

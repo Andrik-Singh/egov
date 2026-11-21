@@ -833,6 +833,34 @@ These rules are mandatory.
 
 ---
 
+# Installed Skills (MANDATORY - Read Before Any Code)
+
+The following skills are installed and MUST be read before implementing any frontend code:
+
+## 1. Unslop Skill
+**Location**: `.agents/skills/unslop/SKILL.md`
+**Purpose**: Turns vibecoded, AI-looking UI into a designed interface with its own character. Fixes spacing, color, icons, copy, type, layout, details, visuals and motion in that order.
+**When to use**: Always - for any UI work to avoid generic AI-generated patterns (purple gradients, glows, gradient text, emoji labels, glossy blobs, etc.)
+
+## 2. Frontend Design Skill
+**Location**: `.agents/skills/frontend-design/SKILL.md`
+**Purpose**: Guidance for distinctive, intentional visual design when building new UI or reshaping existing ones. Helps with aesthetic direction, typography, and making choices that don't read as templated defaults.
+**When to use**: Always - for any new UI design or visual refinement work
+
+### How to Load Skills
+Before starting any frontend task, run:
+```bash
+# In opencode, use the skill tool:
+skill("unslop")
+skill("frontend-design")
+```
+
+Or read the skill files directly:
+- `.agents/skills/unslop/SKILL.md`
+- `.agents/skills/frontend-design/SKILL.md`
+
+---
+
 # Final Objective
 
 Build frontend applications that look intentionally designed and are architecturally maintainable.
@@ -851,3 +879,14 @@ Every implementation should demonstrate:
 - Verified browser behavior.
 
 The goal is to produce interfaces that look like they were built by an experienced frontend engineering and product design team, not automatically assembled from generic AI templates.
+
+---
+
+# Skill Enforcement Rules
+
+1. **MANDATORY**: Before writing ANY frontend code, you MUST load and read both `unslop` and `frontend-design` skills
+2. **MANDATORY**: Apply Unslop principles to avoid AI-generated design patterns (Section 6.1 of this document)
+3. **MANDATORY**: Follow the visual refinement workflow from Unslop (Section 6.4)
+4. **MANDATORY**: Use Frontend Design skill for aesthetic direction and typography choices
+5. **VERIFICATION**: After implementation, verify actual browser rendering (Section 16)
+6. **NO EXCEPTIONS**: These skills are not optional - they are required for all frontend work

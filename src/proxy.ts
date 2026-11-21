@@ -3,7 +3,14 @@ import type { NextRequest } from "next/server";
 import { auth } from "@/lib/auth";
 import { locales, defaultLocale, type Locale } from "@/lib/constants";
 
-const PUBLIC_PATHS = ["/login", "/register", "/forgot-password", "/reset-password", "/forbidden", "/api/auth"];
+const PUBLIC_PATHS = [
+  "/login",
+  "/register",
+  "/forgot-password",
+  "/reset-password",
+  "/forbidden",
+  "/api/auth",
+];
 
 function stripLocale(pathname: string): string {
   for (const l of locales) {
@@ -20,16 +27,23 @@ function isPublicPath(pathname: string): boolean {
 
 function getLocale(request: NextRequest): Locale {
   const { pathname } = request.nextUrl;
-  const fromPath = locales.find((l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`));
+  const fromPath = locales.find(
+    (l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`),
+  );
   if (fromPath) return fromPath;
 
   const cookieLocale = request.cookies.get("locale")?.value;
-  if (cookieLocale && locales.includes(cookieLocale as Locale)) return cookieLocale as Locale;
+  if (cookieLocale && locales.includes(cookieLocale as Locale))
+    return cookieLocale as Locale;
 
   return defaultLocale;
 }
 
-function withLocaleCookie(response: NextResponse, request: NextRequest, locale: Locale) {
+function withLocaleCookie(
+  response: NextResponse,
+  request: NextRequest,
+  locale: Locale,
+) {
   if (request.cookies.get("locale")?.value !== locale) {
     response.cookies.set("locale", locale, {
       path: "/",

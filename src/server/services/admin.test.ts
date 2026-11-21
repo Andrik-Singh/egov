@@ -126,23 +126,29 @@ describe("Admin service", () => {
         )
         // Roles query
         .mockReturnValueOnce(
-          chain(["from", "where"], [
-            { userId: targetUserId, role: "office" },
-            { userId: targetUserId, role: "scientist" },
-          ]),
+          chain(
+            ["from", "where"],
+            [
+              { userId: targetUserId, role: "office" },
+              { userId: targetUserId, role: "scientist" },
+            ],
+          ),
         )
         // Staff profiles query
         .mockReturnValueOnce(
-          chain(["from", "leftJoin", "leftJoin", "where"], [
-            {
-              userId: targetUserId,
-              officeId: 2,
-              districtId: 5,
-              officeName: "District Agriculture Office",
-              districtNameEn: "Lalitpur",
-              districtNameNe: "ललितपुर",
-            },
-          ]),
+          chain(
+            ["from", "leftJoin", "leftJoin", "where"],
+            [
+              {
+                userId: targetUserId,
+                officeId: 2,
+                districtId: 5,
+                officeName: "District Agriculture Office",
+                districtNameEn: "Lalitpur",
+                districtNameNe: "ललितपुर",
+              },
+            ],
+          ),
         );
 
       const result = await listStaff(adminId);
@@ -184,7 +190,9 @@ describe("Admin service", () => {
     });
 
     it("creates a Better Auth user, staff profile, and role", async () => {
-      mockAdminApi.createUser.mockResolvedValue({ user: { id: "new-user-id" } });
+      mockAdminApi.createUser.mockResolvedValue({
+        user: { id: "new-user-id" },
+      });
 
       mockDb.insert
         // Staff profile
@@ -378,15 +386,14 @@ describe("Admin service", () => {
         }),
     };
 
-    it.each(Object.entries(operations))(
-      "%s rejects non-admin users",
-      async (_name, operation) => {
-        mockRequireAdmin.mockRejectedValueOnce(new Error("FORBIDDEN"));
+    it.each(
+      Object.entries(operations),
+    )("%s rejects non-admin users", async (_name, operation) => {
+      mockRequireAdmin.mockRejectedValueOnce(new Error("FORBIDDEN"));
 
-        await expect(operation()).rejects.toThrow("FORBIDDEN");
-        expect(mockDb.insert).not.toHaveBeenCalled();
-      },
-    );
+      await expect(operation()).rejects.toThrow("FORBIDDEN");
+      expect(mockDb.insert).not.toHaveBeenCalled();
+    });
 
     it.each([
       ["createDistrict", { districtId: 1 }],

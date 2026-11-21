@@ -422,3 +422,119 @@ Each area layout must call:
   - Staff update/deactivate/reactivate/password reset
   - Admin-only rejection for all mutations
   - Reference data creation guards
+
+---
+
+## Step 3 Entry: Disease Report Submission (FR-02, FR-03, BR-01, BR-04, UC-01, Report Status Model 5.2)
+
+**Step completed**: Disease reports with photo handling, self-service and office-assisted submission, scientist triage, and role-scoped lists.
+
+### Database Migration
+
+- Added `resolution_note` column to `disease_reports` table (nullable text) for storing advice when a report is resolved without a sample.
+
+### Service Layer (`src/server/services/report.ts`)
+
+| Function | Purpose | Authz | Validation | DB Operations |
+|----------|---------|-------|------------|---------------|
+| `submitReport(data, requesterId, channel)` | Create report, generate `RPT-YYYY-NNNNNN` code | Farmer→own, office→district, admin→all | `reportSubmissionSchema` | `INSERT disease_reports` + code update |
+| `listReports(requesterId, filters)` | Paginated list scoped by role/district | Farmer→own, office→district, scientist/lab/admin→all | `reportFiltersSchema` | `SELECT` with joins |
+| `getReport(requesterId, reportId)` | Single report with photos, samples, released result | Farmer→own, office→district, scientist/lab→all; result only if `released_at` not null (BR-01) | - | `SELECT` with joins |
+| `updateReportStatus(requesterId, reportId, data)` | Scientist triage: status, assignedTo, resolutionNote | `requireAuth("scientist", "admin")` + `isValidReportTransition` | `reportStatusUpdateSchema` | `UPDATE disease_reports` |
+| `addPhoto(reportId, data)` | Save photo metadata after upload | Farmer→own, office→district | `photoSaveSchema` | `INSERT report_photos` |
+| `deletePhoto(requesterId, reportId, photoId)` | Remove photo before review | Farmer→own, office→district, scientist→all | - | `DELETE report_photos` |
+
+### Report Status Transitions (`src/server/rules/report-transitions.ts`)
+
+```
+submitted → under_review → sample_requested → resolved → closed
+                    └─────────────→ resolved (advice only)
+```
+
+### Storage Abstraction (`src/server/storage.ts`)
+
+- `StorageService` interface with `createUploadUrl`, `createDownloadUrl`, `deleteObject`
+- Local filesystem driver for dev (`STORAGE_DRIVER=local`)
+- S3-compatible driver for production (Cloudflare R2)
+- Validates MIME type (JPEG/PNG), file size (5MB max), generates unique storage keys
+
+### Server Actions (`src/server/actions/reports.ts`)
+
+| Action | Calls Service | Authz | Revalidation |
+|--------|--------------|-------|--------------|
+| `submitReportAction(formData)` | `submitReport` | `getSession()` | `/reports` |
+| `listReportsAction(filters)` | `listReports` | `getSession()` | - |
+
+### API Routes (`src/app/api/reports/`)
+
+| Route | Method | Calls | Authz | Validator |
+|-------|--------|-------|-------|-----------|
+| `/api/reports` | GET | `listReports` | `getSession()` | `reportListSchema` (query) |
+| `/api/reports` | POST | `submitReport` | `getSession()` | `reportSubmissionSchema` |
+| `/api/reports/[id]` | GET | `getReport` | `getSession()` | - |
+| `/api/reports/[id]` | PATCH | `updateReportStatus` | `requireAuth("scientist", "admin")` | `statusUpdateSchema` |
+| `/api/reports/[id]/photos/upload-url` | POST | `storage.createUploadUrl` | `getSession()` | `uploadUrlSchema` |
+| `/api/reports/[id]/photos` | POST | `addPhoto` | `getSession()` + role/district | `photoSaveSchema` |
+| `/api/reports/[id]/photos/[photoId]` | DELETE | `deletePhoto` | `getSession()` + role/district | - |
+
+### Error Handling (Routes → HTTP Responses)
+
+```
+UNAUTHORIZED        → 401
+FORBIDDEN           → 403
+FORBIDDEN_DISTRICT  → 403
+NOT_FOUND           → 404
+INVALID_TRANSITION  → 409
+RESOLUTION_NOTE_REQUIRED → 400
+VALIDATION_ERROR    → 400 { code: "VALIDATION_ERROR", fields: {...} }
+INTERNAL_ERROR      → 500
+```
+
+### Tests Added
+
+- `src/server/services/report.test.ts`: 20+ tests
+  - Authorization: farmer sees own, office sees district, scientist/admin see all
+  - Office-assisted channel: office submits with `channel: office_assisted` + `farmerId`
+  - Photo rules: 5 photo max, 5MB limit, MIME validation (JPEG/PNG)
+  - Allowed report transitions per SRS 5.2
+  - Resolution note required when resolving
+  - Photo deletion blocked after `under_review` status
+
+### Config Added (`src/lib/config.ts`)
+
+```typescript
+reports: {
+  maxPhotoSizeMb: 5,
+  maxPhotosPerReport: 5,
+  maxPhotoSizeBytes: 5242880,
+}
+```
+
+### Files Reference
+
+```
+src/
+├── lib/
+│   ├── config.ts                    # Added report photo limits
+│   └── ...
+├── server/
+│   ├── services/
+│   │   ├── report.ts                # Core business logic
+│   │   └── report.test.ts           # Unit tests
+│   ├── actions/
+│   │   └── reports.ts               # Server actions
+│   ├── validators/
+│   │   └── index.ts                 # Added: reportStatusUpdateSchema, photoUploadUrlSchema, photoSaveSchema
+│   ├── rules/
+│   │   ├── codes.ts                 # Existing: generateReportCode
+│   │   ├── report-transitions.ts    # NEW: report status transition rules
+│   │   └── ...
+│   └── storage.ts                   # NEW: storage abstraction
+└── app/api/reports/
+    ├── route.ts                     # GET list, POST create
+    ├── [id]/route.ts                # GET detail, PATCH status
+    ├── [id]/photos/
+    │   ├── upload-url/route.ts      # POST signed upload URL
+    │   ├── route.ts                 # POST save photo metadata
+    │   └── [photoId]/route.ts       # DELETE photo
+```

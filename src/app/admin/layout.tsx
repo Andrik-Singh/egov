@@ -2,13 +2,9 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { Footer } from "@/components/shared/footer";
 import { requireAuthAndRoles } from "@/lib/session";
-import Header from "@/components/shared/header";
+import Header from "@/components/shared/header/header";
 
-async function AdminLayoutContent({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+async function AdminLayoutContent({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex flex-col min-h-screen">
       <Header />
@@ -27,7 +23,7 @@ export default async function AdminLayout({
 }) {
   try {
     await requireAuthAndRoles("admin");
-  } catch(error) {
+  } catch (error) {
     console.error("Admin authorization failed:", error);
     redirect("/forbidden");
   }

@@ -11,7 +11,8 @@ async function requireOfficeOrAdmin() {
   const session = await getSession();
   if (!session?.user) throw new Error("UNAUTHORIZED");
   const roles = await getRoles(session.user.id);
-  if (!roles.includes("office") && !roles.includes("admin")) throw new Error("FORBIDDEN");
+  if (!roles.includes("office") && !roles.includes("admin"))
+    throw new Error("FORBIDDEN");
   return session.user;
 }
 
