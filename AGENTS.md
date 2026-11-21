@@ -44,3 +44,5 @@ Read only the sections a task needs.
 If a change there seems necessary, stop and write it under "Requests to backend".
 Every session ends with npm run build and npm test passing. If a change breaks the build, undo it and report; never fix forward across many files.
 Do not run git reset, git clean or git checkout -- ; I do the commits.
+Do not start unless `git status` is clean. I commit before each session.
+Never run git reset, git clean, git restore, git checkout -- or git stash.
