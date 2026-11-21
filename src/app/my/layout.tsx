@@ -10,7 +10,7 @@ export default async function MyLayout({
 }) {
   try {
     const session = await getSession();
-    if(!session?.user) redirect("/login")
+    if (!session?.user) redirect("/login");
   } catch {
     redirect("/login");
   }

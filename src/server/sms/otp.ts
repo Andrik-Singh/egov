@@ -1,12 +1,5 @@
 import twilio from "twilio";
 
-/**
- * OTP delivery for the Better Auth phoneNumber plugin.
- *
- * SMS_PROVIDER=console  Development. Better Auth generates and checks the code; we print it.
- * SMS_PROVIDER=twilio   Production. Twilio Verify generates, sends and checks the code.
- */
-
 type Provider = "console" | "twilio";
 
 const provider: Provider =

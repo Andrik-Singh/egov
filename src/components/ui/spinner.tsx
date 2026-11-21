@@ -1,10 +1,13 @@
-import { HugeiconsIcon } from "@hugeicons/react"
-import { Loading03Icon } from "@hugeicons/core-free-icons"
+import { HugeiconsIcon } from "@hugeicons/react";
+import { Loading03Icon } from "@hugeicons/core-free-icons";
 
-type SpinnerProps = Omit<React.ComponentProps<"svg">, "className" | "strokeWidth"> & {
-  className?: string
-  strokeWidth?: number
-}
+type SpinnerProps = Omit<
+  React.ComponentProps<"svg">,
+  "className" | "strokeWidth"
+> & {
+  className?: string;
+  strokeWidth?: number;
+};
 
 const Spinner = ({ className, strokeWidth = 2, ...props }: SpinnerProps) => {
   return (
@@ -17,7 +20,7 @@ const Spinner = ({ className, strokeWidth = 2, ...props }: SpinnerProps) => {
       className={`size-4 animate-spin ${className || ""}`}
       {...props}
     />
-  )
-}
+  );
+};
 
-export { Spinner }
+export { Spinner };

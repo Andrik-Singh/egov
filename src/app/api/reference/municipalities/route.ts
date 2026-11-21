@@ -4,6 +4,8 @@ import { municipalities } from "@/lib/db/schema/business-schema";
 import { createApiResponse, handleApiError } from "@/lib/http";
 import { z } from "zod";
 
+export const dynamic = "force-dynamic";
+
 const querySchema = z.object({
   districtId: z.coerce.number().int().positive(),
 });

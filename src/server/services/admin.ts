@@ -150,7 +150,6 @@ export async function listStaff(
       : Promise.resolve(new Map<string, any>()),
   ]);
 
-  // Apply role/district/office filters in memory (since they're joined)
   let filteredUsers = users;
   if (filters.role) {
     filteredUsers = filteredUsers.filter((u) =>
@@ -203,42 +202,39 @@ export async function createStaff(data: {
   role: AppRole;
   districtId?: number;
   officeId?: number;
-  designation?: string;
 }): Promise<{ userId: string }> {
-  // Verify requester is admin
-  await requireAuthAndRoles("admin");
+  await requireAdmin(); // must check user_roles for the caller
 
-  // Create user via Better Auth admin API
-  // The admin plugin expects `data` object for custom fields
-  const res = await (auth.api as any).admin.createUser({
+  // No headers on purpose: trusted server call, requireAdmin() is the gate.
+  const res = await auth.api.createUser({
     body: {
-      email: data.email,
+      email: data.email.toLowerCase(),
       password: data.password,
       name: data.name,
-      // Store mustChangePassword as data - will be available via additionalFields
-      // when the schema is updated with drizzle-kit migrate
-      data: { mustChangePassword: true, role: data.role },
+      role: data.role === "admin" ? "admin" : "user",
+      data: { mustChangePassword: true },
     },
   });
-
   const userId = res.user.id;
 
-  // Insert staff profile
-  await db.insert(staffProfiles).values({
-    userId,
-    districtId: data.districtId ?? null,
-    officeId: data.officeId ?? null,
-  });
-
-  // Grant role
-  await db
-    .insert(userRoles)
-    .values({ userId, roles: data.role })
-    .onConflictDoNothing();
-
+  try {
+    await db.transaction(async (tx) => {
+      await tx.insert(staffProfiles).values({
+        userId,
+        districtId: data.districtId ?? null,
+        officeId: data.officeId ?? null,
+      });
+      await tx
+        .insert(userRoles)
+        .values({ userId, roles: data.role })
+        .onConflictDoNothing();
+    });
+  } catch (err) {
+    await db.delete(user).where(eq(user.id, userId));
+    throw err;
+  }
   return { userId };
 }
-
 /**
  * Update staff user (admin only).
  * Can update role, district, office, designation.
@@ -251,7 +247,7 @@ export async function updateStaff(data: {
   officeId?: number | null;
   designation?: string | null;
 }): Promise<void> {
-  await requireAuthAndRoles("admin");
+  await requireAdmin();
 
   // Update role if provided
   if (data.role) {

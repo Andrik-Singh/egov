@@ -1,3 +1,5 @@
+"use client";
+
 import { useTranslations } from "@/components/providers/translation-provider";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 

@@ -11,7 +11,9 @@ import { isAbsolute, join, normalize, relative, sep } from "node:path";
 // Both sides are resolved to their real paths first, and the root
 // itself is rejected too — it is a directory, not a file to serve.
 export function resolveStoryFile(root, requestPath) {
-  const target = normalize(join(root, requestPath.replace(/^\/__story\//, "/")));
+  const target = normalize(
+    join(root, requestPath.replace(/^\/__story\//, "/")),
+  );
   if (!existsSync(target)) return null;
   let realRoot;
   let realTarget;
@@ -22,6 +24,12 @@ export function resolveStoryFile(root, requestPath) {
     return null;
   }
   const rel = relative(realRoot, realTarget);
-  if (rel === "" || rel === ".." || rel.startsWith(`..${sep}`) || isAbsolute(rel)) return null;
+  if (
+    rel === "" ||
+    rel === ".." ||
+    rel.startsWith(`..${sep}`) ||
+    isAbsolute(rel)
+  )
+    return null;
   return realTarget;
 }

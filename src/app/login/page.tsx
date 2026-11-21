@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 import { authClient } from "@/lib/auth-client";
 import { useToast } from "@/components/ui/use-toast";
 
-export function LoginPage() {
+export function LoginPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { t } = useTranslations();
@@ -330,4 +330,16 @@ export function LoginPage() {
   );
 }
 
-export default LoginPage;
+export default function LoginPage() {
+  return (
+    <React.Suspense
+      fallback={
+        <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center">
+          Loading...
+        </div>
+      }
+    >
+      <LoginPageContent />
+    </React.Suspense>
+  );
+}

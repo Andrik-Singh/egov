@@ -11,6 +11,8 @@ import {
   SquarePen,
   User,
   Users,
+  FileText,
+  ClipboardList,
   type LucideIcon,
 } from "lucide-react";
 
@@ -87,6 +89,14 @@ export default function AccountGroup() {
     );
   }
 
+  // Determine user roles from session metadata or user object
+  const roles = (user as any).roles || [];
+  const isFarmer = roles.includes("farmer");
+  const isOffice = roles.includes("office");
+  const isScientist = roles.includes("scientist");
+  const isAdmin = roles.includes("admin");
+  const isLab = roles.includes("lab");
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -130,7 +140,62 @@ export default function AccountGroup() {
         </div>
         <DropdownMenuSeparator className="my-0" />
 
-        <div className="p-1.5">
+        <div className="p-1.5 space-y-1">
+          {isFarmer && (
+            <>
+              <NavItem
+                href="/my/reports"
+                icon={FileText}
+                label={t("dashboard.myReports")}
+              />
+              <NavItem
+                href="/reports/new"
+                icon={CircleFadingPlus}
+                label={t("reports.new")}
+              />
+            </>
+          )}
+          {isOffice && (
+            <>
+              <NavItem href="/office" icon={Users} label={t("nav.farmers")} />
+              <NavItem
+                href="/reports/new"
+                icon={CircleFadingPlus}
+                label={t("reports.new")}
+              />
+            </>
+          )}
+          {isScientist && (
+            <>
+              <NavItem
+                href="/scientist/reports"
+                icon={ClipboardList}
+                label={t("dashboard.reportsToReview") || "Reports to Review"}
+              />
+            </>
+          )}
+          {isAdmin && (
+            <>
+              <NavItem
+                href="/admin/users"
+                icon={Users}
+                label={t("admin.users")}
+              />
+              <NavItem
+                href="/admin/reference"
+                icon={Settings}
+                label={t("admin.reference")}
+              />
+            </>
+          )}
+          {isLab && (
+            <>
+              <NavItem href="/lab" icon={FileText} label={t("nav.lab")} />
+            </>
+          )}
+
+          <DropdownMenuSeparator className="my-1" />
+
           <DropdownMenuItem
             onSelect={handleSignOut}
             className={`${ITEM} text-destructive focus:bg-destructive/10 focus:text-destructive`}

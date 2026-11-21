@@ -54,15 +54,13 @@ export default function Header({ onMenuClick, unreadCount = 0 }: HeaderProps) {
           <LanguageSwitcher />
 
           <div className="flex justify-center p-6">
-              <AnimatedThemeToggler className="size-6" variant="square" />
+            <AnimatedThemeToggler className="size-6" variant="square" />
           </div>
 
           <NotificationButton unreadCount={unreadCount} />
 
           <div className="ms-1 sm:ms-2">
-            <AccountGroup
-
-            />
+            <AccountGroup />
           </div>
         </div>
       </div>

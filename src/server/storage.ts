@@ -57,12 +57,15 @@ export interface ConfirmedUpload {
 export interface StorageService {
   createUploadUrl(
     storageKey: string,
-    options?: { tags?: string[] }
+    options?: { tags?: string[] },
   ): Promise<CreateUploadUrlResult>;
-  confirmUpload(fileId: string, expectedStorageKey: string): Promise<ConfirmedUpload>;
+  confirmUpload(
+    fileId: string,
+    expectedStorageKey: string,
+  ): Promise<ConfirmedUpload>;
   createDownloadUrl(
     storageKey: string,
-    options?: { signed?: boolean; expiresIn?: number }
+    options?: { signed?: boolean; expiresIn?: number },
   ): Promise<string>;
   deleteObject(fileId: string): Promise<void>;
 }
@@ -71,9 +74,18 @@ export interface StorageService {
 // Configuration / client (lazy singleton, fails fast with a clear error)
 // ---------------------------------------------------------------------------
 
-const IMAGEKIT_UPLOAD_ENDPOINT = "https://upload.imagekit.io/api/v1/files/upload";
+const IMAGEKIT_UPLOAD_ENDPOINT =
+  "https://upload.imagekit.io/api/v1/files/upload";
 const UPLOAD_EXPIRY_SECONDS = 30 * 60; // ImageKit allows at most 1 hour
-const ALLOWED_EXTENSIONS = new Set(["jpg", "jpeg", "png", "webp", "heic", "heif", "gif"]);
+const ALLOWED_EXTENSIONS = new Set([
+  "jpg",
+  "jpeg",
+  "png",
+  "webp",
+  "heic",
+  "heif",
+  "gif",
+]);
 
 /** A path segment must start with a letter/digit, so "." and ".." are rejected. */
 const SEGMENT_RE = /^[a-zA-Z0-9][a-zA-Z0-9._-]*$/;
@@ -181,7 +193,7 @@ export async function getUploadAuthParams(): Promise<UploadAuthParams> {
  */
 export async function createUploadUrl(
   storageKey: string,
-  options?: { tags?: string[] }
+  options?: { tags?: string[] },
 ): Promise<CreateUploadUrlResult> {
   const key = assertUploadKey(storageKey);
 
@@ -221,7 +233,7 @@ export async function createUploadUrl(
  */
 export async function confirmUpload(
   fileId: string,
-  expectedStorageKey: string
+  expectedStorageKey: string,
 ): Promise<ConfirmedUpload> {
   if (!FILE_ID_RE.test(fileId)) {
     throw new Error("Invalid fileId");
@@ -235,7 +247,11 @@ export async function confirmUpload(
     try {
       await deleteObject(fileId);
     } catch (cleanupError) {
-      console.error("Failed to clean up mismatched upload:", fileId, cleanupError);
+      console.error(
+        "Failed to clean up mismatched upload:",
+        fileId,
+        cleanupError,
+      );
     }
     throw new Error("Uploaded file does not match the expected storage key");
   }
@@ -252,7 +268,7 @@ export async function confirmUpload(
 export async function createReportPhotoUpload(
   reportId: number,
   filename: string,
-  options?: { tags?: string[] }
+  options?: { tags?: string[] },
 ): Promise<CreateUploadUrlResult> {
   return createUploadUrl(generateStorageKey(reportId, filename), options);
 }
@@ -267,7 +283,7 @@ export async function createReportPhotoUpload(
  */
 export async function createDownloadUrl(
   storageKey: string,
-  options?: { signed?: boolean; expiresIn?: number }
+  options?: { signed?: boolean; expiresIn?: number },
 ): Promise<string> {
   const key = assertValidKey(storageKey);
   const ik = getClient();
@@ -325,7 +341,7 @@ class ImageKitStorageService implements StorageService {
 
   createDownloadUrl(
     storageKey: string,
-    options?: { signed?: boolean; expiresIn?: number }
+    options?: { signed?: boolean; expiresIn?: number },
   ) {
     return createDownloadUrl(storageKey, options);
   }

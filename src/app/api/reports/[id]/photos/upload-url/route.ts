@@ -59,19 +59,7 @@ export async function POST(
 
     // Get upload auth parameters from ImageKit
     // The client will use these auth params to upload directly to ImageKit
-    const authParams = await getUploadAuthParams(
-      // Create a minimal File object for ImageKit auth
-      new File(
-        [],
-        parsed.data.originalName || `report-photo-${Date.now()}.jpg`,
-        { type: parsed.data.mimeType },
-      ),
-      {
-        fileName: parsed.data.originalName,
-        folder: `reports`,
-        tags: ["report-photo"],
-      },
-    );
+    const authParams = await getUploadAuthParams();
 
     return Response.json(
       {

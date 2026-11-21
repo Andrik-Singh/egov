@@ -12,11 +12,13 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { listStaffAction } from "@/server/actions/admin";
-import { getLocaleData, getServerLocaleMessage } from "@/components/locale-initializer";
+import {
+  getLocaleData,
+  getServerLocaleMessage,
+} from "@/components/locale-initializer";
 
 export default async function AdminUsersPage() {
-  const t=await getServerLocaleMessage()
-  // Get initial data server-side
+  const t = await getServerLocaleMessage();
   const result = await listStaffAction(new FormData());
   const staff = result?.data || [];
   const total = result?.total || 0;

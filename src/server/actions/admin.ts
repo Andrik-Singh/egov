@@ -36,7 +36,6 @@ async function requireAdmin() {
   return session.user;
 }
 
-/** Server action to list staff users (for server components - returns data directly). */
 export async function listStaffAction(formData: FormData) {
   const session = await getSession();
   if (!session?.user) {

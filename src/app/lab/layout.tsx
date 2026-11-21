@@ -3,6 +3,8 @@ import { Footer } from "@/components/shared/footer";
 import Header from "@/components/shared/header/header";
 import { requireAuthAndRoles } from "@/lib/session";
 
+export const dynamic = "force-dynamic";
+
 export default async function LabLayout({
   children,
 }: {

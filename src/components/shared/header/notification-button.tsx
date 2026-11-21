@@ -6,14 +6,22 @@ import { Bell } from "lucide-react";
 import { useTranslations } from "@/components/providers/translation-provider";
 import { HeaderIconButton } from "./header-icon-button";
 
-export function NotificationButton({ unreadCount = 0 }: { unreadCount?: number }) {
+export function NotificationButton({
+  unreadCount = 0,
+}: {
+  unreadCount?: number;
+}) {
   const { t } = useTranslations();
   const hasUnread = unreadCount > 0;
 
   return (
     <HeaderIconButton
       asChild
-      label={hasUnread ? `${t("notifications")} (${unreadCount})` : t("notifications")}
+      label={
+        hasUnread
+          ? `${t("notifications")} (${unreadCount})`
+          : t("notifications")
+      }
       className="relative"
     >
       <Link href="/notifications">

@@ -229,6 +229,11 @@
 
   "admin.title": "Admin Dashboard",
   "admin.welcome": "Welcome to the admin panel",
+  "admin.stats": {
+    "totalUsers": "Total Users",
+    "pendingReports": "Pending Reports",
+    "activeSamples": "Active Samples"
+  },
   "admin.users": "User Management",
   "admin.usersDesc": "Create, edit and manage staff users",
   "admin.reference": "Reference Data",
@@ -236,6 +241,11 @@
   "admin.audit": "Audit Log",
   "admin.settings": "Settings",
   "admin.createUser": "Create User",
+  "admin.quickActions": "Quick Actions",
+  "admin.viewUsers": "Manage Users",
+  "admin.viewReference": "Reference Data",
+  "admin.viewAudit": "Audit Log",
+  "admin.viewSettings": "Settings",
   "admin.assignRole": "Assign Role",
   "admin.revokeRole": "Revoke Role",
   "admin.districts": "Districts",

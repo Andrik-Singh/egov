@@ -1,0 +1,215 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "b726451d-bb3d-4de7-a0b3-aa3cd6cb7ef9",
+  "prevIds": [
+    "3d9bb148-0a62-486c-9275-06b33e913ae7"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "user_roles"
+      ],
+      "writes": [
+        "s|fk|public.user_roles.user_roles_granted_by_user_id_fkey",
+        "n|fk|public.user_roles.user_roles_granted_by_user_id_fkey",
+        "e|fk|public.user_roles.user_roles_granted_by_user_id_fkey",
+        "n|con|public.user_roles.user_roles_granted_by_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.user_roles",
+        "n|sch|public",
+        "e|col|public.user_roles.granted_by"
+      ]
+    },
+    {
+      "statementType": "drop_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "user_roles",
+        "ix_user_roles_role"
+      ],
+      "writes": [
+        "s|idx|public.ix_user_roles_role",
+        "n|idx|public.ix_user_roles_role",
+        "e|idx|public.ix_user_roles_role",
+        "n|rel|public.ix_user_roles_role"
+      ],
+      "reads": [
+        "e|tbl|public.user_roles",
+        "n|sch|public",
+        "e|col|public.user_roles.role"
+      ],
+      "sharedWrites": []
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "disease_reports",
+        "resolution_note"
+      ],
+      "writes": [
+        "s|col|public.disease_reports.resolution_note",
+        "n|col|public.disease_reports.resolution_note",
+        "e|col|public.disease_reports.resolution_note"
+      ],
+      "reads": [
+        "n|tbl|public.disease_reports",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "staff_profiles",
+        "designation"
+      ],
+      "writes": [
+        "s|col|public.staff_profiles.designation",
+        "n|col|public.staff_profiles.designation",
+        "e|col|public.staff_profiles.designation"
+      ],
+      "reads": [
+        "n|tbl|public.staff_profiles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "user_roles",
+        "granted_by"
+      ],
+      "writes": [
+        "s|col|public.user_roles.granted_by",
+        "n|col|public.user_roles.granted_by",
+        "e|col|public.user_roles.granted_by"
+      ],
+      "reads": [
+        "n|tbl|public.user_roles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "user_roles",
+        "granted_at"
+      ],
+      "writes": [
+        "s|col|public.user_roles.granted_at",
+        "n|col|public.user_roles.granted_at",
+        "e|col|public.user_roles.granted_at"
+      ],
+      "reads": [
+        "n|tbl|public.user_roles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_pk",
+      "statementTarget": [
+        "table",
+        "public",
+        "user_roles"
+      ],
+      "writes": [
+        "s|pk|public.user_roles"
+      ],
+      "reads": [
+        "n|tbl|public.user_roles",
+        "n|sch|public",
+        "n|col|public.user_roles.user_id"
+      ],
+      "sharedWrites": [
+        "e|uniqueness|public.user_roles.role.user_id"
+      ],
+      "sqlHash": "e7d5470c05115ed6"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "disease_reports",
+        "report_code"
+      ],
+      "writes": [
+        "s|colprop|public.disease_reports.report_code.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.disease_reports",
+        "n|sch|public",
+        "n|col|public.disease_reports.report_code"
+      ],
+      "sqlHash": "6e644d2dd30c049c"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "disease_reports",
+        "name": "resolution_note",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"staff_profiles\",\"designation\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"user_roles\",\"granted_by\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"user_roles\",\"granted_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"ix_user_roles_role\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"user_roles\",\"user_roles_granted_by_user_id_fkey\"]"
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"disease_reports\",\"report_code\"]",
+      "set": {
+        "notNull": false
+      }
+    },
+    {
+      "op": "alter",
+      "key": "pks\u0000[\"public\",\"user_roles\",\"user_roles_pkey\"]",
+      "set": {
+        "columns": [
+          "user_id"
+        ]
+      }
+    }
+  ]
+}

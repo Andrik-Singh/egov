@@ -1,3 +1,4 @@
+'use client'
 import Link from "next/link";
 import { useTranslations } from "@/components/providers/translation-provider";
 import { PageHeader } from "@/components/shared/page-header";

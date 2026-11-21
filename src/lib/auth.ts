@@ -1,11 +1,11 @@
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { betterAuth } from "better-auth/minimal";
-import { phoneNumber } from "better-auth/plugins";
+import { admin, phoneNumber } from "better-auth/plugins";
 import { and, eq, isNull } from "drizzle-orm";
 import { db } from "./db";
 import * as authSchema from "./db/schema/auth-schema";
 import { farmers } from "./db/schema/business-schema"; // adjust to where your app schema lives
-import { sendOtp, usingTwilio, verifyOtp } from "./server/sms/otp";
+import { sendOtp, usingTwilio, verifyOtp } from "@/server/sms/otp";
 
 /** Nepal mobile numbers in E.164 form: +977 then 9[6-8] and 8 more digits. The form should convert 98XXXXXXXX to +97798XXXXXXXX. */
 const NEPAL_MOBILE = /^\+9779[678]\d{8}$/;
@@ -61,5 +61,6 @@ export const auth = betterAuth({
           .where(and(eq(farmers.phone, phone), isNull(farmers.userId)));
       },
     }),
+    admin(),
   ],
 });

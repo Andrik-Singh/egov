@@ -1,3 +1,5 @@
+"use client";
+
 import { EmptyState } from "@/components/shared/empty-state";
 import { useTranslations } from "@/components/providers/translation-provider";
 

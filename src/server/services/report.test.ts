@@ -101,14 +101,12 @@ describe("Report Service - Business Rules", () => {
       // Insert result
       (db.insert as any).mockReturnValueOnce({
         values: vi.fn().mockReturnValue({
-          returning: vi
-            .fn()
-            .mockResolvedValue([
-              {
-                reportId: mockReportId,
-                reportCode: `RPT-${new Date().getFullYear()}-000100`,
-              },
-            ]),
+          returning: vi.fn().mockResolvedValue([
+            {
+              reportId: mockReportId,
+              reportCode: `RPT-${new Date().getFullYear()}-000100`,
+            },
+          ]),
         }),
       });
 
@@ -137,14 +135,12 @@ describe("Report Service - Business Rules", () => {
       // Insert result
       (db.insert as any).mockReturnValueOnce({
         values: vi.fn().mockReturnValue({
-          returning: vi
-            .fn()
-            .mockResolvedValue([
-              {
-                reportId: mockReportId,
-                reportCode: `RPT-${new Date().getFullYear()}-000100`,
-              },
-            ]),
+          returning: vi.fn().mockResolvedValue([
+            {
+              reportId: mockReportId,
+              reportCode: `RPT-${new Date().getFullYear()}-000100`,
+            },
+          ]),
         }),
       });
 
@@ -214,14 +210,12 @@ describe("Report Service - Business Rules", () => {
       // Insert result
       (db.insert as any).mockReturnValueOnce({
         values: vi.fn().mockReturnValue({
-          returning: vi
-            .fn()
-            .mockResolvedValue([
-              {
-                reportId: mockReportId,
-                reportCode: `RPT-${new Date().getFullYear()}-000100`,
-              },
-            ]),
+          returning: vi.fn().mockResolvedValue([
+            {
+              reportId: mockReportId,
+              reportCode: `RPT-${new Date().getFullYear()}-000100`,
+            },
+          ]),
         }),
       });
 

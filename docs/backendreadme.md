@@ -10,7 +10,7 @@ This document shows how backend functions map across layers: **Services → Acti
 
 | Function | Purpose | Authz | Validation | DB Operations |
 |----------|---------|-------|------------|---------------|
-| `registerFarmer(data)` | Office registers farmer without login | `requireRole("office")` + `requireDistrictScope` | `farmerRegistrationSchema` | `INSERT farmers` |
+| `registerFarmer(data)` | Office registers farmer without login | `requireRole("office")` + `requireDistrictScope` | `farmerRegistrationSchema` (phone normalised to E.164) | `INSERT farmers`; Postgres `23505` on `ux_farmers_phone` maps to `PHONE_EXISTS` |
 | `listFarmers(requesterId, filters)` | Paginated farmer list with district scoping | Role-based: office→district, scientist/admin→all | `paginationSchema` + filters | `SELECT` with joins |
 | `getFarmer(requesterId, farmerId)` | Single farmer detail | Farmer→own, office→district, scientist/admin→all | - | `SELECT` with joins |
 | `updateFarmer(requesterId, farmerId, data)` | Edit farmer profile | Farmer→allowed fields, office→district, admin→all | `profileUpdateSchema` | `UPDATE farmers` |
@@ -184,6 +184,7 @@ registerFarmer(data, registeredBy=user.id)
         ├─► SELECT farmers WHERE phone = data.phone ──► 409 PHONE_EXISTS
         │
         └─► INSERT farmers { ..., user_id: NULL, registered_by: user.id }
+              │   (unique violation 23505 on ux_farmers_phone ──► 409 PHONE_EXISTS)
               │
               ▼
         Returns { farmerId }
@@ -262,7 +263,7 @@ linkUserToFarmer(requesterId, farmerId, userId)
 
 | Rule | ID | Enforced In |
 |------|-----|-------------|
-| Unique phone per farmer | FR-01.2 | `registerFarmer`, `updateFarmer` |
+| Unique phone per farmer | FR-01.2 | `registerFarmer`, `updateFarmer` (pre-check), plus DB unique index `ux_farmers_phone` as the final guard |
 | Office registers farmers without login | FR-01.4 | `registerFarmer` (user_id = NULL) |
 | Office district scoping | BR-04 | `registerFarmer`, `listFarmers`, `getFarmer`, `updateFarmer`, `linkUserToFarmer` |
 | Farmer without login cannot sign in | BR-06 | `farmers.user_id = NULL`; `linkUserToFarmer` creates login + role |
@@ -280,7 +281,7 @@ src/
 │   ├── session.ts           # Authorization helpers (requireAdmin, getRedirectPath, getMustChangePassword)
 │   ├── http.ts              # API response helpers
 │   ├── db/
-│   │   ├── index.ts         # Drizzle client (neon-http)
+│   │   ├── index.ts         # Drizzle client (node-postgres)
 │   │   └── schema/
 │   │       ├── auth-schema.ts    # Better Auth tables (generated)
 │   │       └── business-schema.ts # App tables (farmers, staff_profiles, user_roles)
@@ -319,7 +320,7 @@ src/
 
 ## 9. Technical Debt / Known Issues
 
-1. **Database Driver**: Uses `neon-http` (no transactions). `linkUserToFarmer` does 2 writes (UPDATE + INSERT) non-atomically. Fix: Switch to `drizzle-orm/node-postgres` or Neon WebSocket driver for Step 4.
+1. **Database Driver** (changed): the project now uses `drizzle-orm/node-postgres` (`pg`), so `db.transaction` is available. Still to do: wrap `linkUserToFarmer` (UPDATE + INSERT), `completeFarmerProfile`, and the role and profile writes in `createStaff` / `updateStaff` in `db.transaction`. Keep the Better Auth user creation outside the transaction because it is an external call.
 
 2. **No Server-Only Guards**: Service files missing `import "server-only"`.
 
@@ -327,7 +328,7 @@ src/
 
 4. **Structured Logging**: Uses `console.error` instead of proper logger.
 
-5. **Phone Duplicate Check**: Application-level (race condition possible). DB unique index on `farmers.phone` not enforced (families share phones per schema comment).
+5. **Phone Duplicate Check** (changed): `farmers.phone` now has a unique index (`ux_farmers_phone`), so the race condition is closed at the database. Services still pre-check for a friendly error and must also catch Postgres error `23505` and return `PHONE_EXISTS`. Phones must be normalised to E.164 before every check and write. Before applying the migration, find and resolve existing duplicate phones. Open point: `completeFarmerProfile` and `callbackOnVerification` must link a new login to an existing office-registered farmer with the same phone (`user_id` null) instead of inserting a second row (BR-06).
 
 ---
 
@@ -432,6 +433,8 @@ Each area layout must call:
 ### Database Migration
 
 - Added `resolution_note` column to `disease_reports` table (nullable text) for storing advice when a report is resolved without a sample.
+- Added `file_id` (varchar 64, ImageKit `fileId`) to `report_photos`. If rows already exist, backfill or clear dev photos before migrating because the column is required.
+- Changed `farmers` phone index from a plain index to the unique index `ux_farmers_phone`. Check for duplicate phones first.
 
 ### Service Layer (`src/server/services/report.ts`)
 
@@ -441,8 +444,8 @@ Each area layout must call:
 | `listReports(requesterId, filters)` | Paginated list scoped by role/district | Farmer→own, office→district, scientist/lab/admin→all | `reportFiltersSchema` | `SELECT` with joins |
 | `getReport(requesterId, reportId)` | Single report with photos, samples, released result | Farmer→own, office→district, scientist/lab→all; result only if `released_at` not null (BR-01) | - | `SELECT` with joins |
 | `updateReportStatus(requesterId, reportId, data)` | Scientist triage: status, assignedTo, resolutionNote | `requireAuth("scientist", "admin")` + `isValidReportTransition` | `reportStatusUpdateSchema` | `UPDATE disease_reports` |
-| `addPhoto(reportId, data)` | Save photo metadata after upload | Farmer→own, office→district | `photoSaveSchema` | `INSERT report_photos` |
-| `deletePhoto(requesterId, reportId, photoId)` | Remove photo before review | Farmer→own, office→district, scientist→all | - | `DELETE report_photos` |
+| `addPhoto(reportId, data)` | Verify the uploaded ImageKit file (size, type, folder) using `fileId`, then save photo metadata | Farmer→own, office→district | `photoSaveSchema` (`fileId`) | ImageKit file-details read, `INSERT report_photos` (`storage_key`, `file_id`) |
+| `deletePhoto(requesterId, reportId, photoId)` | Remove photo before review | Farmer→own, office→district, scientist→all | - | ImageKit delete by `file_id` (404 treated as success), then `DELETE report_photos` |
 
 ### Report Status Transitions (`src/server/rules/report-transitions.ts`)
 
@@ -453,10 +456,12 @@ submitted → under_review → sample_requested → resolved → closed
 
 ### Storage Abstraction (`src/server/storage.ts`)
 
-- `StorageService` interface with `createUploadUrl`, `createDownloadUrl`, `deleteObject`
-- Local filesystem driver for dev (`STORAGE_DRIVER=local`)
-- S3-compatible driver for production (Cloudflare R2)
-- Validates MIME type (JPEG/PNG), file size (5MB max), generates unique storage keys
+- `StorageService` interface with `createUploadAuth`, `getFileDetails`, `createDownloadUrl`, `deleteObject`
+- Local filesystem driver for dev (`STORAGE_DRIVER=local`), returning the same shapes (including a generated `fileId`)
+- ImageKit driver for production: browser uploads directly using server-signed auth params; the server never proxies image bytes
+- The save-photo step accepts only the `fileId`, then reads size, MIME type and path from ImageKit and rejects files over 5MB, not JPEG/PNG, or outside `/reports/<reportId>/`
+- Report photos should be uploaded as private files and shown with short-lived signed URLs (they show farmers' fields and locations)
+- Env: `IMAGEKIT_PUBLIC_KEY`, `IMAGEKIT_PRIVATE_KEY`, `IMAGEKIT_URL_ENDPOINT`
 
 ### Server Actions (`src/server/actions/reports.ts`)
 
@@ -534,7 +539,85 @@ src/
     ├── route.ts                     # GET list, POST create
     ├── [id]/route.ts                # GET detail, PATCH status
     ├── [id]/photos/
-    │   ├── upload-url/route.ts      # POST signed upload URL
+    │   ├── upload-url/route.ts      # POST ImageKit upload auth params
     │   ├── route.ts                 # POST save photo metadata
     │   └── [photoId]/route.ts       # DELETE photo
 ```
+
+---
+
+## Step 3 Frontend Consumption Summary
+
+### API Endpoints Consumed by Frontend (Step 3)
+
+| Frontend Feature | Endpoint | Method | Purpose |
+|-----------------|----------|--------|---------|
+| New Report Form | `/api/reference/crops` | GET | Crop dropdown (active crops only) |
+| New Report Form | `/api/reference/districts` | GET | District dropdown |
+| New Report Form | `/api/reference/municipalities?districtId=` | GET | Municipality dropdown (cascading) |
+| New Report Form (Office) | `/api/farmers?search=&page=&pageSize=` | GET | Searchable farmer picker (50 limit) |
+| New Report Form | `/api/reports` | POST | Submit report (self-service or office-assisted) |
+| My Reports List | `/api/reports` | GET | Paginated list with filters (crop, district, status, date) |
+| My Reports Detail | `/api/reports/[id]` | GET | Full report detail with photos |
+| Scientist Triage List | `/api/reports` | GET | All reports (scientist scope) with filters |
+| Scientist Triage | `/api/reports/[id]` | PATCH | Update report status (valid transitions only) |
+| Photo Upload | `/api/reports/[id]/photos/upload-url` | POST | Get ImageKit auth params for direct upload |
+| Photo Upload | `/api/reports/[id]/photos` | POST | Save photo metadata after upload |
+
+### Frontend Implementation Details
+
+**New Report Form (`/reports/new`)**
+- Client-side validation via React Hook Form + Zod (mirrors `reportSubmissionSchema`)
+- Photo compression: Canvas API, max 1920px, quality 0.8, output JPEG
+- GPS capture: Browser Geolocation API with manual fallback inputs
+- Farmer picker: Combobox with debounced search, 50 result limit, office-only
+- Location cascade: District → Municipality → Ward → GPS coordinates
+- Submission: FormData POST to `/api/reports`, redirects to detail page
+
+**My Reports (`/my/reports`)**
+- Server component for list, client components for filters/table
+- Filters: crop, district, status, date range (URL-synced)
+- Detail page: Report code, status, channel, crop, symptoms, location, dates, photos with captions, resolution note, status timeline
+- Pagination: Client-side with refetch
+
+**Scientist Triage (`/scientist/reports`)**
+- Same list structure as my reports but scientist-scoped (all reports)
+- Inline status selector with only valid transitions per SRS 5.2:
+  - `submitted` → `under_review`
+  - `under_review` → `sample_requested`, `resolved`, `closed`
+  - `sample_requested` → `resolved`, `closed`
+  - `resolved` → `closed`
+- PATCH to `/api/reports/[id]` with `{ status }`, toast notifications
+
+**Reference Data Hooks** (new)
+- `useCrops()` - Cached 5min, localized labels
+- `useDistricts()` - Cached 5min, localized labels
+- `useMunicipalities(districtId)` - Cached 5min, enabled when districtId set
+- `useFarmers(search, page, pageSize)` - Cached 30s, debounced search, pagination
+
+**Photo Upload Hook** (new)
+- `useReportPhotos()` - Compresses via canvas, creates preview URLs, cleans up on unmount
+- Validates: max 5 photos, 5MB each, JPEG/PNG only
+- Returns compressed files for upload, previews for display
+
+### Contract Mistakes / Issues Found
+
+1. **`/api/reference/municipalities`** requires `districtId` query param - correctly implemented
+2. **`/api/farmers`** pagination uses `page`/`pageSize` params - matches frontend hook
+3. **Photo upload flow** requires two calls: upload-url → direct ImageKit upload → save metadata - frontend handles this sequence
+4. **Report status transitions** enforced by backend (`isValidReportTransition`) - frontend only shows valid options
+5. **Farmer picker** only works for office users (district-scoped) - frontend only renders for `channel=office_assisted`
+
+### Requests to Backend (None - All endpoints working as documented)
+
+All Step 3 frontend features use existing backend endpoints as documented. No new backend changes required.
+
+---
+
+## Infrastructure Change Log (ImageKit, unique phone, node-postgres)
+
+| Change | What moved | Files affected |
+|--------|-----------|----------------|
+| ImageKit replaces R2 | `StorageService` gets an ImageKit driver and `createUploadAuth` / `getFileDetails`; upload-url route returns ImageKit auth params; `addPhoto` verifies the file; `deletePhoto` deletes in ImageKit; `report_photos.file_id` added | `src/server/storage.ts`, `src/app/api/reports/[id]/photos/**`, `src/server/services/report.ts`, `src/server/validators/index.ts` (`photoSaveSchema`), `src/lib/config.ts`, `.env.example`, `business-schema.ts` |
+| One unique phone per farmer | Unique index `ux_farmers_phone`; services catch `23505` and map to `PHONE_EXISTS`; sign-up and verification callback link to an existing office-registered farmer | `business-schema.ts`, `src/server/services/farmer.ts`, `src/server/services/auth.ts`, `src/lib/auth.ts`, `src/server/validators/index.ts`, `farmer.test.ts` |
+| node-postgres driver | `src/lib/db/index.ts` uses `drizzle-orm/node-postgres`; multi-write services wrapped in `db.transaction` | `src/lib/db/index.ts`, `package.json`, `farmer.ts`, `auth.ts`, `admin.ts`, `scripts/seed.ts` (close the pool at the end) |

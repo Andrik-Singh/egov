@@ -229,6 +229,11 @@
 
   "admin.title": "प्रशासन ड्यासबोर्ड",
   "admin.welcome": "प्रशासन प्यानलमा स्वागत छ",
+  "admin.stats": {
+    "totalUsers": "कुल प्रयोगकर्ता",
+    "pendingReports": "बाँकी रिपोर्टहरू",
+    "activeSamples": "सक्रिय नमूनाहरू"
+  },
   "admin.users": "प्रयोगकर्ता व्यवस्थापन",
   "admin.usersDesc": "स्टाफ प्रयोगकर्ताहरू सिर्जना गर्नुहोस्, सम्पादन गर्नुहोस् र व्यवस्थापन गर्नुहोस्",
   "admin.reference": "सन्दर्भ डेटा",
@@ -236,6 +241,11 @@
   "admin.audit": "अडिट लग",
   "admin.settings": "सेटिङहरू",
   "admin.createUser": "प्रयोगकर्ता सिर्जना",
+  "admin.quickActions": "छिटो कार्यहरू",
+  "admin.viewUsers": "प्रयोगकर्ता व्यवस्थापन",
+  "admin.viewReference": "सन्दर्भ डेटा",
+  "admin.viewAudit": "अडिट लग",
+  "admin.viewSettings": "सेटिङहरू",
   "admin.assignRole": "भूमिका नियत गर्नुहोस्",
   "admin.revokeRole": "भूमिका हटाउनुहोस्",
   "admin.districts": "जिल्लाहरू",
