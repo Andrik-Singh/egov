@@ -1,4 +1,4 @@
-import { and, count, desc, eq, ilike, or, sql } from "drizzle-orm";
+import { and, count, desc, eq, ilike, isNull, or, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
   agriOffices,
@@ -28,7 +28,6 @@ export type StaffListItem = {
   districtId: number | null;
   districtNameEn: string | null;
   districtNameNe: string | null;
-  designation: string | null;
   createdAt: Date;
 };
 
@@ -56,6 +55,15 @@ export type StaffFilters = {
  * List staff users with roles and profiles.
  * Only admin can access.
  */
+const rolesOf = sql<AppRole[]>`coalesce((
+  select array_agg(${userRoles.roles}::text)
+  from ${userRoles}
+  where ${userRoles.userId} = ${user.id}
+), '{}')`;
+const hasRole = (role: AppRole) => sql`exists (
+  select 1 from ${userRoles}
+  where ${userRoles.userId} = ${user.id} and ${userRoles.roles} = ${role}
+)`;
 export async function listStaff(
   requesterId: string,
   filters: StaffFilters = {},
@@ -64,125 +72,60 @@ export async function listStaff(
 
   const page = filters.page ?? 1;
   const pageSize = filters.pageSize ?? 20;
-  const offset = (page - 1) * pageSize;
+  const pattern = filters.search ? `%${filters.search}%` : null;
 
-  // Build where conditions
-  const conditions = [];
+  // undefined conditions are ignored by and()
+  const where = and(
+    pattern
+      ? or(ilike(user.name, pattern), ilike(user.email, pattern))
+      : undefined,
+    filters.role ? hasRole(filters.role) : undefined,
+    filters.districtId
+      ? eq(staffProfiles.districtId, filters.districtId)
+      : undefined,
+    filters.officeId
+      ? eq(staffProfiles.officeId, filters.officeId)
+      : undefined,
+    // "Show banned" off => hide banned users
+    filters.banned ? undefined : or(eq(user.banned, false), isNull(user.banned)),
+  );
 
-  if (filters.search) {
-    conditions.push(
-      or(
-        ilike(user.name, `%${filters.search}%`),
-        ilike(user.email, `%${filters.search}%`),
-      ),
-    );
-  }
+  const [data, [{ total }]] = await Promise.all([
+    db
+      .select({
+        userId: user.id,
+        name: user.name,
+        email: user.email,
+        image: user.image,
+        phoneNumber: user.phoneNumber,
+        phoneNumberVerified: user.phoneNumberVerified,
+        createdAt: user.createdAt,
+        roles: rolesOf,
+        officeId: staffProfiles.officeId,
+        officeName: agriOffices.name,
+        districtId: staffProfiles.districtId,
+        districtNameEn: districts.nameEn,
+        districtNameNe: districts.nameNe,
+      })
+      .from(user)
+      .leftJoin(staffProfiles, eq(staffProfiles.userId, user.id))
+      .leftJoin(agriOffices, eq(staffProfiles.officeId, agriOffices.id))
+      .leftJoin(districts, eq(staffProfiles.districtId, districts.id))
+      .where(where)
+      .orderBy(desc(user.createdAt))
+      .limit(pageSize)
+      .offset((page - 1) * pageSize),
 
-  const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
-
-  // Get total count
-  const totalResult = await db
-    .select({ count: count() })
-    .from(user)
-    .where(whereClause);
-  const total = totalResult[0]?.count ?? 0;
-
-  // Get paginated users with joins
-  const users = await db
-    .select({
-      userId: user.id,
-      name: user.name,
-      email: user.email,
-      image: user.image,
-      phoneNumber: user.phoneNumber,
-      phoneNumberVerified: user.phoneNumberVerified,
-      createdAt: user.createdAt,
-    })
-    .from(user)
-    .where(whereClause)
-    .orderBy(desc(user.createdAt))
-    .limit(pageSize)
-    .offset(offset);
-
-  // Fetch roles and staff profiles for each user
-  const userIds = users.map((u) => u.userId);
-  const [rolesMap, profilesMap] = await Promise.all([
-    userIds.length > 0
-      ? db
-          .select({ userId: userRoles.userId, role: userRoles.roles })
-          .from(userRoles)
-          .where(
-            sql`${userRoles.userId} IN (${sql.join(
-              userIds.map((id) => sql`${id}`),
-              sql`, `,
-            )})`,
-          )
-          .then((rows) => {
-            const map = new Map<string, AppRole[]>();
-            for (const r of rows) {
-              const existing = map.get(r.userId) ?? [];
-              existing.push(r.role as AppRole);
-              map.set(r.userId, existing);
-            }
-            return map;
-          })
-      : Promise.resolve(new Map<string, AppRole[]>()),
-    userIds.length > 0
-      ? db
-          .select({
-            userId: staffProfiles.userId,
-            officeId: staffProfiles.officeId,
-            districtId: staffProfiles.districtId,
-            officeName: agriOffices.name,
-            districtNameEn: districts.nameEn,
-            districtNameNe: districts.nameNe,
-          })
-          .from(staffProfiles)
-          .leftJoin(agriOffices, eq(staffProfiles.officeId, agriOffices.id))
-          .leftJoin(districts, eq(staffProfiles.districtId, districts.id))
-          .where(
-            sql`${staffProfiles.userId} IN (${sql.join(
-              userIds.map((id) => sql`${id}`),
-              sql`, `,
-            )})`,
-          )
-          .then((rows) => new Map(rows.map((r) => [r.userId, r])))
-      : Promise.resolve(new Map<string, any>()),
+    // Same joins as above, so profile-based filters count correctly.
+    db
+      .select({ total: count() })
+      .from(user)
+      .leftJoin(staffProfiles, eq(staffProfiles.userId, user.id))
+      .where(where),
   ]);
 
-  let filteredUsers = users;
-  if (filters.role) {
-    filteredUsers = filteredUsers.filter((u) =>
-      (rolesMap.get(u.userId) ?? []).includes(filters.role!),
-    );
-  }
-  if (filters.districtId) {
-    filteredUsers = filteredUsers.filter(
-      (u) => profilesMap.get(u.userId)?.districtId === filters.districtId,
-    );
-  }
-  if (filters.officeId) {
-    filteredUsers = filteredUsers.filter(
-      (u) => profilesMap.get(u.userId)?.officeId === filters.officeId,
-    );
-  }
-
-  const enrichedData = filteredUsers.map((u) => {
-    const profile = profilesMap.get(u.userId);
-    return {
-      ...u,
-      roles: rolesMap.get(u.userId) ?? [],
-      officeId: profile?.officeId ?? null,
-      officeName: profile?.officeName ?? null,
-      districtId: profile?.districtId ?? null,
-      districtNameEn: profile?.districtNameEn ?? null,
-      districtNameNe: profile?.districtNameNe ?? null,
-      designation: profile?.designation ?? null,
-    };
-  });
-
   return {
-    data: enrichedData,
+    data,
     page,
     pageSize,
     total,

@@ -14,8 +14,9 @@ export function HeaderBrand() {
       className="flex items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <LogoMark />
-      {/* Name is hidden on phones, shown from tablet up */}
-      <span className="hidden text-xl font-semibold md:inline">
+      {/* Name is hidden on phones, shown from tablet up.
+          leading-6, not leading-none: Devanagari matras need the room. */}
+      <span className="hidden text-lg font-semibold leading-6 md:inline">
         {t("appName")}
       </span>
     </Link>

@@ -143,8 +143,6 @@ export default function NewFarmerForm({
     setSubmitting(true);
     try {
       const payload = { ...values, phone: `+977${values.phone}` };
-
-      // Change this URL if your farmers route lives somewhere else.
       const res = await fetch("/api/farmers", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

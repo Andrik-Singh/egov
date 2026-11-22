@@ -1,21 +1,13 @@
-import { eq } from "drizzle-orm";
-import { db } from "@/lib/db";
-import { districts } from "@/lib/db/schema/business-schema";
+
 import { createApiResponse, handleApiError } from "@/lib/http";
+import { districtsResultSchema, getDistricts } from "@/server/services/references";
 
 export async function GET() {
   try {
-    const data = await db
-      .select({
-        id: districts.id,
-        nameEn: districts.nameEn,
-        nameNe: districts.nameNe,
-        province: districts.province,
-      })
-      .from(districts)
-      .orderBy(districts.nameEn);
+    const raw = await getDistricts();
+    const parsed = districtsResultSchema.parse(raw);
 
-    return createApiResponse(data);
+    return createApiResponse(parsed);
   } catch (error) {
     return handleApiError(error);
   }

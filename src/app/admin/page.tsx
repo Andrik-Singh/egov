@@ -1,17 +1,13 @@
-import {
-  ChevronRight,
-  FileText,
-  FlaskConical,
-  Settings,
-  Shield,
-  Users,
-} from "lucide-react";
+import { ChevronRight, FileText, Settings, Shield, Users } from "lucide-react";
 import Link from "next/link";
 import { getServerLocaleMessage } from "@/components/locale-initializer";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 import { getSession, requireAuthAndRoles } from "@/lib/session";
 import { listStaff } from "@/server/services/admin";
 import { listReports } from "@/server/services/report";
+
+const focusRing =
+  "outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
 
 export default async function AdminHomePage() {
   await requireAuthAndRoles("admin");
@@ -30,33 +26,23 @@ export default async function AdminHomePage() {
   ]);
   const pendingReports = reportsSubmitted.total + reportsUnderReview.total;
 
-  // Samples - placeholder until sample service exists
-  const activeSamples = 0;
-
-  const stats = [
+  const stats: { label: string; value: string | null; href: string }[] = [
     {
-      icon: Users,
       label: t("admin.stats.totalUsers"),
       value: totalUsers.toString(),
       href: "/admin/users",
-      color: "text-primary",
-      bgColor: "bg-primary/10",
     },
     {
-      icon: FileText,
       label: t("admin.stats.pendingReports"),
       value: pendingReports.toString(),
       href: "/scientist/reports",
-      color: "text-orange-600",
-      bgColor: "bg-orange-100 dark:bg-orange-900/30",
     },
     {
-      icon: FlaskConical,
       label: t("admin.stats.activeSamples"),
-      value: activeSamples.toString(),
+      // There is no sample service yet, so there is no real number to show.
+      // Replace null with the count once it exists.
+      value: null,
       href: "/lab/samples",
-      color: "text-green-600",
-      bgColor: "bg-green-100 dark:bg-green-900/30",
     },
   ];
 
@@ -90,57 +76,79 @@ export default async function AdminHomePage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold font-heading">{t("admin.title")}</h1>
-        <p className="text-muted-foreground">{t("admin.welcome")}</p>
+        <h1 className="font-heading text-2xl font-semibold">
+          {t("admin.title")}
+        </h1>
+        <p className="mt-1 text-muted-foreground">{t("admin.welcome")}</p>
       </div>
 
-      {/* Stats Grid */}
-      <div className="grid gap-4 md:grid-cols-3">
-        {stats.map((stat) => {
-          const Icon = stat.icon;
-          return (
-            <Card key={stat.label} className="hover:shadow-md transition-shadow">
-              <CardHeader className="pb-3">
-                <div className={`mb-3 flex h-12 w-12 items-center justify-center rounded-lg ${stat.bgColor}`}>
-                  <Icon className={`h-6 w-6 ${stat.color}`} />
-                </div>
-                <CardTitle className="text-lg text-muted-foreground font-normal">{stat.label}</CardTitle>
-              </CardHeader>
-              <CardContent className="pt-0">
-                <Link href={stat.href} className="block">
-                  <div className="flex items-baseline justify-between group">
-                    <span className="text-3xl font-bold tabular-nums">{stat.value}</span>
-                    <ChevronRight className="h-5 w-5 text-muted-foreground/50 group-hover:text-muted-foreground transition-colors" />
-                  </div>
-                </Link>
-              </CardContent>
-            </Card>
-          );
-        })}
+      {/* Stats: one panel, three cells split by hairlines */}
+      <div className="grid divide-y overflow-hidden rounded-xl border md:grid-cols-3 md:divide-x md:divide-y-0">
+        {stats.map((stat) => (
+          <Link
+            key={stat.label}
+            href={stat.href}
+            className={cn(
+              "group flex flex-col gap-2 p-5 transition-colors hover:bg-muted/50",
+              focusRing,
+            )}
+          >
+            <span className="flex items-center justify-between gap-2 text-sm text-muted-foreground">
+              {stat.label}
+              <ChevronRight
+                className="size-4 shrink-0 text-muted-foreground/60 transition-colors group-hover:text-foreground"
+                strokeWidth={1.5}
+              />
+            </span>
+            <span
+              className={cn(
+                "text-3xl font-semibold tabular-nums",
+                stat.value === null && "text-muted-foreground",
+              )}
+            >
+              {stat.value ?? "—"}
+            </span>
+          </Link>
+        ))}
       </div>
 
-      {/* Quick Actions */}
-      <div>
-        <h2 className="mb-4 text-lg font-semibold">{t("admin.quickActions")}</h2>
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      {/* Quick actions: a plain list, since these are destinations */}
+      <section>
+        <h2 className="mb-4 text-lg font-medium">{t("admin.quickActions")}</h2>
+        <ul className="divide-y overflow-hidden rounded-xl border">
           {quickActions.map((action) => {
             const Icon = action.icon;
             return (
-              <Link key={action.label} href={action.href} className="block">
-                <Card className="hover:shadow-md hover:border-primary/50 transition-all h-full">
-                  <CardContent className="pt-6 pb-6">
-                    <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-muted">
-                      <Icon className="h-6 w-6 text-muted-foreground" />
-                    </div>
-                    <h3 className="mb-1 font-medium">{action.label}</h3>
-                    <p className="text-sm text-muted-foreground line-clamp-2">{action.description}</p>
-                  </CardContent>
-                </Card>
-              </Link>
+              <li key={action.label}>
+                <Link
+                  href={action.href}
+                  className={cn(
+                    "group flex items-center gap-4 px-4 py-3 transition-colors hover:bg-muted/50",
+                    focusRing,
+                  )}
+                >
+                  <Icon
+                    className="size-4 shrink-0 text-muted-foreground"
+                    strokeWidth={1.5}
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-medium">
+                      {action.label}
+                    </span>
+                    <span className="block line-clamp-2 text-sm text-muted-foreground">
+                      {action.description}
+                    </span>
+                  </span>
+                  <ChevronRight
+                    className="size-4 shrink-0 text-muted-foreground/60 transition-colors group-hover:text-foreground"
+                    strokeWidth={1.5}
+                  />
+                </Link>
+              </li>
             );
           })}
-        </div>
-      </div>
+        </ul>
+      </section>
     </div>
   );
 }

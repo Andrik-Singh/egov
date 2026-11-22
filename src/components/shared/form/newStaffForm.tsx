@@ -28,13 +28,19 @@ import {
 } from "@/components/ui/select";
 
 type StaffFormValues = z.infer<typeof staffCreateSchema>;
-
+type DistrictOption = {
+  id: number;
+  nameEn: string;
+  nameNe: string | null;
+}
+type OfficeOption = {
+  id: number;
+  name: string;
+  level: string | null;
+}
 type Option = { id: number; label: string };
 
 const EMPTY = "—";
-
-// Descriptions are shown on the role cards. Check them against what each
-// role can actually do in your system before shipping.
 const ROLE_OPTIONS: {
   value: StaffFormValues["role"];
   label: string;
@@ -108,11 +114,8 @@ function Optional() {
 }
 
 interface NewStaffFormProps {
-  /** Districts to choose from, e.g. [{ id: 1, label: "Kathmandu" }]. */
-  districts?: Option[];
-  /** Offices to choose from. */
-  offices?: Option[];
-  /** Called after a successful create. Defaults to navigating back. */
+  districts?: DistrictOption[];
+  offices?: OfficeOption[];
   onSuccess?: () => void;
 }
 
@@ -124,7 +127,6 @@ export default function NewStaffForm({
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [submitting, setSubmitting] = useState(false);
-
   const form = useForm<StaffFormValues>({
     resolver: zodResolver(staffCreateSchema),
     defaultValues: {
@@ -223,11 +225,11 @@ export default function NewStaffForm({
       rows: [
         [
           "District",
-          districts.find((d) => d.id === values.districtId)?.label ?? EMPTY,
+          districts.find((d) => d.id === values.districtId)?.nameEn ?? EMPTY,
         ],
         [
           "Office",
-          offices.find((o) => o.id === values.officeId)?.label ?? EMPTY,
+          offices.find((o) => o.id === values.officeId)?.name ?? EMPTY,
         ],
       ],
     },
@@ -464,7 +466,7 @@ export default function NewStaffForm({
                       <SelectContent>
                         {districts.map((d) => (
                           <SelectItem key={d.id} value={d.id.toString()}>
-                            {d.label}
+                            {d.nameEn}({ d.nameNe})
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -499,7 +501,7 @@ export default function NewStaffForm({
                       <SelectContent>
                         {offices.map((o) => (
                           <SelectItem key={o.id} value={o.id.toString()}>
-                            {o.label}
+                            {o.name}({ o.level})
                           </SelectItem>
                         ))}
                       </SelectContent>

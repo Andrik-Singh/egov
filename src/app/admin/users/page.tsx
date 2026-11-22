@@ -1,27 +1,47 @@
 import Link from "next/link";
+import { Plus } from "lucide-react";
 import { PageHeader } from "@/components/shared/page-header";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Plus, Edit, UserX } from "lucide-react";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { DataTablePagination } from "@/components/shared/data-table/pagination";
 import { listStaffAction } from "@/server/actions/admin";
-import {
-  getLocaleData,
-  getServerLocaleMessage,
-} from "@/components/locale-initializer";
+import { getServerLocaleMessage } from "@/components/locale-initializer";
+import { UsersToolbar } from "./_components/users-toolbar";
+import { UsersTable } from "./_components/users-table";
+import type { Option, StaffRow } from "./_components/types";
 
-export default async function AdminUsersPage() {
+const PAGE_SIZE = 20;
+
+type RawSearchParams = Record<string, string | string[] | undefined>;
+
+const pick = (v: string | string[] | undefined) =>
+  Array.isArray(v) ? v[0] : v;
+
+export default async function AdminUsersPage({
+  searchParams,
+}: {
+  searchParams: Promise<RawSearchParams>;
+}) {
   const t = await getServerLocaleMessage();
-  const result = await listStaffAction(new FormData());
-  const staff = result?.data || [];
+  const sp = await searchParams;
+
+  const params = {
+    search: pick(sp.search),
+    role: pick(sp.role),
+    districtId: pick(sp.districtId),
+    banned: pick(sp.banned),
+  };
+  const page = Math.max(1, Number(pick(sp.page)) || 1);
+  const formData = new FormData();
+  for (const [key, value] of Object.entries(params)) {
+    if (value) formData.set(key, value);
+  }
+  formData.set("page", String(page));
+  formData.set("pageSize", String(PAGE_SIZE));
+
+  const result = await listStaffAction(formData);
+  const staff = (result?.data || []) as StaffRow[];
   const total = result?.total || 0;
+  const districts: Option[] = [];
 
   return (
     <div className="space-y-6">
@@ -29,101 +49,40 @@ export default async function AdminUsersPage() {
         title={t("admin.users")}
         description={t("admin.usersDesc")}
         action={
-          <Link href="/admin/users/new">
-            <Button>
-              <Plus className="mr-2 h-4 w-4" />
+          <Button className="rounded-full" asChild>
+            <Link href="/admin/users/new">
               {t("admin.createUser")}
-            </Button>
-          </Link>
+              <Plus className="ml-2 size-4" />
+            </Link>
+          </Button>
         }
       />
 
-      <div className="rounded-md border">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t("common.name")}</TableHead>
-              <TableHead>{t("common.email")}</TableHead>
-              <TableHead>{t("common.roles")}</TableHead>
-              <TableHead>{t("admin.district")}</TableHead>
-              <TableHead>{t("admin.office")}</TableHead>
-              <TableHead>{t("admin.status")}</TableHead>
-              <TableHead className="text-right">
-                {t("common.actions")}
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {staff.map((user) => (
-              <TableRow key={user.userId}>
-                <TableCell className="font-medium">
-                  {user.name || "—"}
-                </TableCell>
-                <TableCell>{user.email}</TableCell>
-                <TableCell>
-                  <div className="flex flex-wrap gap-1">
-                    {user.roles.map((role: string) => (
-                      <Badge key={role} variant="secondary" className="text-xs">
-                        {role}
-                      </Badge>
-                    ))}
-                  </div>
-                </TableCell>
-                <TableCell>
-                  {user.districtNameNe || user.districtNameEn || "—"}
-                </TableCell>
-                <TableCell>{user.officeName || "—"}</TableCell>
-                <TableCell>
-                  <Badge
-                    variant={user.phoneNumberVerified ? "default" : "secondary"}
-                    className="capitalize"
-                  >
-                    {user.phoneNumberVerified ? "active" : "inactive"}
-                  </Badge>
-                </TableCell>
-                <TableCell className="text-right">
-                  <div className="flex items-center justify-end gap-2">
-                    <Link href={`/admin/users/${user.userId}/edit`}>
-                      <Button variant="ghost" size="icon">
-                        <Edit className="h-4 w-4" />
-                      </Button>
-                    </Link>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="text-destructive"
-                    >
-                      <UserX className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </TableCell>
-              </TableRow>
-            ))}
-            {staff.length === 0 && (
-              <TableRow>
-                <TableCell
-                  colSpan={7}
-                  className="text-center py-8 text-muted-foreground"
-                >
-                  {t("admin.noUsers")}
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </div>
+      <div className="space-y-4 rounded-2xl border bg-card p-4">
+        <UsersToolbar total={total} districts={districts} />
 
-      {total > 20 && (
-        <div className="flex items-center justify-center gap-2">
-          <Button variant="outline" size="sm" disabled>
-            {t("common.previous")}
-          </Button>
-          <span className="text-sm text-muted-foreground">Page 1</span>
-          <Button variant="outline" size="sm">
-            {t("common.next")}
-          </Button>
-        </div>
-      )}
+        <UsersTable
+          staff={staff}
+          labels={{
+            name: t("common.name"),
+            email: t("common.email"),
+            roles: t("common.roles"),
+            district: t("admin.district"),
+            office: t("admin.office"),
+            status: t("admin.status"),
+            empty: t("admin.noUsers"),
+          }}
+        />
+
+        <DataTablePagination
+          page={page}
+          pageSize={PAGE_SIZE}
+          total={total}
+          params={params}
+          previousLabel={t("common.previous")}
+          nextLabel={t("common.next")}
+        />
+      </div>
     </div>
   );
 }
