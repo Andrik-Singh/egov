@@ -4,6 +4,7 @@ import { cache } from "react";
 import { auth } from "./auth";
 import { db } from "./db";
 import { staffProfiles, userRoles } from "./db/schema/business-schema";
+import { redirect } from "next/navigation";
 
 export type AppRole =
   | "farmer"
@@ -18,6 +19,12 @@ export const getSession = cache(async () => {
   const session = await auth.api.getSession({ headers: await headers() });
   return session;
 });
+
+export const getYourRoles = cache(async () => {
+  const session = await getSession()
+  if (!session?.user) redirect("/login")
+  return await getRoles(session.user.id)
+})
 
 /** Get the current user's roles (cached per request). */
 export const getRoles = cache(async (userId: string): Promise<AppRole[]> => {
@@ -60,16 +67,16 @@ export async function requireAuthAndRoles(
 ): Promise<{ user: { id: string }; roles: AppRole[] }> {
   const session = await getSession();
   if (!session?.user) {
-    throw new Error("UNAUTHORIZED");
+    redirect("/login")
   }
   const roles = await getRoles(session.user.id);
-  if (roles.includes(checkRole)) return { user: session.user, roles };
-  throw new Error("FORBIDDEN");
+  if (!roles.includes(checkRole)) redirect('/forbidden')
+  return { user: session.user, roles };
 }
 
 /** Require that the user is an admin. */
 export async function requireAdmin(): Promise<void> {
-  await requireAuthAndRoles("admin");
+  await requireAuthAndRoles('admin')
 }
 
 // Note: The mustChangePassword field and banned fields need to be added

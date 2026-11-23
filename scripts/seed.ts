@@ -49,6 +49,13 @@ type SampleStatus = (typeof sampleStatusEnum.enumValues)[number];
 
 const DEFAULT_PASSWORD = process.env.SEED_USER_PASSWORD || "ChangeMe123!";
 
+/** Placeholder photo URLs. They only load if you upload matching files to ImageKit. */
+const IMAGE_BASE = (
+  process.env.IMAGEKIT_URL_ENDPOINT || "https://ik.imagekit.io/your_id"
+).replace(/\/$/, "");
+
+const toE164 = (local: string) => `+977${local}`;
+
 const at = (daysAgo: number, hour = 9) => {
   const d = new Date();
   d.setDate(d.getDate() - daysAgo);
@@ -61,6 +68,17 @@ const slug = (s: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/(^-|-$)/g, "");
+
+/** Fake but stable photo size in bytes (150 KB to 600 KB). */
+const photoBytes = (seed: number) => (150 + (seed % 450)) * 1024;
+
+function seedPhoto(folder: string, name: string, n: number, sizeSeed: number) {
+  return {
+    url: `${IMAGE_BASE}/seed/${folder}/${name}-${n}.jpg`,
+    fileId: `seed-${folder}-${name}-${n}`,
+    fileSize: photoBytes(sizeSeed),
+  };
+}
 
 function must<T>(map: Map<string, T>, key: string, label: string): T {
   const v = map.get(key);
@@ -283,7 +301,7 @@ const USERS: {
 /* farmers ----------------------------------------------------------------- */
 const FARMERS: {
   fullName: string;
-  phone: string;
+  phone: string; // 10 local digits; stored as +977...
   district: string;
   muni?: string;
   ward?: number;
@@ -456,7 +474,7 @@ async function main() {
         districtId: must(districtMap, o.district, "district"),
         municipalityId: o.muni ? must(muniMap, o.muni, "municipality") : null,
         phone: o.phone,
-        whatsappNo: o.whatsappNo,
+        whatsappNo: o.whatsappNo ? toE164(o.whatsappNo) : null,
         email: o.email,
         address: o.address,
         isActive: o.isActive ?? true,
@@ -478,6 +496,7 @@ async function main() {
     });
     userIds.set(u.key, id);
     await db.insert(userRoles).values({ userId: id, roles: u.role }).onConflictDoNothing();
+
     if (u.role !== "farmer") {
       await db
         .insert(staffProfiles)
@@ -487,6 +506,16 @@ async function main() {
           districtId: u.district ? must(districtMap, u.district, "district") : null,
         })
         .onConflictDoNothing();
+
+      // The staff list shows "active" when phoneNumberVerified is true.
+      // The admin plugin reads user.role, so set it for the admin account.
+      await db
+        .update(user)
+        .set({
+          phoneNumberVerified: true,
+          ...(u.role === "admin" ? { role: "admin" } : {}),
+        })
+        .where(eq(user.id, id));
     }
   }
   const uid = (key: string) => must(userIds, key, "user");
@@ -501,21 +530,27 @@ async function main() {
 
   await db
     .insert(diseases)
-    .values(DISEASES.map((d) => ({ ...d })))
+    .values(
+      DISEASES.map((d) => ({
+        nameEn: d.nameEn,
+        nameNe: d.nameNe,
+        pathogenName: d.pathogenName,
+        pathogenType: d.pathogenType,
+        symptoms: d.description,
+      })),
+    )
     .onConflictDoNothing();
   const diseaseMap = new Map(
     (await db.select({ id: diseases.id, n: diseases.nameEn }).from(diseases)).map((d) => [d.n, d.id]),
   );
 
-  // Placeholder image paths. Replace with real storage URLs when available.
   await db
     .insert(cropPhotos)
     .values(
       CROPS.flatMap(([name], i) =>
         [1, 2].map((n) => ({
           cropId: must(cropMap, name, "crop"),
-          url: `/seed/crops/${slug(name)}-${n}.jpg`,
-          fileSize: `${180 + ((i * 37 + n * 53) % 300)} KB`,
+          ...seedPhoto("crops", slug(name), n, i * 37 + n * 53),
         })),
       ),
     )
@@ -527,8 +562,7 @@ async function main() {
       DISEASES.flatMap((d, i) =>
         [1, 2, 3].map((n) => ({
           diseaseId: must(diseaseMap, d.nameEn, "disease"),
-          url: `/seed/diseases/${slug(d.nameEn)}-${n}.jpg`,
-          fileSize: `${210 + ((i * 41 + n * 29) % 350)} KB`,
+          ...seedPhoto("diseases", slug(d.nameEn), n, i * 41 + n * 29),
         })),
       ),
     )
@@ -552,8 +586,7 @@ async function main() {
         [1, 2].map((n) => ({
           cropId: must(cropMap, crop, "crop"),
           diseaseId: must(diseaseMap, disease, "disease"),
-          url: `/seed/crop-diseases/${slug(crop)}-${slug(disease)}-${n}.jpg`,
-          fileSize: `${200 + ((i * 31 + n * 47) % 320)} KB`,
+          ...seedPhoto("crop-diseases", `${slug(crop)}-${slug(disease)}`, n, i * 31 + n * 47),
         })),
       ),
     )
@@ -562,13 +595,13 @@ async function main() {
 
   /* farmers ---------------------------------------------------------- */
   const existingPhones = new Set((await db.select({ p: farmers.phone }).from(farmers)).map((f) => f.p));
-  const newFarmers = FARMERS.filter((f) => !existingPhones.has(f.phone));
+  const newFarmers = FARMERS.filter((f) => !existingPhones.has(toE164(f.phone)));
   if (newFarmers.length) {
     await db.insert(farmers).values(
       newFarmers.map((f) => ({
         userId: f.userKey ? uid(f.userKey) : null,
         fullName: f.fullName,
-        phone: f.phone,
+        phone: toE164(f.phone),
         districtId: must(districtMap, f.district, "district"),
         municipalityId: f.muni ? must(muniMap, f.muni, "municipality") : null,
         wardNo: f.ward,
@@ -582,7 +615,7 @@ async function main() {
   const farmerByPhone = new Map(
     (await db.select({ id: farmers.id, p: farmers.phone }).from(farmers)).map((f) => [f.p, f.id]),
   );
-  const farmerId = (idx: number) => must(farmerByPhone, FARMERS[idx].phone, "farmer");
+  const farmerId = (idx: number) => must(farmerByPhone, toE164(FARMERS[idx].phone), "farmer");
   console.log(`Farmers: ${FARMERS.length}`);
 
   /* disease reports -------------------------------------------------- */
@@ -694,7 +727,12 @@ async function main() {
     const path = pathFor(s.status);
 
     path.forEach((status, step) => {
-      const changedByKey = status === "registered" || status === "in_transit" ? s.submittedBy : status === "released" ? "scientist1" : lab;
+      const changedByKey =
+        status === "registered" || status === "in_transit"
+          ? s.submittedBy
+          : status === "released"
+            ? "scientist1"
+            : lab;
       historyRows.push({
         sampleId: row.id,
         oldStatus: step === 0 ? null : path[step - 1],

@@ -15,11 +15,9 @@ export default async function AdminHomePage() {
   const session = await getSession();
   const requesterId = session?.user?.id ?? "";
 
-  // Fetch total users count
   const userResult = await listStaff(requesterId, { pageSize: 1 });
   const totalUsers = userResult.total;
 
-  // Fetch pending reports (submitted + under_review)
   const [reportsSubmitted, reportsUnderReview] = await Promise.all([
     listReports(requesterId, { status: "submitted", pageSize: 1 }),
     listReports(requesterId, { status: "under_review", pageSize: 1 }),
@@ -39,8 +37,6 @@ export default async function AdminHomePage() {
     },
     {
       label: t("admin.stats.activeSamples"),
-      // There is no sample service yet, so there is no real number to show.
-      // Replace null with the count once it exists.
       value: null,
       href: "/lab/samples",
     },
@@ -57,7 +53,7 @@ export default async function AdminHomePage() {
       icon: Shield,
       label: t("admin.viewReference"),
       description: t("admin.referenceDesc"),
-      href: "/admin/reference",
+      href: "/reference",
     },
     {
       icon: FileText,
@@ -82,7 +78,6 @@ export default async function AdminHomePage() {
         <p className="mt-1 text-muted-foreground">{t("admin.welcome")}</p>
       </div>
 
-      {/* Stats: one panel, three cells split by hairlines */}
       <div className="grid divide-y overflow-hidden rounded-xl border md:grid-cols-3 md:divide-x md:divide-y-0">
         {stats.map((stat) => (
           <Link
@@ -112,7 +107,6 @@ export default async function AdminHomePage() {
         ))}
       </div>
 
-      {/* Quick actions: a plain list, since these are destinations */}
       <section>
         <h2 className="mb-4 text-lg font-medium">{t("admin.quickActions")}</h2>
         <ul className="divide-y overflow-hidden rounded-xl border">

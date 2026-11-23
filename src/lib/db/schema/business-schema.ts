@@ -11,6 +11,7 @@ import {
   smallint,
   check,
   index,
+  jsonb,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { user } from "./auth-schema";
@@ -177,6 +178,10 @@ export const crops = pgTable("crops", {
   id: integer("crop_id").primaryKey().generatedAlwaysAsIdentity(),
   nameEn: varchar("name_en", { length: 80 }).notNull().unique(),
   nameNe: varchar("name_ne", { length: 80 }),
+  scientificName: varchar("scientific_name", { length: 80 }),
+  category: varchar("category"),
+  season: varchar("season"),
+  content:jsonb("content"),
   isActive: boolean("is_active").notNull().default(true),
 });
 
@@ -187,7 +192,8 @@ export const cropPhotos = pgTable(
       .notNull()
       .references(() => crops.id, { onDelete: "cascade" }),
     url: text("url").notNull(),
-    fileSize: text("file_size"),
+    fileSize: integer("file_size"),
+    fileId:text("file_id"),
   },
   (t) => [primaryKey({ columns: [t.cropId, t.url] })],
 );
@@ -198,7 +204,9 @@ export const diseases = pgTable("diseases", {
   nameNe: varchar("name_ne", { length: 150 }),
   pathogenName: varchar("pathogen_name", { length: 150 }),
   pathogenType: pathogenTypeEnum("pathogen_type").notNull().default("unknown"),
-  description: text("description"),
+  symptoms: text("symptoms"),
+  treatment:text("treatment"),
+  content: jsonb("description"),
   isActive: boolean("is_active").notNull().default(true),
 });
 
@@ -209,7 +217,8 @@ export const diseasePhotos = pgTable(
       .notNull()
       .references(() => diseases.id, { onDelete: "cascade" }),
     url: text("url").notNull(),
-    fileSize: text("file_size"),
+    fileSize: integer("file_size"),
+    fileId:text("file_id"),
   },
   (t) => [primaryKey({ columns: [t.diseaseId, t.url] })],
 );
@@ -238,7 +247,8 @@ export const cropDiseasePhotos = pgTable(
       .notNull()
       .references(() => diseases.id, { onDelete: "cascade" }),
     url: text("url").notNull(),
-    fileSize: text("file_size"),
+    fileSize: integer("file_size"),
+    fileId:text("file_id"),
   },
   (t) => [primaryKey({ columns: [t.cropId, t.diseaseId, t.url] })],
 );

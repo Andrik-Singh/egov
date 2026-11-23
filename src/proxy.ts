@@ -10,6 +10,7 @@ const PUBLIC_PATHS = [
   "/reset-password",
   "/forbidden",
   "/api/auth",
+  "/reference",
 ];
 
 function stripLocale(pathname: string): string {

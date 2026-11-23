@@ -1,60 +1,23 @@
 import { and, eq } from "drizzle-orm";
-import { z } from "zod";
+
 import { db } from "@/lib/db";
 import {
   agriOffices,
+  cropDiseasePhotos,
+  cropDiseases,
+  cropPhotos,
   crops,
+  diseasePhotos,
+  diseases,
   districts,
   municipalities,
 } from "@/lib/db/schema/business-schema";
+import { CropItem, cropsResultSchema, DistrictItem, districtsResultSchema, MunicipalityItem, municipalitiesResultSchema, AgriOfficeItem, agriOfficesResultSchema } from "../validators/get/references";
+import { assertOwnStorage } from "@/lib/utils";
+import { requireAuthAndRoles } from "@/lib/session";
+import { CropDiseaseInput, CropInput, DiseaseInput, MunicipalityInput, OfficeInput } from "../validators/post/references";
 
-export const cropItemSchema = z.object({
-  id: z.number(),
-  nameEn: z.string(),
-  nameNe: z.string().nullable(),
-  isActive: z.boolean(),
-});
 
-export const districtItemSchema = z.object({
-  id: z.number(),
-  nameEn: z.string(),
-  nameNe: z.string().nullable(),
-  province: z.string().nullable(),
-});
-
-export const municipalityItemSchema = z.object({
-  id: z.number(),
-  districtId: z.number(),
-  nameEn: z.string(),
-  nameNe: z.string().nullable(),
-  type: z.string().nullable(),
-});
-
-export const agriOfficeItemSchema = z.object({
-  id: z.number(),
-  name: z.string(),
-  level: z.string().nullable(),
-  districtId: z.number().nullable(),
-  districtNameEn: z.string().nullable(),
-  districtNameNe: z.string().nullable(),
-  municipalityId: z.number().nullable(),
-  municipalityNameEn: z.string().nullable(),
-  municipalityNameNe: z.string().nullable(),
-  phone: z.string().nullable(),
-  whatsappNo: z.string().nullable(),
-  email: z.string().nullable(),
-  address: z.string().nullable(),
-});
-
-export const cropsResultSchema = z.array(cropItemSchema);
-export const districtsResultSchema = z.array(districtItemSchema);
-export const municipalitiesResultSchema = z.array(municipalityItemSchema);
-export const agriOfficesResultSchema = z.array(agriOfficeItemSchema);
-
-export type CropItem = z.infer<typeof cropItemSchema>;
-export type DistrictItem = z.infer<typeof districtItemSchema>;
-export type MunicipalityItem = z.infer<typeof municipalityItemSchema>;
-export type AgriOfficeItem = z.infer<typeof agriOfficeItemSchema>;
 
 export async function getCrops(): Promise<CropItem[]> {
   const rows = await db
@@ -84,8 +47,20 @@ export async function getDistricts(): Promise<DistrictItem[]> {
 
   return districtsResultSchema.parse(rows);
 }
-
-export async function getMunicipalities(
+export async function getAllMunicipality():Promise<MunicipalityItem[]> {
+  const rows = await db
+    .select({
+      id: municipalities.id,
+      districtId: municipalities.districtId,
+      nameEn: municipalities.nameEn,
+      nameNe: municipalities.nameNe,
+      type: municipalities.type,
+    })
+    .from(municipalities)
+    .orderBy(municipalities.nameEn);
+  return municipalitiesResultSchema.parse(rows)
+}
+export async function getMunicipalityByDistrict(
   districtId: number,
 ): Promise<MunicipalityItem[]> {
   const rows = await db
@@ -137,4 +112,97 @@ export async function getAgriOffices(
     .orderBy(agriOffices.name);
 
   return agriOfficesResultSchema.parse(rows);
+}
+export async function createMunicipality(input: MunicipalityInput) {
+  await requireAuthAndRoles("admin");
+  const [row] = await db.insert(municipalities).values(input).returning();
+  return row;
+}
+
+export async function createOffice(input: OfficeInput) {
+  await requireAuthAndRoles("admin");
+
+  if (input.municipalityId) {
+    const [muni] = await db
+      .select({ districtId: municipalities.districtId })
+      .from(municipalities)
+      .where(eq(municipalities.id, input.municipalityId))
+      .limit(1);
+    if (!muni || muni.districtId !== input.districtId) {
+      throw new Error("MUNICIPALITY_MISMATCH");
+    }
+  }
+
+  const [row] = await db
+    .insert(agriOffices)
+    .values({ ...input, email: input.email || null })
+    .returning();
+  return row;
+}
+
+export async function createCrop(input: CropInput) {
+  await requireAuthAndRoles("admin");
+  const { photos, ...fields } = input;
+  assertOwnStorage(photos);
+
+  return db.transaction(async (tx) => {
+    const [crop] = await tx.insert(crops).values(fields).returning();
+
+    if (photos.length > 0) {
+      await tx.insert(cropPhotos).values(
+        photos.map((p) => ({
+          cropId: crop.id,
+          url: p.url,
+          fileId: p.fileId,
+          fileSize: p.fileSize,
+        })),
+      );
+    }
+    return { ...crop, photos };
+  });
+}
+
+export async function createDisease(input: DiseaseInput) {
+  await requireAuthAndRoles("admin");
+  const { photos, ...fields } = input;
+  assertOwnStorage(photos);
+
+  return db.transaction(async (tx) => {
+    const [disease] = await tx.insert(diseases).values(fields).returning();
+
+    if (photos.length > 0) {
+      await tx.insert(diseasePhotos).values(
+        photos.map((p) => ({
+          diseaseId: disease.id,
+          url: p.url,
+          fileId: p.fileId,
+          fileSize: p.fileSize,
+        })),
+      );
+    }
+    return { ...disease, photos };
+  });
+}
+
+export async function createCropDisease(input: CropDiseaseInput) {
+  await requireAuthAndRoles("admin");
+  const { photos, ...fields } = input;
+  assertOwnStorage(photos);
+
+  return db.transaction(async (tx) => {
+    const [link] = await tx.insert(cropDiseases).values(fields).returning();
+
+    if (photos.length > 0) {
+      await tx.insert(cropDiseasePhotos).values(
+        photos.map((p) => ({
+          cropId: link.cropId,
+          diseaseId:link.diseaseId,
+          url: p.url,
+          fileId: p.fileId,
+          fileSize: p.fileSize,
+        })),
+      );
+    }
+    return { ...link, photos };
+  });
 }

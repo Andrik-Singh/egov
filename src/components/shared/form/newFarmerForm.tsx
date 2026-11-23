@@ -9,7 +9,7 @@ import { toast } from "sonner";
 import { Check } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { farmerRegistrationSchema } from "@/server/validators";
+import { farmerRegistrationSchema, localPhoneFormSchema } from "@/server/validators";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -29,14 +29,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-/**
- * The form asks for the 10-digit local number (98XXXXXXXX).
- * "+977" is added on submit so it matches the server's E.164 rule.
- */
 const farmerFormSchema = farmerRegistrationSchema.extend({
-  phone: z
-    .string()
-    .regex(/^9[6-8]\d{8}$/, "Enter a 10-digit mobile number starting with 96, 97 or 98"),
+  phone:localPhoneFormSchema
 });
 
 type FarmerFormInput = z.input<typeof farmerFormSchema>;
@@ -86,19 +80,14 @@ const STEPS: {
 
 const LAST_STEP = STEPS.length - 1;
 
-/** Quiet marker for optional fields, instead of "(optional)" in the label. */
 function Optional() {
   return <span className="font-normal text-muted-foreground">Optional</span>;
 }
 
 interface NewFarmerFormProps {
-  /** Districts to choose from, e.g. [{ id: 1, label: "Kathmandu" }]. */
   districts?: Option[];
-  /** Municipalities; each needs its districtId so the list can be filtered. */
   municipalities?: MunicipalityOption[];
-  /** Called after a successful create. Defaults to navigating to redirectTo. */
   onSuccess?: () => void;
-  /** Where to go after saving when onSuccess is not given. */
   redirectTo?: string;
 }
 

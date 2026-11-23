@@ -6,7 +6,10 @@ export const nepalPhoneSchema = z
   .regex(
     /^\+9779[678]\d{8}$/,
     "Invalid Nepal mobile number (E.164 format: +9779XXXXXXXXX)",
-  );
+);
+export const localPhoneFormSchema = z
+  .string()
+  .regex(/^9[6-8]\d{8}$/, "Enter a 10-digit mobile number starting with 96, 97 or 98");
 export const emailSchema = z.string().email("Invalid email address");
 export const passwordSchema = z
   .string()
@@ -17,7 +20,6 @@ export const wardSchema = z.number().int().min(1).max(35).optional();
 export const latitudeSchema = z.number().min(-90).max(90).optional();
 export const longitudeSchema = z.number().min(-180).max(180).optional();
 
-/** Enum schemas matching DB enums. */
 export const languageSchema = z.enum(["ne", "en"]);
 export const farmerStatusSchema = z.enum(["active", "inactive"]);
 export const officeLevelSchema = z.enum([
@@ -40,7 +42,7 @@ export const pathogenTypeSchema = z.enum([
   "nematode",
   "other",
   "unknown",
-]);
+]).default("unknown");
 export const severitySchema = z.enum(["low", "moderate", "high", "unknown"]);
 export const channelSchema = z.enum(["web", "sms", "office_assisted"]);
 export const reportStatusSchema = z.enum([
@@ -191,36 +193,6 @@ export const districtCreateSchema = z.object({
   province: nonEmptyString.max(60),
 });
 
-export const municipalityCreateSchema = z.object({
-  districtId: z.number().int().positive(),
-  nameEn: nonEmptyString.max(100),
-  nameNe: z.string().max(100).optional(),
-  type: muniTypeSchema,
-});
-
-export const cropCreateSchema = z.object({
-  nameEn: nonEmptyString.max(80),
-  nameNe: z.string().max(80).optional(),
-});
-
-export const diseaseCreateSchema = z.object({
-  nameEn: nonEmptyString.max(150),
-  nameNe: z.string().max(150).optional(),
-  pathogenName: z.string().max(150).optional(),
-  pathogenType: pathogenTypeSchema.default("unknown"),
-  description: z.string().optional(),
-});
-
-export const officeCreateSchema = z.object({
-  name: nonEmptyString.max(150),
-  level: officeLevelSchema,
-  districtId: z.number().int().positive(),
-  municipalityId: z.number().int().positive().optional(),
-  phone: z.string().max(20).optional(),
-  whatsappNo: z.string().max(20).optional(),
-  email: z.string().email().optional().or(z.literal("")),
-  address: z.string().max(255).optional(),
-});
 
 /** Pagination schema. */
 export const paginationSchema = z.object({
@@ -313,7 +285,6 @@ export const staffPasswordResetSchema = z.object({
   newPassword: passwordSchema,
 });
 
-/** Farmer completes profile after phone sign-up (no existing farmer row). */
 export const completeFarmerProfileSchema = z.object({
   fullName: nonEmptyString.max(120),
   districtId: z.number().int().positive(),

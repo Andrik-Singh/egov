@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-/** Standard success response shape. */
 export interface ApiResponse<T> {
   data: T;
   page?: number;
@@ -8,7 +7,6 @@ export interface ApiResponse<T> {
   total?: number;
 }
 
-/** Standard error response shape. */
 export interface ApiErrorResponse {
   error: {
     code: string;
@@ -17,7 +15,6 @@ export interface ApiErrorResponse {
   };
 }
 
-/** Create a standard success response. */
 export function createApiResponse<T>(
   data: T,
   pagination?: { page: number; pageSize: number; total: number },
@@ -32,9 +29,7 @@ export function createApiResponse<T>(
   return Response.json(body, { status });
 }
 
-/** Handle errors and return standard error response. */
 export function handleApiError(error: unknown): Response {
-  // Zod validation error
   if (error instanceof z.ZodError) {
     return Response.json(
       {

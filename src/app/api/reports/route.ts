@@ -14,7 +14,6 @@ import { submitReport, listReports } from "@/server/services/report";
 import { reports } from "@/lib/config";
 import { NextRequest } from "next/server";
 
-// Query params schema for validation
 const reportListSchema = z.object({
   cropId: z
     .string()
@@ -99,7 +98,6 @@ export async function GET(request: NextRequest) {
   }
 }
 
-/** POST /api/reports - Submit a new report */
 export async function POST(request: NextRequest) {
   try {
     const session = await getSession();

@@ -4,6 +4,7 @@ import { TranslationProvider } from "@/components/providers/translation-provider
 import { QueryProvider } from "@/components/providers/query-provider";
 import { getLocaleData } from "@/components/locale-initializer";
 import { defaultLocale } from "@/lib/constants";
+import { Toaster } from "@/components/ui/sonner";
 
 async function LocaleInitializerWrapper({
   children,
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
         >
           <LocaleInitializerWrapper>{children}</LocaleInitializerWrapper>
         </Suspense>
+         <Toaster position="bottom-right" richColors closeButton />
       </body>
     </html>
   );

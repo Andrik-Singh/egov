@@ -310,7 +310,6 @@ export default function NewStaffForm({
           key={step}
           className="animate-in fade-in-0 slide-in-from-bottom-2 duration-300 motion-reduce:animate-none"
         >
-          {/* Step 1: Account */}
           {step === 0 && (
             <>
               <Controller
@@ -387,7 +386,6 @@ export default function NewStaffForm({
                 control={form.control}
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
-                    {/* Native radios: one choice only, arrow keys move between cards */}
                     <div
                       role="radiogroup"
                       aria-labelledby="staff-step-heading"

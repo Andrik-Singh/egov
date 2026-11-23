@@ -68,7 +68,7 @@ export async function listStaff(
   requesterId: string,
   filters: StaffFilters = {},
 ): Promise<PaginatedStaff> {
-  await requireAuthAndRoles("admin");
+  await requireAdmin();
 
   const page = filters.page ?? 1;
   const pageSize = filters.pageSize ?? 20;
@@ -116,7 +116,6 @@ export async function listStaff(
       .limit(pageSize)
       .offset((page - 1) * pageSize),
 
-    // Same joins as above, so profile-based filters count correctly.
     db
       .select({ total: count() })
       .from(user)
@@ -133,11 +132,6 @@ export async function listStaff(
   };
 }
 
-/**
- * Create a new staff user (admin only).
- * Creates Better Auth user, staff_profiles, and user_roles.
- * Sets mustChangePassword flag so user must change password on first login.
- */
 export async function createStaff(data: {
   email: string;
   name: string;
@@ -146,9 +140,7 @@ export async function createStaff(data: {
   districtId?: number;
   officeId?: number;
 }): Promise<{ userId: string }> {
-  await requireAdmin(); // must check user_roles for the caller
-
-  // No headers on purpose: trusted server call, requireAdmin() is the gate.
+  await requireAdmin();
   const res = await auth.api.createUser({
     body: {
       email: data.email.toLowerCase(),
@@ -287,100 +279,4 @@ export async function createDistrict(data: {
     })
     .returning({ districtId: districts.id });
   return { districtId: result[0].districtId };
-}
-
-export async function createMunicipality(data: {
-  requesterId: string;
-  districtId: number;
-  nameEn: string;
-  nameNe?: string;
-  type:
-    | "metropolitan"
-    | "sub_metropolitan"
-    | "municipality"
-    | "rural_municipality";
-}): Promise<{ municipalityId: number }> {
-  await requireAdmin();
-  const result = await db
-    .insert(municipalities)
-    .values({
-      districtId: data.districtId,
-      nameEn: data.nameEn,
-      nameNe: data.nameNe ?? null,
-      type: data.type,
-    })
-    .returning({ municipalityId: municipalities.id });
-  return { municipalityId: result[0].municipalityId };
-}
-
-export async function createCrop(data: {
-  requesterId: string;
-  nameEn: string;
-  nameNe?: string;
-}): Promise<{ cropId: number }> {
-  await requireAdmin();
-  const result = await db
-    .insert(crops)
-    .values({
-      nameEn: data.nameEn,
-      nameNe: data.nameNe ?? null,
-    })
-    .returning({ cropId: crops.id });
-  return { cropId: result[0].cropId };
-}
-
-export async function createDisease(data: {
-  requesterId: string;
-  nameEn: string;
-  nameNe?: string;
-  pathogenName?: string;
-  pathogenType?:
-    | "fungus"
-    | "bacterium"
-    | "virus"
-    | "nematode"
-    | "other"
-    | "unknown";
-  description?: string;
-}): Promise<{ diseaseId: number }> {
-  await requireAdmin();
-  const result = await db
-    .insert(diseases)
-    .values({
-      nameEn: data.nameEn,
-      nameNe: data.nameNe ?? null,
-      pathogenName: data.pathogenName ?? null,
-      pathogenType: data.pathogenType ?? "unknown",
-      description: data.description ?? null,
-    })
-    .returning({ diseaseId: diseases.id });
-  return { diseaseId: result[0].diseaseId };
-}
-
-export async function createOffice(data: {
-  requesterId: string;
-  name: string;
-  level: "npprc" | "district" | "municipal" | "sub_office" | "other";
-  districtId: number;
-  municipalityId?: number;
-  phone?: string;
-  whatsappNo?: string;
-  email?: string;
-  address?: string;
-}): Promise<{ officeId: number }> {
-  await requireAdmin();
-  const result = await db
-    .insert(agriOffices)
-    .values({
-      name: data.name,
-      level: data.level,
-      districtId: data.districtId,
-      municipalityId: data.municipalityId ?? null,
-      phone: data.phone ?? null,
-      whatsappNo: data.whatsappNo ?? null,
-      email: data.email ?? null,
-      address: data.address ?? null,
-    })
-    .returning({ officeId: agriOffices.id });
-  return { officeId: result[0].officeId };
 }

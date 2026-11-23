@@ -1,0 +1,423 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "8c63c5c5-d872-4d74-a36a-7fc5fcd9854b",
+  "prevIds": [
+    "6b5a7710-85a1-4ab8-a498-c841eebc41ec"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "crop_disease_photos",
+        "file_id"
+      ],
+      "writes": [
+        "s|col|public.crop_disease_photos.file_id",
+        "n|col|public.crop_disease_photos.file_id",
+        "e|col|public.crop_disease_photos.file_id"
+      ],
+      "reads": [
+        "n|tbl|public.crop_disease_photos",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "crop_photos",
+        "file_id"
+      ],
+      "writes": [
+        "s|col|public.crop_photos.file_id",
+        "n|col|public.crop_photos.file_id",
+        "e|col|public.crop_photos.file_id"
+      ],
+      "reads": [
+        "n|tbl|public.crop_photos",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "crops",
+        "scientific_name"
+      ],
+      "writes": [
+        "s|col|public.crops.scientific_name",
+        "n|col|public.crops.scientific_name",
+        "e|col|public.crops.scientific_name"
+      ],
+      "reads": [
+        "n|tbl|public.crops",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "crops",
+        "category"
+      ],
+      "writes": [
+        "s|col|public.crops.category",
+        "n|col|public.crops.category",
+        "e|col|public.crops.category"
+      ],
+      "reads": [
+        "n|tbl|public.crops",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "crops",
+        "season"
+      ],
+      "writes": [
+        "s|col|public.crops.season",
+        "n|col|public.crops.season",
+        "e|col|public.crops.season"
+      ],
+      "reads": [
+        "n|tbl|public.crops",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "crops",
+        "content"
+      ],
+      "writes": [
+        "s|col|public.crops.content",
+        "n|col|public.crops.content",
+        "e|col|public.crops.content"
+      ],
+      "reads": [
+        "n|tbl|public.crops",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "disease_photos",
+        "file_id"
+      ],
+      "writes": [
+        "s|col|public.disease_photos.file_id",
+        "n|col|public.disease_photos.file_id",
+        "e|col|public.disease_photos.file_id"
+      ],
+      "reads": [
+        "n|tbl|public.disease_photos",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "diseases",
+        "symptoms"
+      ],
+      "writes": [
+        "s|col|public.diseases.symptoms",
+        "n|col|public.diseases.symptoms",
+        "e|col|public.diseases.symptoms"
+      ],
+      "reads": [
+        "n|tbl|public.diseases",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "diseases",
+        "treatment"
+      ],
+      "writes": [
+        "s|col|public.diseases.treatment",
+        "n|col|public.diseases.treatment",
+        "e|col|public.diseases.treatment"
+      ],
+      "reads": [
+        "n|tbl|public.diseases",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "crop_disease_photos",
+        "file_size"
+      ],
+      "writes": [
+        "s|colprop|public.crop_disease_photos.file_size.type",
+        "s|colprop|public.crop_disease_photos.file_size.default"
+      ],
+      "reads": [
+        "n|tbl|public.crop_disease_photos",
+        "n|sch|public",
+        "n|col|public.crop_disease_photos.file_size"
+      ],
+      "sqlHash": "41a1c3d9ef45f82a"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "crop_photos",
+        "file_size"
+      ],
+      "writes": [
+        "s|colprop|public.crop_photos.file_size.type",
+        "s|colprop|public.crop_photos.file_size.default"
+      ],
+      "reads": [
+        "n|tbl|public.crop_photos",
+        "n|sch|public",
+        "n|col|public.crop_photos.file_size"
+      ],
+      "sqlHash": "18a4139ab70acbf2"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "disease_photos",
+        "file_size"
+      ],
+      "writes": [
+        "s|colprop|public.disease_photos.file_size.type",
+        "s|colprop|public.disease_photos.file_size.default"
+      ],
+      "reads": [
+        "n|tbl|public.disease_photos",
+        "n|sch|public",
+        "n|col|public.disease_photos.file_size"
+      ],
+      "sqlHash": "69d49cbf3fb26d00"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "diseases",
+        "description"
+      ],
+      "writes": [
+        "s|colprop|public.diseases.description.type",
+        "s|colprop|public.diseases.description.default"
+      ],
+      "reads": [
+        "n|tbl|public.diseases",
+        "n|sch|public",
+        "n|col|public.diseases.description"
+      ],
+      "sqlHash": "763d6ea4a79b8857"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "crop_disease_photos",
+        "name": "file_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "crop_photos",
+        "name": "file_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "crops",
+        "name": "scientific_name",
+        "type": "varchar(80)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "crops",
+        "name": "category",
+        "type": "varchar",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "crops",
+        "name": "season",
+        "type": "varchar",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "crops",
+        "name": "content",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "disease_photos",
+        "name": "file_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "diseases",
+        "name": "symptoms",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "diseases",
+        "name": "treatment",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"crop_disease_photos\",\"file_size\"]",
+      "set": {
+        "type": "integer"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"crop_photos\",\"file_size\"]",
+      "set": {
+        "type": "integer"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"disease_photos\",\"file_size\"]",
+      "set": {
+        "type": "integer"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"diseases\",\"description\"]",
+      "set": {
+        "type": "jsonb"
+      }
+    }
+  ]
+}

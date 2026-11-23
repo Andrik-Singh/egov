@@ -8,7 +8,6 @@ export const env = {
 
   // Better Auth
   BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET!,
-  // Automatically switches between local and production
   BETTER_AUTH_URL: isDev
     ? "http://localhost:3000"
     : process.env.BETTER_AUTH_URL || process.env.NEXT_PUBLIC_APP_URL!,
@@ -31,13 +30,10 @@ export const env = {
 
   // Cron
   CRON_SECRET: process.env.CRON_SECRET!,
-
-  // Report photos
   MAX_PHOTO_SIZE_MB: Number(process.env.MAX_PHOTO_SIZE_MB) || 5,
   MAX_PHOTOS_PER_REPORT: Number(process.env.MAX_PHOTOS_PER_REPORT) || 5,
 } as const;
 
-// Optional grouped helpers (cleaner to use in the app)
 export const auth = {
   secret: env.BETTER_AUTH_SECRET,
   baseURL: env.BETTER_AUTH_URL, // ← use this for Better Auth
