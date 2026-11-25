@@ -38,7 +38,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
         >
           <LocaleInitializerWrapper>{children}</LocaleInitializerWrapper>
         </Suspense>
-         <Toaster position="bottom-right" richColors closeButton />
+        <Toaster position="bottom-right" richColors closeButton />
       </body>
     </html>
   );

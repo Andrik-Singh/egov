@@ -30,7 +30,10 @@ export function UsersToolbar({
         menuLabel="District"
         paramKey="districtId"
         allLabel="All districts"
-        options={districts.map((d) => ({ value: String(d.id), label: d.label }))}
+        options={districts.map((d) => ({
+          value: String(d.id),
+          label: d.label,
+        }))}
       />
     </div>
   );

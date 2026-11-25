@@ -36,7 +36,10 @@ export type ReviewGroup = {
   rows: [string, string][];
   photos?: ReviewPhoto[];
 };
-interface MultiStepFormProps<TIn extends FieldValues, TOut extends FieldValues> {
+interface MultiStepFormProps<
+  TIn extends FieldValues,
+  TOut extends FieldValues,
+> {
   form: UseFormReturn<TIn, unknown, TOut>;
   steps: FormStep<TIn>[];
   review: (values: TIn) => ReviewGroup[];
@@ -47,7 +50,10 @@ interface MultiStepFormProps<TIn extends FieldValues, TOut extends FieldValues> 
   onSuccess?: () => void;
 }
 
-export function MultiStepForm<TIn extends FieldValues, TOut extends FieldValues>({
+export function MultiStepForm<
+  TIn extends FieldValues,
+  TOut extends FieldValues,
+>({
   form,
   steps,
   review,
@@ -135,7 +141,9 @@ export function MultiStepForm<TIn extends FieldValues, TOut extends FieldValues>
                   )}
                 >
                   <Icon className="size-8 sm:size-10" strokeWidth={1.5} />
-                  <span className="text-xs font-medium sm:text-sm">{t.title}</span>
+                  <span className="text-xs font-medium sm:text-sm">
+                    {t.title}
+                  </span>
                 </button>
               </li>
               {i < tabs.length - 1 && (
@@ -172,7 +180,9 @@ export function MultiStepForm<TIn extends FieldValues, TOut extends FieldValues>
                       className="flex items-start justify-between gap-4 text-sm"
                     >
                       <span className="text-muted-foreground">{label}</span>
-                      <span className="text-right font-medium break-words">{value}</span>
+                      <span className="text-right font-medium break-words">
+                        {value}
+                      </span>
                     </div>
                   ))}
                 </div>

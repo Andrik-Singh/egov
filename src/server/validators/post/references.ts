@@ -1,6 +1,11 @@
 import { z } from "zod";
-import { muniTypeSchema, nepalPhoneSchema, nonEmptyString, officeLevelSchema, pathogenTypeSchema } from "..";
-
+import {
+  muniTypeSchema,
+  nepalPhoneSchema,
+  nonEmptyString,
+  officeLevelSchema,
+  pathogenTypeSchema,
+} from "..";
 
 const id = z.number().int().positive();
 
@@ -15,7 +20,6 @@ const optionalText = (max: number) =>
 const requiredText = (max: number, label = "This field") =>
   z.string().trim().min(1, `${label} is required`).max(max);
 
-
 export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 
 export const photoSchema = z.object({
@@ -26,7 +30,7 @@ export const photoSchema = z.object({
     .positive("File size must be greater than 0")
     .max(MAX_PHOTO_BYTES, "Photo must be 5 MB or smaller"),
   fileId: z.string().min(1),
-  fileName:z.string().optional(),
+  fileName: z.string().optional(),
 });
 export type PhotoInput = z.infer<typeof photoSchema>;
 

@@ -42,14 +42,24 @@ export function DataTablePagination({
       {totalPages > 1 && (
         <div className="flex items-center gap-2">
           {page > 1 ? (
-            <Button variant="outline" size="sm" className="rounded-full" asChild>
+            <Button
+              variant="outline"
+              size="sm"
+              className="rounded-full"
+              asChild
+            >
               <Link href={href(page - 1)}>
                 <ChevronLeft className="size-4" />
                 {previousLabel}
               </Link>
             </Button>
           ) : (
-            <Button variant="outline" size="sm" className="rounded-full" disabled>
+            <Button
+              variant="outline"
+              size="sm"
+              className="rounded-full"
+              disabled
+            >
               <ChevronLeft className="size-4" />
               {previousLabel}
             </Button>
@@ -60,14 +70,24 @@ export function DataTablePagination({
           </span>
 
           {page < totalPages ? (
-            <Button variant="outline" size="sm" className="rounded-full" asChild>
+            <Button
+              variant="outline"
+              size="sm"
+              className="rounded-full"
+              asChild
+            >
               <Link href={href(page + 1)}>
                 {nextLabel}
                 <ChevronRight className="size-4" />
               </Link>
             </Button>
           ) : (
-            <Button variant="outline" size="sm" className="rounded-full" disabled>
+            <Button
+              variant="outline"
+              size="sm"
+              className="rounded-full"
+              disabled
+            >
               {nextLabel}
               <ChevronRight className="size-4" />
             </Button>

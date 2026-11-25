@@ -5,10 +5,17 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import type { z } from "zod";
 import { Bug, FileText, Images, Microscope } from "lucide-react";
 import { diseaseCreateSchema } from "@/server/validators/post/references";
-import { ValueOption, SelectField, TextareaField, SwitchField, orDash, labelOfValue, TextField } from "./form-helper-components";
+import {
+  ValueOption,
+  SelectField,
+  TextareaField,
+  SwitchField,
+  orDash,
+  labelOfValue,
+  TextField,
+} from "./form-helper-components";
 import { FormStep, MultiStepForm } from "./multi-step-helper";
 import { PhotosField } from "./photo-uploader";
-
 
 type In = z.input<typeof diseaseCreateSchema>;
 type Out = z.output<typeof diseaseCreateSchema>;
@@ -37,9 +44,25 @@ export default function DiseaseForm() {
     },
   });
   const c = form.control;
-  const formSubmit = async (values:Out) => {
-      console.log(values)
-  }
+  const formSubmit = async (values: Out) => {
+    try {
+      const res = await fetch("/api/reference/disease", {
+        method: "POST",
+        body: JSON.stringify(values),
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        console.error(data?.error ?? "Request failed");
+        return;
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
   const steps: FormStep<In>[] = [
     {
       title: "Basic",
@@ -49,8 +72,17 @@ export default function DiseaseForm() {
       fields: ["nameEn", "nameNe"],
       content: (
         <>
-          <TextField control={c} name="nameEn" label="Name (English)" placeholder="Rice blast" />
-          <TextField control={c} name="nameNe" label="Name (Nepali, optional)" />
+          <TextField
+            control={c}
+            name="nameEn"
+            label="Name (English)"
+            placeholder="Rice blast"
+          />
+          <TextField
+            control={c}
+            name="nameNe"
+            label="Name (Nepali, optional)"
+          />
         </>
       ),
     },
@@ -62,8 +94,18 @@ export default function DiseaseForm() {
       fields: ["pathogenName", "pathogenType"],
       content: (
         <>
-          <TextField control={c} name="pathogenName" label="Pathogen name (optional)" placeholder="Magnaporthe oryzae" />
-          <SelectField control={c} name="pathogenType" label="Pathogen type" options={PATHOGEN_OPTIONS} />
+          <TextField
+            control={c}
+            name="pathogenName"
+            label="Pathogen name (optional)"
+            placeholder="Magnaporthe oryzae"
+          />
+          <SelectField
+            control={c}
+            name="pathogenType"
+            label="Pathogen type"
+            options={PATHOGEN_OPTIONS}
+          />
         </>
       ),
     },
@@ -75,9 +117,24 @@ export default function DiseaseForm() {
       fields: ["symptoms", "treatment", "isActive"],
       content: (
         <>
-          <TextareaField control={c} name="symptoms" label="Symptoms (optional)" rows={5} />
-          <TextareaField control={c} name="treatment" label="Treatment (optional)" rows={5} />
-          <SwitchField control={c} name="isActive" label="Active" description="Inactive diseases can't be chosen in reports." />
+          <TextareaField
+            control={c}
+            name="symptoms"
+            label="Symptoms (optional)"
+            rows={5}
+          />
+          <TextareaField
+            control={c}
+            name="treatment"
+            label="Treatment (optional)"
+            rows={5}
+          />
+          <SwitchField
+            control={c}
+            name="isActive"
+            label="Active"
+            description="Inactive diseases can't be chosen in reports."
+          />
         </>
       ),
     },
@@ -100,10 +157,32 @@ export default function DiseaseForm() {
       submitLabel="Save disease"
       onSubmit={(values) => formSubmit(values)}
       review={(v) => [
-        { section: "Names", rows: [["English", orDash(v.nameEn)], ["Nepali", orDash(v.nameNe)]] },
-        { section: "Pathogen", rows: [["Name", orDash(v.pathogenName)], ["Type", labelOfValue(PATHOGEN_OPTIONS, v.pathogenType)]] },
-        { section: "Details", rows: [["Symptoms", orDash(v.symptoms)], ["Treatment", orDash(v.treatment)], ["Status", v.isActive ? "Active" : "Inactive"]] },
-        { section: "Photos", rows: [["Uploaded", String(v.photos?.length ?? 0)]] },
+        {
+          section: "Names",
+          rows: [
+            ["English", orDash(v.nameEn)],
+            ["Nepali", orDash(v.nameNe)],
+          ],
+        },
+        {
+          section: "Pathogen",
+          rows: [
+            ["Name", orDash(v.pathogenName)],
+            ["Type", labelOfValue(PATHOGEN_OPTIONS, v.pathogenType)],
+          ],
+        },
+        {
+          section: "Details",
+          rows: [
+            ["Symptoms", orDash(v.symptoms)],
+            ["Treatment", orDash(v.treatment)],
+            ["Status", v.isActive ? "Active" : "Inactive"],
+          ],
+        },
+        {
+          section: "Photos",
+          rows: [["Uploaded", String(v.photos?.length ?? 0)]],
+        },
       ]}
     />
   );

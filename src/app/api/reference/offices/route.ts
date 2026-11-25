@@ -1,6 +1,10 @@
 import { z } from "zod";
 import { createApiResponse, handleApiError } from "@/lib/http";
-import { agriOfficesResultSchema, getAgriOffices } from "@/server/services/references";
+import {
+  getAgriOffices,
+} from "@/server/services/references";
+import { agriOfficesResultSchema } from "@/server/validators/get/references";
+import { createOfficeAction } from "@/server/actions/references";
 
 export const dynamic = "force-dynamic";
 
@@ -23,5 +27,15 @@ export async function GET(request: Request) {
     return createApiResponse(parsed);
   } catch (error) {
     return handleApiError(error);
+  }
+}
+
+export async function POST(req: Request) {
+  try {
+    const raw = await req.json();
+    const value = await createOfficeAction(raw);
+    return value;
+  } catch (e) {
+    return handleApiError(e);
   }
 }

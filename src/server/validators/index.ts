@@ -6,10 +6,13 @@ export const nepalPhoneSchema = z
   .regex(
     /^\+9779[678]\d{8}$/,
     "Invalid Nepal mobile number (E.164 format: +9779XXXXXXXXX)",
-);
+  );
 export const localPhoneFormSchema = z
   .string()
-  .regex(/^9[6-8]\d{8}$/, "Enter a 10-digit mobile number starting with 96, 97 or 98");
+  .regex(
+    /^9[6-8]\d{8}$/,
+    "Enter a 10-digit mobile number starting with 96, 97 or 98",
+  );
 export const emailSchema = z.string().email("Invalid email address");
 export const passwordSchema = z
   .string()
@@ -35,14 +38,9 @@ export const muniTypeSchema = z.enum([
   "municipality",
   "rural_municipality",
 ]);
-export const pathogenTypeSchema = z.enum([
-  "fungus",
-  "bacterium",
-  "virus",
-  "nematode",
-  "other",
-  "unknown",
-]).default("unknown");
+export const pathogenTypeSchema = z
+  .enum(["fungus", "bacterium", "virus", "nematode", "other", "unknown"])
+  .default("unknown");
 export const severitySchema = z.enum(["low", "moderate", "high", "unknown"]);
 export const channelSchema = z.enum(["web", "sms", "office_assisted"]);
 export const reportStatusSchema = z.enum([
@@ -193,6 +191,39 @@ export const districtCreateSchema = z.object({
   province: nonEmptyString.max(60),
 });
 
+export const municipalityCreateSchema = z.object({
+  districtId: z.number().int().positive(),
+  nameEn: nonEmptyString.max(100),
+  nameNe: z.string().max(100).optional(),
+  type: muniTypeSchema,
+});
+
+export const cropCreateSchema = z.object({
+  nameEn: nonEmptyString.max(80),
+  nameNe: z.string().max(80).optional(),
+  scientificName: z.string().max(80).optional(),
+  category: z.string().max(80).optional(),
+  season: z.string().max(80).optional(),
+});
+
+export const diseaseCreateSchema = z.object({
+  nameEn: nonEmptyString.max(150),
+  nameNe: z.string().max(150).optional(),
+  pathogenName: z.string().max(150).optional(),
+  pathogenType: pathogenTypeSchema,
+  description: z.string().max(5000).optional(),
+});
+
+export const officeCreateSchema = z.object({
+  name: nonEmptyString.max(150),
+  level: officeLevelSchema,
+  districtId: z.number().int().positive(),
+  municipalityId: z.number().int().positive().optional(),
+  phone: z.string().max(20).optional(),
+  whatsappNo: z.string().max(20).optional(),
+  email: z.string().email().optional().or(z.literal("")),
+  address: z.string().max(255).optional(),
+});
 
 /** Pagination schema. */
 export const paginationSchema = z.object({

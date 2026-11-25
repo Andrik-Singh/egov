@@ -1,10 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { redirect } from "next/navigation";
 import { db } from "./db";
 import { auth } from "./auth";
 import {
   getRoles,
+  getYourRoles,
   getDistrictScope,
-  requireAuthAndRoles,
+  requireRole,
   requireAdmin,
   requireDistrictScope,
   getRedirectPath,
@@ -21,6 +23,14 @@ vi.mock("./auth", () => ({
 
 vi.mock("next/headers", () => ({
   headers: vi.fn().mockResolvedValue(new Headers()),
+}));
+
+// The real redirect() throws a special NEXT_REDIRECT error. Mock it so it
+// throws a readable error that includes the target path.
+vi.mock("next/navigation", () => ({
+  redirect: vi.fn((path: string): never => {
+    throw new Error(`REDIRECT:${path}`);
+  }),
 }));
 
 /** Builds a drizzle-style chain, e.g. ["from", "where"] => { from: () => ({ where: () => result }) } */
@@ -73,11 +83,27 @@ describe("Session Helpers", () => {
     });
   });
 
+  describe("getYourRoles", () => {
+    it("returns the signed-in user's roles", async () => {
+      vi.mocked(db.select).mockReturnValue(rolesQuery(["lab"]) as any);
+
+      await expect(getYourRoles()).resolves.toEqual(["lab"]);
+    });
+
+    it("redirects to /login when there is no session", async () => {
+      vi.mocked(auth.api.getSession).mockResolvedValue(null as any);
+
+      await expect(getYourRoles()).rejects.toThrow("REDIRECT:/login");
+      expect(redirect).toHaveBeenCalledWith("/login");
+      expect(db.select).not.toHaveBeenCalled();
+    });
+  });
+
   describe("requireAuthAndRoles", () => {
     it("returns the session user and roles when the user has the required role", async () => {
       vi.mocked(db.select).mockReturnValue(rolesQuery(["scientist"]) as any);
 
-      await expect(requireAuthAndRoles("scientist")).resolves.toEqual({
+      await expect(requireRole("scientist")).resolves.toEqual({
         user: { id: mockUserId },
         roles: ["scientist"],
       });
@@ -88,32 +114,37 @@ describe("Session Helpers", () => {
         rolesQuery(["scientist", "lab"]) as any,
       );
 
-      const result = await requireAuthAndRoles("lab");
+      const result = await requireRole("lab");
 
       expect(result.roles).toEqual(["scientist", "lab"]);
     });
 
-    it("throws UNAUTHORIZED when the user is not authenticated", async () => {
+    it("redirects to /login when the user is not authenticated", async () => {
       vi.mocked(auth.api.getSession).mockResolvedValue(null as any);
 
-      await expect(requireAuthAndRoles("scientist")).rejects.toThrow(
-        "UNAUTHORIZED",
+      await expect(requireRole("scientist")).rejects.toThrow(
+        "REDIRECT:/login",
       );
+      expect(redirect).toHaveBeenCalledWith("/login");
       expect(db.select).not.toHaveBeenCalled();
     });
 
-    it("throws FORBIDDEN when the user lacks the required role", async () => {
+    it("redirects to /forbidden when the user lacks the required role", async () => {
       vi.mocked(db.select).mockReturnValue(rolesQuery(["farmer"]) as any);
 
-      await expect(requireAuthAndRoles("scientist")).rejects.toThrow(
-        "FORBIDDEN",
+      await expect(requireRole("scientist")).rejects.toThrow(
+        "REDIRECT:/forbidden",
       );
+      expect(redirect).toHaveBeenCalledWith("/forbidden");
     });
 
-    it("throws FORBIDDEN when the user has no roles", async () => {
+    it("redirects to /forbidden when the user has no roles", async () => {
       vi.mocked(db.select).mockReturnValue(rolesQuery([]) as any);
 
-      await expect(requireAuthAndRoles("admin")).rejects.toThrow("FORBIDDEN");
+      await expect(requireRole("admin")).rejects.toThrow(
+        "REDIRECT:/forbidden",
+      );
+      expect(redirect).toHaveBeenCalledWith("/forbidden");
     });
   });
 
@@ -124,10 +155,17 @@ describe("Session Helpers", () => {
       await expect(requireAdmin()).resolves.toBeUndefined();
     });
 
-    it("throws FORBIDDEN for a non-admin", async () => {
+    it("redirects to /forbidden for a non-admin", async () => {
       vi.mocked(db.select).mockReturnValue(rolesQuery(["office"]) as any);
 
-      await expect(requireAdmin()).rejects.toThrow("FORBIDDEN");
+      await expect(requireAdmin()).rejects.toThrow("REDIRECT:/forbidden");
+      expect(redirect).toHaveBeenCalledWith("/forbidden");
+    });
+
+    it("redirects to /login when not signed in", async () => {
+      vi.mocked(auth.api.getSession).mockResolvedValue(null as any);
+
+      await expect(requireAdmin()).rejects.toThrow("REDIRECT:/login");
     });
   });
 

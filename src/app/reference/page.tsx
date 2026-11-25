@@ -1,223 +1,109 @@
-'use client'
+"use client";
 import Link from "next/link";
+import type { LucideIcon } from "lucide-react";
+import { Bug, Building2, ChevronRight, Landmark, MapPin, Plus, Wheat } from "lucide-react";
 import { useTranslations } from "@/components/providers/translation-provider";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Plus } from "lucide-react";
 
-export default function AdminReferencePage() {
+type ResourceKey = "districts" | "municipalities" | "offices" | "crops" | "diseases";
+
+type Resource = {
+  key: ResourceKey;
+  icon: LucideIcon;
+};
+
+const groups: { titleKey: string; descKey: string; items: Resource[] }[] = [
+  {
+    titleKey: "admin.geography",
+    descKey: "admin.geographyDesc",
+    items: [
+      { key: "districts", icon: MapPin },
+      { key: "municipalities", icon: Building2 },
+      { key: "offices", icon: Landmark },
+    ],
+  },
+  {
+    titleKey: "admin.agriculture",
+    descKey: "admin.agricultureDesc",
+    items: [
+      { key: "crops", icon: Wheat },
+      { key: "diseases", icon: Bug },
+    ],
+  },
+];
+
+// Register numbers run across groups: 01–03, then 04–05
+const offsets = groups.map((_, i) =>
+  groups.slice(0, i).reduce((sum, g) => sum + g.items.length, 0),
+);
+
+const counts: Partial<Record<ResourceKey, number>> = {};
+
+export default function ReferencePage() {
   const { t } = useTranslations();
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-12">
       <PageHeader
         title={t("admin.reference")}
         description={t("admin.referenceDesc")}
       />
 
-      <Tabs defaultValue="districts" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-5">
-          <TabsTrigger value="districts">{t("admin.districts")}</TabsTrigger>
-          <TabsTrigger value="municipalities">
-            {t("admin.municipalities")}
-          </TabsTrigger>
-          <TabsTrigger value="crops">{t("admin.crops")}</TabsTrigger>
-          <TabsTrigger value="diseases">{t("admin.diseases")}</TabsTrigger>
-          <TabsTrigger value="offices">{t("admin.offices")}</TabsTrigger>
-        </TabsList>
+      {groups.map((group, groupIndex) => (
+        <section
+          key={group.titleKey}
+          className="grid gap-4 lg:grid-cols-[240px_1fr] lg:gap-10"
+        >
+          <div>
+            <h2 className="text-base font-medium">{t(group.titleKey)}</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {t(group.descKey)}
+            </p>
+          </div>
 
-        <TabsContent value="districts" className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-lg font-semibold">{t("admin.districts")}</h3>
-            <Link href="/admin/reference/districts/new">
-              <Button>
-                <Plus className="mr-2 h-4 w-4" />
-                {t("common.create")}
-              </Button>
-            </Link>
-          </div>
-          <div className="rounded-md border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("common.nameEn")}</TableHead>
-                  <TableHead>{t("common.nameNe")}</TableHead>
-                  <TableHead>{t("common.province")}</TableHead>
-                  <TableHead className="text-right">
-                    {t("common.actions")}
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                <TableRow>
-                  <TableCell
-                    colSpan={4}
-                    className="text-center py-8 text-muted-foreground"
-                  >
-                    {t("admin.noData")}
-                  </TableCell>
-                </TableRow>
-              </TableBody>
-            </Table>
-          </div>
-        </TabsContent>
+          <ul className="divide-y overflow-hidden rounded-lg border bg-card">
+            {group.items.map(({ key, icon: Icon }, i) => {
+              const count = counts[key];
+              const number = String(offsets[groupIndex] + i + 1).padStart(2, "0");
+              return (
+                <li
+                  key={key}
+                  className="group relative flex items-center gap-4 px-5 py-4 transition-colors hover:bg-muted/50 focus-within:ring-2 focus-within:ring-inset focus-within:ring-ring"
+                >
+                  <span className="w-6 font-mono text-xs tabular-nums text-muted-foreground">
+                    {number}
+                  </span>
+                  <Icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
 
-        <TabsContent value="municipalities" className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-lg font-semibold">
-              {t("admin.municipalities")}
-            </h3>
-            <Link href="/admin/reference/municipalities/new">
-              <Button>
-                <Plus className="mr-2 h-4 w-4" />
-                {t("common.create")}
-              </Button>
-            </Link>
-          </div>
-          <div className="rounded-md border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("common.nameEn")}</TableHead>
-                  <TableHead>{t("common.nameNe")}</TableHead>
-                  <TableHead>{t("admin.district")}</TableHead>
-                  <TableHead>{t("admin.type")}</TableHead>
-                  <TableHead className="text-right">
-                    {t("common.actions")}
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                <TableRow>
-                  <TableCell
-                    colSpan={5}
-                    className="text-center py-8 text-muted-foreground"
-                  >
-                    {t("admin.noData")}
-                  </TableCell>
-                </TableRow>
-              </TableBody>
-            </Table>
-          </div>
-        </TabsContent>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="font-medium">
+                      <Link
+                        href={`/reference/${key}`}
+                        className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
+                      >
+                        {t(`admin.${key}`)}
+                      </Link>
+                    </h3>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {t(`admin.${key}Desc`)}
+                    </p>
+                  </div>
 
-        <TabsContent value="crops" className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-lg font-semibold">{t("admin.crops")}</h3>
-            <Link href="/admin/reference/crops/new">
-              <Button>
-                <Plus className="mr-2 h-4 w-4" />
-                {t("common.create")}
-              </Button>
-            </Link>
-          </div>
-          <div className="rounded-md border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("common.nameEn")}</TableHead>
-                  <TableHead>{t("common.nameNe")}</TableHead>
-                  <TableHead className="text-right">
-                    {t("common.actions")}
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                <TableRow>
-                  <TableCell
-                    colSpan={3}
-                    className="text-center py-8 text-muted-foreground"
-                  >
-                    {t("admin.noData")}
-                  </TableCell>
-                </TableRow>
-              </TableBody>
-            </Table>
-          </div>
-        </TabsContent>
-
-        <TabsContent value="diseases" className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-lg font-semibold">{t("admin.diseases")}</h3>
-            <Link href="/admin/reference/diseases/new">
-              <Button>
-                <Plus className="mr-2 h-4 w-4" />
-                {t("common.create")}
-              </Button>
-            </Link>
-          </div>
-          <div className="rounded-md border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("common.nameEn")}</TableHead>
-                  <TableHead>{t("common.nameNe")}</TableHead>
-                  <TableHead>{t("admin.pathogen")}</TableHead>
-                  <TableHead className="text-right">
-                    {t("common.actions")}
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                <TableRow>
-                  <TableCell
-                    colSpan={4}
-                    className="text-center py-8 text-muted-foreground"
-                  >
-                    {t("admin.noData")}
-                  </TableCell>
-                </TableRow>
-              </TableBody>
-            </Table>
-          </div>
-        </TabsContent>
-
-        <TabsContent value="offices" className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-lg font-semibold">{t("admin.offices")}</h3>
-            <Link href="/admin/reference/offices/new">
-              <Button>
-                <Plus className="mr-2 h-4 w-4" />
-                {t("common.create")}
-              </Button>
-            </Link>
-          </div>
-          <div className="rounded-md border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("common.name")}</TableHead>
-                  <TableHead>{t("admin.level")}</TableHead>
-                  <TableHead>{t("admin.district")}</TableHead>
-                  <TableHead>{t("admin.municipality")}</TableHead>
-                  <TableHead className="text-right">
-                    {t("common.actions")}
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                <TableRow>
-                  <TableCell
-                    colSpan={5}
-                    className="text-center py-8 text-muted-foreground"
-                  >
-                    {t("admin.noData")}
-                  </TableCell>
-                </TableRow>
-              </TableBody>
-            </Table>
-          </div>
-        </TabsContent>
-      </Tabs>
+                  {count !== undefined && (
+                    <p className="text-right font-mono text-sm tabular-nums">
+                      {count}
+                      <span className="ml-1.5 text-xs text-muted-foreground">
+                        {t("admin.records")}
+                      </span>
+                    </p>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
     </div>
   );
 }

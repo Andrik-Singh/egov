@@ -13,12 +13,12 @@ export async function GET() {
     return handleApiError(error);
   }
 }
-export async function POST(req:Request) {
+export async function POST(req: Request) {
   try {
-    const raw = await req.json()
-    const value=await createCropAction(raw)
-    return value
+    const raw = await req.json();
+    const value = await createCropAction(raw);
+    return value;
   } catch (e) {
-    return handleApiError(e)
+    return handleApiError(e);
   }
 }

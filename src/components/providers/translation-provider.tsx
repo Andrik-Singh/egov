@@ -15,7 +15,6 @@ const TranslationContext = React.createContext<TranslationContextValue | null>(
 export function useTranslations() {
   const ctx = React.useContext(TranslationContext);
   if (!ctx) {
-    // Fallback for components used outside provider
     return {
       locale: defaultLocale,
       t: (key: string) => key,

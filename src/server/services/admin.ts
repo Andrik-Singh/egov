@@ -12,7 +12,12 @@ import {
 import { user } from "@/lib/db/schema/auth-schema";
 import { auth } from "@/lib/auth";
 import type { AppRole } from "@/lib/permissions";
-import { requireAdmin, requireAuthAndRoles } from "@/lib/session";
+import { authorizeRoles } from "@/lib/session";
+
+
+async function authorizeAdmin() {
+  return await authorizeRoles('admin')
+}
 
 /** Result shape for staff list. */
 export type StaffListItem = {
@@ -68,13 +73,11 @@ export async function listStaff(
   requesterId: string,
   filters: StaffFilters = {},
 ): Promise<PaginatedStaff> {
-  await requireAdmin();
+  await authorizeAdmin();
 
   const page = filters.page ?? 1;
   const pageSize = filters.pageSize ?? 20;
   const pattern = filters.search ? `%${filters.search}%` : null;
-
-  // undefined conditions are ignored by and()
   const where = and(
     pattern
       ? or(ilike(user.name, pattern), ilike(user.email, pattern))
@@ -83,11 +86,10 @@ export async function listStaff(
     filters.districtId
       ? eq(staffProfiles.districtId, filters.districtId)
       : undefined,
-    filters.officeId
-      ? eq(staffProfiles.officeId, filters.officeId)
-      : undefined,
-    // "Show banned" off => hide banned users
-    filters.banned ? undefined : or(eq(user.banned, false), isNull(user.banned)),
+    filters.officeId ? eq(staffProfiles.officeId, filters.officeId) : undefined,
+    filters.banned
+      ? undefined
+      : or(eq(user.banned, false), isNull(user.banned)),
   );
 
   const [data, [{ total }]] = await Promise.all([
@@ -140,7 +142,7 @@ export async function createStaff(data: {
   districtId?: number;
   officeId?: number;
 }): Promise<{ userId: string }> {
-  await requireAdmin();
+  await authorizeAdmin();
   const res = await auth.api.createUser({
     body: {
       email: data.email.toLowerCase(),
@@ -175,20 +177,16 @@ export async function createStaff(data: {
  * Can update role, district, office, designation.
  */
 export async function updateStaff(data: {
-  requesterId: string;
   userId: string;
   role?: AppRole;
   districtId?: number | null;
   officeId?: number | null;
   designation?: string | null;
 }): Promise<void> {
-  await requireAdmin();
+  await authorizeAdmin();
 
-  // Update role if provided
   if (data.role) {
-    // Revoke all existing roles
     await db.delete(userRoles).where(eq(userRoles.userId, data.userId));
-    // Grant new role
     await db
       .insert(userRoles)
       .values({
@@ -198,7 +196,6 @@ export async function updateStaff(data: {
       .onConflictDoNothing();
   }
 
-  // Update staff profile
   const profileUpdate: Record<string, unknown> = {};
   if (data.districtId !== undefined) profileUpdate.districtId = data.districtId;
   if (data.officeId !== undefined) profileUpdate.officeId = data.officeId;
@@ -217,10 +214,9 @@ export async function updateStaff(data: {
  * Deactivate (ban) a staff user (admin only).
  */
 export async function deactivateStaff(
-  requesterId: string,
   userId: string,
 ): Promise<void> {
-  await requireAdmin();
+  await authorizeAdmin();
   await (auth.api as any).admin.banUser({
     body: { userId },
   });
@@ -230,10 +226,9 @@ export async function deactivateStaff(
  * Reactivate (unban) a staff user (admin only).
  */
 export async function reactivateStaff(
-  requesterId: string,
   userId: string,
 ): Promise<void> {
-  await requireAdmin();
+  await authorizeAdmin();
   await (auth.api as any).admin.unbanUser({
     body: { userId },
   });
@@ -244,11 +239,10 @@ export async function reactivateStaff(
  * Sets a new password and marks for password change.
  */
 export async function resetStaffPassword(
-  requesterId: string,
   userId: string,
   newPassword: string,
 ): Promise<void> {
-  await requireAdmin();
+  await authorizeAdmin();
 
   // Set new password - the admin plugin's setUserPassword endpoint
   await (auth.api as any).admin.setUserPassword({
@@ -269,7 +263,7 @@ export async function createDistrict(data: {
   nameNe?: string;
   province: string;
 }): Promise<{ districtId: number }> {
-  await requireAdmin();
+  await authorizeAdmin();
   const result = await db
     .insert(districts)
     .values({
@@ -279,4 +273,96 @@ export async function createDistrict(data: {
     })
     .returning({ districtId: districts.id });
   return { districtId: result[0].districtId };
+}
+
+export async function createMunicipality(data: {
+  requesterId: string;
+  districtId: number;
+  nameEn: string;
+  nameNe?: string;
+  type: "metropolitan" | "sub_metropolitan" | "municipality" | "rural_municipality";
+}): Promise<{ municipalityId: number }> {
+  await authorizeAdmin();
+  const result = await db
+    .insert(municipalities)
+    .values({
+      districtId: data.districtId,
+      nameEn: data.nameEn,
+      nameNe: data.nameNe ?? null,
+      type: data.type,
+    })
+    .returning({ municipalityId: municipalities.id });
+  return { municipalityId: result[0].municipalityId };
+}
+
+export async function createCrop(data: {
+  requesterId: string;
+  nameEn: string;
+  nameNe?: string;
+  scientificName?: string;
+  category?: string;
+  season?: string;
+}): Promise<{ cropId: number }> {
+  await authorizeAdmin();
+  const result = await db
+    .insert(crops)
+    .values({
+      nameEn: data.nameEn,
+      nameNe: data.nameNe ?? null,
+      scientificName: data.scientificName ?? null,
+      category: data.category ?? null,
+      season: data.season ?? null,
+    })
+    .returning({ cropId: crops.id });
+  return { cropId: result[0].cropId };
+}
+
+export async function createDisease(data: {
+  requesterId: string;
+  nameEn: string;
+  nameNe?: string;
+  pathogenName?: string;
+  pathogenType?: "fungus" | "bacterium" | "virus" | "nematode" | "other" | "unknown";
+  description?: string;
+}): Promise<{ diseaseId: number }> {
+  await authorizeAdmin();
+  const result = await db
+    .insert(diseases)
+    .values({
+      nameEn: data.nameEn,
+      nameNe: data.nameNe ?? null,
+      pathogenName: data.pathogenName ?? null,
+      pathogenType: data.pathogenType ?? "unknown",
+      symptoms: data.description ?? null,
+    })
+    .returning({ diseaseId: diseases.id });
+  return { diseaseId: result[0].diseaseId };
+}
+
+export async function createOffice(data: {
+  requesterId: string;
+  name: string;
+  level: "npprc" | "district" | "municipal" | "sub_office" | "other";
+  districtId: number;
+  municipalityId?: number;
+  phone?: string;
+  whatsappNo?: string;
+  email?: string;
+  address?: string;
+}): Promise<{ officeId: number }> {
+  await authorizeAdmin();
+  const result = await db
+    .insert(agriOffices)
+    .values({
+      name: data.name,
+      level: data.level,
+      districtId: data.districtId,
+      municipalityId: data.municipalityId ?? null,
+      phone: data.phone ?? null,
+      whatsappNo: data.whatsappNo ?? null,
+      email: data.email ?? null,
+      address: data.address ?? null,
+    })
+    .returning({ officeId: agriOffices.id });
+  return { officeId: result[0].officeId };
 }

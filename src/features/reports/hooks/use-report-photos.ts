@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { REPORT_CONFIG } from "@/features/reports/validators/report-form-schema";
+import { REPORT_CONFIG } from "@/server/validators/report-form-schema";
 
 export interface CompressedPhoto {
   file: File;

@@ -1,4 +1,3 @@
-
 "use client";
 import { useState, type ReactNode } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -34,7 +33,7 @@ export function DataTable<T>({
   columns,
   getRowId,
   emptyLabel,
-  selectable = true,
+  selectable = false,
   actions,
 }: DataTableProps<T>) {
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -64,13 +63,18 @@ export function DataTable<T>({
             <TableHead className={`${headClass} w-10 pl-4`}>
               <Checkbox
                 aria-label="Select all"
-                checked={allSelected ? true : someSelected ? "indeterminate" : false}
+                checked={
+                  allSelected ? true : someSelected ? "indeterminate" : false
+                }
                 onCheckedChange={(v) => toggleAll(v === true)}
               />
             </TableHead>
           )}
           {columns.map((c) => (
-            <TableHead key={c.header} className={`${headClass} ${c.className ?? ""}`}>
+            <TableHead
+              key={c.header}
+              className={`${headClass} ${c.className ?? ""}`}
+            >
               {c.header}
             </TableHead>
           ))}
@@ -103,7 +107,9 @@ export function DataTable<T>({
                 </TableCell>
               ))}
               {actions && (
-                <TableCell className="pr-4 text-right">{actions(row)}</TableCell>
+                <TableCell className="pr-4 text-right">
+                  {actions(row)}
+                </TableCell>
               )}
             </TableRow>
           );

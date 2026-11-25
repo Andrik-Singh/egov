@@ -14,17 +14,16 @@ export type AppRole =
   | "info"
   | "admin";
 
-/** Get the current session (cached per request). */
 export const getSession = cache(async () => {
   const session = await auth.api.getSession({ headers: await headers() });
   return session;
 });
 
 export const getYourRoles = cache(async () => {
-  const session = await getSession()
-  if (!session?.user) redirect("/login")
-  return await getRoles(session.user.id)
-})
+  const session = await getSession();
+  if (!session?.user) redirect("/login");
+  return await getRoles(session.user.id);
+});
 
 /** Get the current user's roles (cached per request). */
 export const getRoles = cache(async (userId: string): Promise<AppRole[]> => {
@@ -47,13 +46,12 @@ export const getDistrictScope = cache(
   },
 );
 
-/** Require that the user is an office staff member acting within their district. */
 export async function requireDistrictScope(
   userId: string,
   targetDistrictId: number,
 ): Promise<void> {
   const roles = await getRoles(userId);
-  if (!roles.includes("office")) return; // Only office role is district-scoped
+  if (!roles.includes("office")) return;
 
   const scope = await getDistrictScope(userId);
   if (scope === null || scope !== targetDistrictId) {
@@ -61,40 +59,46 @@ export async function requireDistrictScope(
   }
 }
 
-/** Require authentication and verify role. Returns session user and roles. */
-export async function requireAuthAndRoles(
+export async function requireRole(
   checkRole: AppRole,
 ): Promise<{ user: { id: string }; roles: AppRole[] }> {
   const session = await getSession();
   if (!session?.user) {
-    redirect("/login")
+    redirect("/login");
   }
   const roles = await getRoles(session.user.id);
-  if (!roles.includes(checkRole)) redirect('/forbidden')
+  if (!roles.includes(checkRole)) redirect("/forbidden");
   return { user: session.user, roles };
 }
 
-/** Require that the user is an admin. */
 export async function requireAdmin(): Promise<void> {
-  await requireAuthAndRoles('admin')
+  await requireRole("admin");
 }
 
-// Note: The mustChangePassword field and banned fields need to be added
-// to the auth-schema.ts via Better Auth CLI after adding additionalFields
-// configuration. This is done in auth.ts.
-// Uncomment the following after running: npx better-auth generate
+export async function authorizeRoles(
+  checkRole: AppRole,
+): Promise<
+  | { authorized: true; user: { id: string }; roles: AppRole[] }
+  | { authorized: false; status: 401 | 403 }
+> {
+  const session = await getSession();
 
-// /** Get whether the user must change their password on next login. */
-// export async function getMustChangePassword(userId: string): Promise<boolean> {
-//   const result = await db
-//     .select({ mustChangePassword: user.mustChangePassword })
-//     .from(user)
-//     .where(eq(user.id, userId))
-//     .limit(1);
-//   return result[0]?.mustChangePassword ?? false;
-// }
+  if (!session?.user) {
+    return { authorized: false, status: 401 };
+  }
 
-/** Get the post-login redirect path for a user's roles. */
+  const roles = await getRoles(session.user.id);
+
+  if (!roles.includes(checkRole)) {
+    return { authorized: false, status: 403 };
+  }
+
+  return {
+    authorized: true,
+    user: session.user,
+    roles,
+  };
+}
 export function getRedirectPath(roles: AppRole[]): string {
   if (roles.includes("admin")) return "/admin";
   if (roles.includes("scientist")) return "/scientist";

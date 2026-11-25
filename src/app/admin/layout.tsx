@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { Footer } from "@/components/shared/footer";
-import { requireAuthAndRoles } from "@/lib/session";
+import { requireAdmin } from "@/lib/session";
 import Header from "@/components/shared/header/header";
 
 async function AdminLayoutContent({ children }: { children: React.ReactNode }) {
@@ -22,7 +22,7 @@ export default async function AdminLayout({
   children: React.ReactNode;
 }) {
   try {
-    await requireAuthAndRoles("admin");
+    await requireAdmin();
   } catch (error) {
     console.error("Admin authorization failed:", error);
     redirect("/forbidden");

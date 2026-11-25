@@ -9,7 +9,6 @@ type HeaderIconButtonProps = React.ComponentProps<typeof Button> & {
   label: string;
 };
 
-/** Shared 40px ghost icon button used across the header. */
 export function HeaderIconButton({
   label,
   className,

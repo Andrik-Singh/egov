@@ -15,7 +15,8 @@ function getClient(): ImageKit {
   return client;
 }
 
-export function getUploadAuth() {
+/** Get upload authentication parameters for direct browser upload to ImageKit. */
+export function getUploadAuthParams() {
   const auth = getClient().getAuthenticationParameters();
   return {
     ...auth,
@@ -28,13 +29,29 @@ export function isOwnUrl(url: string): boolean {
   return url.startsWith(`${process.env.IMAGEKIT_URL_ENDPOINT}/`);
 }
 
+/** Generate a storage key for a report photo: /reports/{reportCode}/photo-{n}.{ext} */
+export function generateStorageKey(reportId: number, originalName: string): string {
+  const ext = originalName.split(".").pop()?.toLowerCase() || "jpg";
+  const isPng = ext === "png";
+  const finalExt = isPng ? "png" : "jpg";
+  // The report code will be generated after insert, so we use a placeholder
+  // The actual path will be corrected after the report is created
+  return `/reports/temp-${reportId}/photo-${Date.now()}.${finalExt}`;
+}
+
+/** Generate the final storage key after report code is known. */
+export function generateFinalStorageKey(reportCode: string, photoIndex: number, mimeType: string): string {
+  const ext = mimeType === "image/png" ? "png" : "jpg";
+  return `/reports/${reportCode}/photo-${photoIndex}.${ext}`;
+}
+
 export async function getFileInfo(fileId: string) {
   const f = await getClient().getFileDetails(fileId);
   return { fileId: f.fileId, url: f.url, size: f.size };
 }
-export async function uploadPhoto(file: File) {
 
-}
+export async function uploadPhoto(file: File) {}
+
 export async function deleteFile(fileId: string): Promise<void> {
   try {
     await getClient().deleteFile(fileId);

@@ -1,4 +1,4 @@
-"use server"
+"use server";
 import { z } from "zod";
 import {
   listReports,
@@ -8,7 +8,7 @@ import {
   addPhoto,
   deletePhoto,
 } from "../services/report";
-import { getSession, requireAuthAndRoles } from "@/lib/session";
+import { getSession, requireRole } from "@/lib/session";
 import { createApiResponse, handleApiError } from "@/lib/http";
 
 // Types

@@ -3,99 +3,57 @@
   "version": "9",
   "dialect": "postgres",
   "id": "6b5a7710-85a1-4ab8-a498-c841eebc41ec",
-  "prevIds": [
-    "b726451d-bb3d-4de7-a0b3-aa3cd6cb7ef9"
-  ],
+  "prevIds": ["b726451d-bb3d-4de7-a0b3-aa3cd6cb7ef9"],
   "footprints": [
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "session",
-        "impersonated_by"
-      ],
+      "statementTarget": ["column", "public", "session", "impersonated_by"],
       "writes": [
         "s|col|public.session.impersonated_by",
         "n|col|public.session.impersonated_by",
         "e|col|public.session.impersonated_by"
       ],
-      "reads": [
-        "n|tbl|public.session",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.session", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "user",
-        "role"
-      ],
+      "statementTarget": ["column", "public", "user", "role"],
       "writes": [
         "s|col|public.user.role",
         "n|col|public.user.role",
         "e|col|public.user.role"
       ],
-      "reads": [
-        "n|tbl|public.user",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.user", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "user",
-        "banned"
-      ],
+      "statementTarget": ["column", "public", "user", "banned"],
       "writes": [
         "s|col|public.user.banned",
         "n|col|public.user.banned",
         "e|col|public.user.banned"
       ],
-      "reads": [
-        "n|tbl|public.user",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.user", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "user",
-        "ban_reason"
-      ],
+      "statementTarget": ["column", "public", "user", "ban_reason"],
       "writes": [
         "s|col|public.user.ban_reason",
         "n|col|public.user.ban_reason",
         "e|col|public.user.ban_reason"
       ],
-      "reads": [
-        "n|tbl|public.user",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.user", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "user",
-        "ban_expires"
-      ],
+      "statementTarget": ["column", "public", "user", "ban_expires"],
       "writes": [
         "s|col|public.user.ban_expires",
         "n|col|public.user.ban_expires",
         "e|col|public.user.ban_expires"
       ],
-      "reads": [
-        "n|tbl|public.user",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.user", "n|sch|public"]
     }
   ],
   "deltas": [

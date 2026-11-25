@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getSession, requireAuthAndRoles, getRoles } from "@/lib/session";
+import { getSession, requireRole, getRoles, authorizeRoles } from "@/lib/session";
 import {
   createStaff,
   listStaff,
@@ -20,12 +20,18 @@ import {
 } from "@/server/validators";
 import { createApiResponse, handleApiError } from "@/lib/http";
 
-async function requireAdmin() {
-  const session = await getSession();
-  if (!session?.user) throw new Error("UNAUTHORIZED");
-  const roles = await getRoles(session.user.id);
-  if (!roles.includes("admin")) throw new Error("FORBIDDEN");
-  return session.user;
+export async function authorizeAdmin() {
+  try {
+    const data = await authorizeRoles('admin')
+    if (!data.authorized) {
+      throw new Error("FORBIDDEN")
+    }
+    return {
+      id:data.user.id
+    }
+  } catch (e) {
+    throw new Error("FORBIDDEN")
+  }
 }
 
 export async function listStaffAction(formData: FormData) {
@@ -56,7 +62,7 @@ export async function listStaffAction(formData: FormData) {
 
 export async function createStaffAction(formData: FormData) {
   try {
-    const user = await requireAdmin();
+    const user = await authorizeAdmin();
     const raw = Object.fromEntries(formData.entries());
     const parsed = staffCreateSchema.safeParse({
       email: raw.email,
@@ -81,10 +87,9 @@ export async function createStaffAction(formData: FormData) {
   }
 }
 
-/** Server action to update a staff user. */
 export async function updateStaffAction(userId: string, formData: FormData) {
   try {
-    const user = await requireAdmin();
+    const user = await authorizeAdmin();
     const raw = Object.fromEntries(formData.entries());
     const parsed = staffUpdateSchema.safeParse({
       role: raw.role || undefined,
@@ -106,7 +111,6 @@ export async function updateStaffAction(userId: string, formData: FormData) {
     }
 
     await updateStaff({
-      requesterId: user.id,
       userId,
       ...parsed.data,
     });
@@ -122,8 +126,7 @@ export async function updateStaffAction(userId: string, formData: FormData) {
 /** Server action to deactivate (ban) a staff user. */
 export async function deactivateStaffAction(userId: string) {
   try {
-    const user = await requireAdmin();
-    await deactivateStaff(user.id, userId);
+    await deactivateStaff(userId);
     revalidatePath("/admin/users");
     revalidatePath(`/admin/users/${userId}`);
     return createApiResponse({ success: true });
@@ -135,8 +138,8 @@ export async function deactivateStaffAction(userId: string) {
 /** Server action to reactivate (unban) a staff user. */
 export async function reactivateStaffAction(userId: string) {
   try {
-    const user = await requireAdmin();
-    await reactivateStaff(user.id, userId);
+    const user = await authorizeAdmin();
+    await reactivateStaff(userId);
     revalidatePath("/admin/users");
     revalidatePath(`/admin/users/${userId}`);
     return createApiResponse({ success: true });
@@ -151,7 +154,7 @@ export async function resetStaffPasswordAction(
   formData: FormData,
 ) {
   try {
-    const user = await requireAdmin();
+    const user = await authorizeAdmin();
     const raw = Object.fromEntries(formData.entries());
     const parsed = staffPasswordResetSchema.safeParse({
       newPassword: raw.newPassword,
@@ -161,7 +164,7 @@ export async function resetStaffPasswordAction(
       return handleApiError(parsed.error);
     }
 
-    await resetStaffPassword(user.id, userId, parsed.data.newPassword);
+    await resetStaffPassword(userId, parsed.data.newPassword);
     revalidatePath(`/admin/users/${userId}`);
     return createApiResponse({ success: true });
   } catch (error) {
@@ -173,7 +176,7 @@ export async function resetStaffPasswordAction(
 
 export async function createDistrictAction(formData: FormData) {
   try {
-    const user = await requireAdmin();
+    const user = await authorizeAdmin();
     const raw = Object.fromEntries(formData.entries());
     const parsed = districtCreateSchema.safeParse({
       nameEn: raw.nameEn,
@@ -196,12 +199,10 @@ export async function createDistrictAction(formData: FormData) {
   }
 }
 
-
-
 /** Server action to change password. */
 export async function changePasswordAction(formData: FormData) {
   try {
-    const user = await requireAdmin();
+    const user = await authorizeAdmin();
     const raw = Object.fromEntries(formData.entries());
     // ...password change logic
   } catch (error) {

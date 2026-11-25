@@ -3,20 +3,20 @@
 Goal: the core loop works end to end.
 **Office registers a farmer, submits a report, lab registers a sample, status moves to testing, scientist verifies and releases, farmer sees the result.**
 
-Rules: one step per session. Plan first. Run `pnpm typecheck && pnpm lint && pnpm test` before each commit. Commit after every step.
+Rules: follow AGENTS.md execution loop. Commit after every step.
 
-Spec references: PRD = `docs/PRD.md`, SRS = `docs/SRS.md`, DB = `docs/DB-SCHEMA.md`, PS = `docs/PROJECT-STRUCTURE.md`.
+Spec references: PRD = `docs/PRD.md`, SRS = `docs/SRS.md`, DB = `docs/DB.md`, PS = `docs/PROJECTSTRUCTURE.md`.
 
 ---
 
 ## Step 1. Foundation (auth, roles, database)
 Read: PS build order and layout, DB, SRS FR-01, NFR-06/07/08.
-- [ ] Next.js app, TypeScript, pnpm, lint, vitest
+- [ ] Next.js app, TypeScript, npm, lint, vitest
 - [ ] Drizzle config, schema from DB, first migration applied
 - [ ] Better Auth with email/password and phone-number plugin; generate `auth-schema.ts` with the CLI
-- [ ] Roles: FARMER, OFFICE, SCIENTIST, ADMIN (stored lower case)(farmer lives in other db table than other)
+- [ ] Roles in `user_roles` table: farmer, office, lab, scientist, info, admin (stored lower case)
 - [ ] The roles should be done in db level and no farmer can switch to other roles and vice versa
-- [ ] `requireRole()` helper and route protection
+- [ ] `requireRole()` helper and route protection (implemented via `src/lib/session.ts` helpers: `getRoles`, `requireAuthAndRoles`, `requireDistrictScope`)
 - [ ] `scripts/seed.ts`: first admin, districts, municipalities, crops (tomato, potato first), a few diseases
 - [ ] SMS provider interface with a `console` driver (prints OTP and messages)
 - [ ] `messages/ne.json` and `messages/en.json`, Nepali default, language toggle
@@ -34,7 +34,7 @@ Done when: an office user can register a farmer and a second office cannot see t
 ## Step 3. Disease reports (M2)
 Read: SRS FR-02, UC-01, report status model 5.2.
 - [ ] New report form: crop, symptoms, optional photos, location (district, municipality, ward, optional GPS)
-- [ ] Photo upload with client-side compression and server size limit; storage driver `local` in dev
+- [ ] Photo upload with client-side compression and server size limit; storage driver **ImageKit** (local driver in dev)
 - [ ] Report code `RPT-YYYY-NNNNNN`
 - [ ] Self-service and office-assisted (channel field) submission
 - [ ] My reports list and detail with status
@@ -58,17 +58,17 @@ Done when: the full loop in the goal runs by hand in the browser and in an integ
 ## Step 5. Queries, notices, events (M3, M5, M6)
 Read: SRS FR-04, FR-05, FR-07, BR-05, UC-03, UC-04.
 - [ ] Query threads (optionally linked to a report); scientist replies and closes
-- [ ] Notices and advisories with crop and district filters and severity
-- [ ] Early-warning type restricted to SCIENTIST; expiry date supported
-- [ ] Board filtered to the user's crop and district
-- [ ] Events calendar (can follow if time is short)
+- [ ] Notices and advisories with crop and district filters and severity **(blocked: needs V2 table `notices`)**
+- [ ] Early-warning type restricted to SCIENTIST; expiry date supported **(blocked: needs V2 table `notices`)**
+- [ ] Board filtered to the user's crop and district **(blocked: needs V2 table `notices`)**
+- [ ] Events calendar (can follow if time is short) **(blocked: needs V2 table `events`)**
 - [ ] Tests: BR-05, filtering
 Done when: a scientist publishes an alert and only matching users see it.
 
 ## Step 6. Notifications (M8, minimum)
 Read: SRS FR-05, BR-07, NFR-16.
 - [ ] In-app notification list for status changes, replies, alerts
-- [ ] `message_log` rows written by services; `console` SMS driver sends them
+- [ ] `message_log` rows written by services; `console` SMS driver sends them **(blocked: needs V2 table `message_log`)**
 - [ ] BR-07: only `sms_opt_in` users are queued
 - [ ] Real SMS provider: defer until the provider decision is made
 Done when: a released result and a published alert create log entries for the right users only.
@@ -76,7 +76,7 @@ Done when: a released result and a published alert create log entries for the ri
 ## Step 7. Hardening
 Read: SRS section 3.3, NFR-01 to NFR-16.
 - [ ] Rate limits on login, OTP, uploads, query creation
-- [ ] Audit log for account and role changes
+- [ ] Audit log for account and role changes **(blocked: needs V2 table `audit_log`)**
 - [ ] Mobile pass at 360 px width, large touch targets, one task per screen
 - [ ] Hide phone numbers and exact coordinates from non-authorised roles
 - [ ] Admin screen for users and roles

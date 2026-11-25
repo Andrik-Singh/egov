@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { ReportStatusBadge } from "@/features/reports/components/report-status-badge";
+import { ReportStatusBadge } from "@/components/shared/reports/report-status-badge";
 import { useTranslations } from "@/components/providers/translation-provider";
 import type { Report } from "@/features/reports/hooks/use-reports";
 

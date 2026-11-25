@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { Footer } from "@/components/shared/footer";
 import Header from "@/components/shared/header/header";
-import { getSession, requireAuthAndRoles } from "@/lib/session";
+import { getSession } from "@/lib/session";
 
 export default async function MyLayout({
   children,

@@ -11,7 +11,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useQueryParams } from "@/hooks/use-query-params";
+import { useQueryParams } from "@/hooks/use-search-params";
 
 export type FilterOption = { value: string; label: string };
 
@@ -47,12 +47,17 @@ export function FilterDropdown({
           <ChevronDown className="size-4 text-muted-foreground" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="max-h-80 w-56 overflow-y-auto">
+      <DropdownMenuContent
+        align="end"
+        className="max-h-80 w-56 overflow-y-auto"
+      >
         <DropdownMenuLabel>{menuLabel ?? label}</DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuRadioGroup
           value={current}
-          onValueChange={(v) => setParams({ [paramKey]: v === "all" ? null : v })}
+          onValueChange={(v) =>
+            setParams({ [paramKey]: v === "all" ? null : v })
+          }
         >
           <DropdownMenuRadioItem value="all">{allLabel}</DropdownMenuRadioItem>
           {options.map((o) => (

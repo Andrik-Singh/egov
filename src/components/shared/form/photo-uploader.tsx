@@ -6,7 +6,14 @@ import {
   type FieldPath,
   type FieldValues,
 } from "react-hook-form";
-import { CircleAlert, CircleX, FileText, Loader2, Upload, X } from "lucide-react";
+import {
+  CircleAlert,
+  CircleX,
+  FileText,
+  Loader2,
+  Upload,
+  X,
+} from "lucide-react";
 import {
   upload,
   ImageKitAbortError,
@@ -17,7 +24,7 @@ import {
 import { cn } from "@/lib/utils";
 import { Field, FieldDescription, FieldError } from "@/components/ui/field";
 
-type Photo = { url: string; fileId: string; fileSize: number,name?:string };
+type Photo = { url: string; fileId: string; fileSize: number; name?: string };
 
 type Item = {
   id: string;
@@ -135,14 +142,16 @@ function PhotoUploader({
     onBusyChange?.(uploading.length > 0);
   }, [uploading.length, onBusyChange]);
   function patch(id: string, changes: Partial<Item>) {
-    setItems((prev) => prev.map((i) => (i.id === id ? { ...i, ...changes } : i)));
+    setItems((prev) =>
+      prev.map((i) => (i.id === id ? { ...i, ...changes } : i)),
+    );
   }
   function dropItem(id: string) {
     setItems((prev) => prev.filter((i) => i.id !== id));
   }
 
   async function startUpload(id: string, file: File) {
-    console.log("Started Uploading")
+    console.log("Started Uploading");
     const ctrl = new AbortController();
     aborts.current.set(id, ctrl);
 
@@ -165,9 +174,7 @@ function PhotoUploader({
         onProgress: (event) => {
           if (event.total > 0) {
             patch(id, {
-              progress: Math.round(
-                (event.loaded / event.total) * 100,
-              ),
+              progress: Math.round((event.loaded / event.total) * 100),
             });
           }
         },
@@ -180,7 +187,7 @@ function PhotoUploader({
         url: result.url,
         fileId: result.fileId,
         fileSize: result.size,
-        name:result.name,
+        name: result.name,
       };
 
       const next = [...valueRef.current, photo];
@@ -227,11 +234,23 @@ function PhotoUploader({
       };
 
       if (!file.type.startsWith("image/")) {
-        created.push({ ...base, progress: 100, error: "Only image files are allowed." });
+        created.push({
+          ...base,
+          progress: 100,
+          error: "Only image files are allowed.",
+        });
       } else if (file.size > maxBytes) {
-        created.push({ ...base, progress: 100, error: `The file exceeds the ${maxMb} MB size limit.` });
+        created.push({
+          ...base,
+          progress: 100,
+          error: `The file exceeds the ${maxMb} MB size limit.`,
+        });
       } else if (slots <= 0) {
-        created.push({ ...base, progress: 100, error: `You can add up to ${max} photos.` });
+        created.push({
+          ...base,
+          progress: 100,
+          error: `You can add up to ${max} photos.`,
+        });
       } else {
         slots--;
         created.push({ ...base, progress: 0 });
@@ -283,7 +302,9 @@ function PhotoUploader({
       >
         <Upload className="size-7" strokeWidth={1.5} />
         <span className="text-sm font-semibold">
-          {full ? "Photo limit reached" : "Drag & Drop or Choose file to upload"}
+          {full
+            ? "Photo limit reached"
+            : "Drag & Drop or Choose file to upload"}
         </span>
         <span className="text-xs text-muted-foreground">
           Max {max} files · Up to {maxMb}MB
@@ -340,7 +361,11 @@ function PhotoUploader({
           </SectionTitle>
           <ul className="space-y-3">
             {uploading.map((item) => (
-              <ItemRow key={item.id} item={item} onRemove={() => cancelOrDismiss(item.id)} />
+              <ItemRow
+                key={item.id}
+                item={item}
+                onRemove={() => cancelOrDismiss(item.id)}
+              />
             ))}
           </ul>
         </div>
@@ -350,10 +375,16 @@ function PhotoUploader({
         <>
           {uploading.length > 0 && <div className="border-t" />}
           <div className="space-y-3">
-            <SectionTitle icon={<CircleX className="size-4" />}>Failed</SectionTitle>
+            <SectionTitle icon={<CircleX className="size-4" />}>
+              Failed
+            </SectionTitle>
             <ul className="space-y-3">
               {failed.map((item) => (
-                <ItemRow key={item.id} item={item} onRemove={() => cancelOrDismiss(item.id)} />
+                <ItemRow
+                  key={item.id}
+                  item={item}
+                  onRemove={() => cancelOrDismiss(item.id)}
+                />
               ))}
             </ul>
           </div>

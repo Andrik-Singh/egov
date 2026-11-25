@@ -18,7 +18,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ReportStatusBadge } from "@/features/reports/components/report-status-badge";
+import { ReportStatusBadge } from "@/components/shared/reports/report-status-badge";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {

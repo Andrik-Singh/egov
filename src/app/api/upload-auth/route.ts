@@ -1,8 +1,7 @@
-import { getUploadAuth } from "@/server/storage";
-import { getUploadAuthParams } from "@imagekit/next/server";
+import { getUploadAuthParams } from "@/server/storage";
 
 export async function GET() {
-  const { token, expire, signature ,publicKey} =getUploadAuth()
+  const { token, expire, signature, publicKey } = getUploadAuthParams();
 
   return Response.json({
     token,

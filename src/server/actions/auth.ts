@@ -1,6 +1,6 @@
 "use server";
 
-import { getSession, requireAuthAndRoles, getRoles } from "@/lib/session";
+import { getSession, requireRole, getRoles } from "@/lib/session";
 import { completeFarmerProfile } from "@/server/services/auth";
 import { revalidatePath } from "next/cache";
 

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db";
 import { auth } from "@/lib/auth";
-import { requireAdmin, requireAuthAndRoles } from "@/lib/session";
+import { requireAdmin } from "@/lib/session";
 import {
   listStaff,
   createStaff,
@@ -10,10 +10,6 @@ import {
   reactivateStaff,
   resetStaffPassword,
   createDistrict,
-  createMunicipality,
-  createCrop,
-  createDisease,
-  createOffice,
 } from "./admin";
 
 vi.mock("@/lib/db", () => ({
@@ -22,6 +18,7 @@ vi.mock("@/lib/db", () => ({
     insert: vi.fn(),
     update: vi.fn(),
     delete: vi.fn(),
+    transaction: vi.fn(),
   },
 }));
 
@@ -33,8 +30,8 @@ vi.mock("@/lib/session", () => ({
 vi.mock("@/lib/auth", () => ({
   auth: {
     api: {
+      createUser: vi.fn(),
       admin: {
-        createUser: vi.fn(),
         banUser: vi.fn(),
         unbanUser: vi.fn(),
         setUserPassword: vi.fn(),
@@ -45,7 +42,7 @@ vi.mock("@/lib/auth", () => ({
 
 const mockDb = vi.mocked(db);
 const mockRequireAdmin = vi.mocked(requireAdmin);
-const mockRequireAuthAndRoles = vi.mocked(requireAuthAndRoles);
+const mockCreateUser = (auth.api as any).createUser;
 const mockAdminApi = (auth.api as any).admin;
 
 /**
@@ -61,36 +58,52 @@ function chain(methods: string[], result: unknown) {
   return node as never;
 }
 
+/**
+ * listStaff data query:
+ * select().from().leftJoin().leftJoin().leftJoin().where().orderBy().limit().offset()
+ * Returns the query plus spies for limit and offset.
+ */
+function staffListQuery(rows: unknown[]) {
+  const offset = vi.fn().mockResolvedValue(rows);
+  const limit = vi.fn().mockReturnValue({ offset });
+  const orderBy = vi.fn().mockReturnValue({ limit });
+  const where = vi.fn().mockReturnValue({ orderBy });
+  const join3 = { where };
+  const join2 = { leftJoin: vi.fn().mockReturnValue(join3) };
+  const join1 = { leftJoin: vi.fn().mockReturnValue(join2) };
+  const from = { leftJoin: vi.fn().mockReturnValue(join1) };
+  return { query: { from: vi.fn().mockReturnValue(from) }, limit, offset };
+}
+
+const staffCountQuery = (total: number) =>
+  chain(["from", "leftJoin", "where"], [{ total }]);
+
 describe("Admin service", () => {
   const adminId = "admin-user-1";
   const targetUserId = "target-user-1";
 
   beforeEach(() => {
-    vi.clearAllMocks();
-
+    // Reset also clears unused mockReturnValueOnce / mockRejectedValueOnce
+    // queues so one test cannot leak into the next.
+    vi.resetAllMocks();
     mockRequireAdmin.mockResolvedValue(undefined);
-    mockRequireAuthAndRoles.mockResolvedValue({
-      user: { id: adminId },
-      roles: ["admin"],
-    });
   });
 
   describe("listStaff", () => {
     it("rejects users without the admin role", async () => {
-      mockRequireAuthAndRoles.mockRejectedValueOnce(new Error("FORBIDDEN"));
+      mockRequireAdmin.mockRejectedValueOnce(new Error("FORBIDDEN"));
 
       await expect(listStaff(adminId)).rejects.toThrow("FORBIDDEN");
 
-      expect(mockRequireAuthAndRoles).toHaveBeenCalledWith("admin");
+      expect(mockRequireAdmin).toHaveBeenCalled();
       expect(mockDb.select).not.toHaveBeenCalled();
     });
 
     it("returns an empty paginated result when no users exist", async () => {
+      const list = staffListQuery([]);
       mockDb.select
-        .mockReturnValueOnce(chain(["from", "where"], [{ count: 0 }]))
-        .mockReturnValueOnce(
-          chain(["from", "where", "orderBy", "limit", "offset"], []),
-        );
+        .mockReturnValueOnce(list.query as never)
+        .mockReturnValueOnce(staffCountQuery(0));
 
       const result = await listStaff(adminId);
 
@@ -101,11 +114,11 @@ describe("Admin service", () => {
         total: 0,
         totalPages: 0,
       });
-      expect(mockRequireAuthAndRoles).toHaveBeenCalledWith("admin");
+      expect(mockRequireAdmin).toHaveBeenCalled();
     });
 
     it("returns users with their roles and staff profiles", async () => {
-      const users = [
+      const rows = [
         {
           userId: targetUserId,
           name: "Test Staff",
@@ -114,42 +127,18 @@ describe("Admin service", () => {
           phoneNumber: "9812345678",
           phoneNumberVerified: true,
           createdAt: new Date("2026-01-01"),
+          roles: ["office", "scientist"],
+          officeId: 2,
+          officeName: "District Agriculture Office",
+          districtId: 5,
+          districtNameEn: "Lalitpur",
+          districtNameNe: "ललितपुर",
         },
       ];
-
+      const list = staffListQuery(rows);
       mockDb.select
-        // Count query
-        .mockReturnValueOnce(chain(["from", "where"], [{ count: 1 }]))
-        // Users query
-        .mockReturnValueOnce(
-          chain(["from", "where", "orderBy", "limit", "offset"], users),
-        )
-        // Roles query
-        .mockReturnValueOnce(
-          chain(
-            ["from", "where"],
-            [
-              { userId: targetUserId, role: "office" },
-              { userId: targetUserId, role: "scientist" },
-            ],
-          ),
-        )
-        // Staff profiles query
-        .mockReturnValueOnce(
-          chain(
-            ["from", "leftJoin", "leftJoin", "where"],
-            [
-              {
-                userId: targetUserId,
-                officeId: 2,
-                districtId: 5,
-                officeName: "District Agriculture Office",
-                districtNameEn: "Lalitpur",
-                districtNameNe: "ललितपुर",
-              },
-            ],
-          ),
-        );
+        .mockReturnValueOnce(list.query as never)
+        .mockReturnValueOnce(staffCountQuery(1));
 
       const result = await listStaff(adminId);
 
@@ -167,58 +156,144 @@ describe("Admin service", () => {
       expect(result.total).toBe(1);
       expect(result.totalPages).toBe(1);
     });
+
+    it("applies page and pageSize to limit, offset and totals", async () => {
+      const list = staffListQuery([]);
+      mockDb.select
+        .mockReturnValueOnce(list.query as never)
+        .mockReturnValueOnce(staffCountQuery(25));
+
+      const result = await listStaff(adminId, { page: 3, pageSize: 10 });
+
+      expect(list.limit).toHaveBeenCalledWith(10);
+      expect(list.offset).toHaveBeenCalledWith(20);
+      expect(result).toMatchObject({
+        page: 3,
+        pageSize: 10,
+        total: 25,
+        totalPages: 3,
+      });
+    });
+
+    it("accepts all filters without error", async () => {
+      const list = staffListQuery([]);
+      mockDb.select
+        .mockReturnValueOnce(list.query as never)
+        .mockReturnValueOnce(staffCountQuery(0));
+
+      await expect(
+        listStaff(adminId, {
+          search: "ram",
+          role: "lab",
+          districtId: 5,
+          officeId: 2,
+          banned: true,
+        }),
+      ).resolves.toMatchObject({ total: 0 });
+    });
   });
 
   describe("createStaff", () => {
     const staffData = {
-      email: "staff@example.com",
+      email: "Staff@Example.com",
       name: "Test Staff",
       password: "password123",
       role: "office" as const,
       districtId: 5,
       officeId: 2,
-      designation: "Officer",
     };
 
+    /** Mocks db.transaction and returns spies for the two inserts inside it. */
+    function mockTransaction() {
+      const profileValues = vi.fn().mockResolvedValue(undefined);
+      const roleOnConflict = vi.fn().mockResolvedValue(undefined);
+      const roleValues = vi
+        .fn()
+        .mockReturnValue({ onConflictDoNothing: roleOnConflict });
+      const tx = {
+        insert: vi
+          .fn()
+          .mockReturnValueOnce({ values: profileValues })
+          .mockReturnValueOnce({ values: roleValues }),
+      };
+      (mockDb.transaction as any).mockImplementation(async (cb: any) => cb(tx));
+      return { profileValues, roleValues, roleOnConflict, tx };
+    }
+
     it("rejects non-admin users", async () => {
-      mockRequireAuthAndRoles.mockRejectedValueOnce(new Error("FORBIDDEN"));
+      mockRequireAdmin.mockRejectedValueOnce(new Error("FORBIDDEN"));
 
       await expect(createStaff(staffData)).rejects.toThrow("FORBIDDEN");
 
-      expect(mockDb.insert).not.toHaveBeenCalled();
-      expect(mockAdminApi.createUser).not.toHaveBeenCalled();
+      expect(mockCreateUser).not.toHaveBeenCalled();
+      expect(mockDb.transaction).not.toHaveBeenCalled();
     });
 
-    it("creates a Better Auth user, staff profile, and role", async () => {
-      mockAdminApi.createUser.mockResolvedValue({
-        user: { id: "new-user-id" },
-      });
-
-      mockDb.insert
-        // Staff profile
-        .mockReturnValueOnce({
-          values: vi.fn().mockResolvedValue([]),
-        } as never)
-        // User role
-        .mockReturnValueOnce({
-          values: vi.fn().mockReturnValue({
-            onConflictDoNothing: vi.fn().mockResolvedValue([]),
-          }),
-        } as never);
+    it("creates a Better Auth user, staff profile and role", async () => {
+      mockCreateUser.mockResolvedValue({ user: { id: "new-user-id" } });
+      const { profileValues, roleValues, roleOnConflict } = mockTransaction();
 
       const result = await createStaff(staffData);
 
       expect(result).toEqual({ userId: "new-user-id" });
-      expect(mockAdminApi.createUser).toHaveBeenCalledWith({
+      expect(mockCreateUser).toHaveBeenCalledWith({
         body: {
-          email: staffData.email,
+          email: "staff@example.com", // lower-cased
           password: staffData.password,
           name: staffData.name,
-          data: { mustChangePassword: true, role: "office" },
+          role: "user", // non-admin staff are plain Better Auth users
+          data: { mustChangePassword: true },
         },
       });
-      expect(mockDb.insert).toHaveBeenCalledTimes(2);
-      expect(mockRequireAuthAndRoles).toHaveBeenCalledWith("admin");
+      expect(profileValues).toHaveBeenCalledWith({
+        userId: "new-user-id",
+        districtId: 5,
+        officeId: 2,
+      });
+      expect(roleValues).toHaveBeenCalledWith({
+        userId: "new-user-id",
+        roles: "office",
+      });
+      expect(roleOnConflict).toHaveBeenCalled();
+    });
+
+    it("gives admins the admin role in Better Auth", async () => {
+      mockCreateUser.mockResolvedValue({ user: { id: "new-admin-id" } });
+      mockTransaction();
+
+      await createStaff({ ...staffData, role: "admin" });
+
+      expect(mockCreateUser).toHaveBeenCalledWith({
+        body: expect.objectContaining({ role: "admin" }),
+      });
+    });
+
+    it("stores null district and office when they are omitted", async () => {
+      mockCreateUser.mockResolvedValue({ user: { id: "new-user-id" } });
+      const { profileValues } = mockTransaction();
+
+      await createStaff({
+        email: "lab@example.com",
+        name: "Lab Tech",
+        password: "password123",
+        role: "lab",
+      });
+
+      expect(profileValues).toHaveBeenCalledWith({
+        userId: "new-user-id",
+        districtId: null,
+        officeId: null,
+      });
+    });
+
+    it("deletes the auth user and rethrows when saving the profile fails", async () => {
+      mockCreateUser.mockResolvedValue({ user: { id: "new-user-id" } });
+      (mockDb.transaction as any).mockRejectedValue(new Error("db down"));
+      mockDb.delete.mockReturnValue(chain(["where"], undefined));
+
+      await expect(createStaff(staffData)).rejects.toThrow("db down");
+
+      expect(mockDb.delete).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -234,7 +309,7 @@ describe("Admin service", () => {
     });
 
     it("rejects non-admin users", async () => {
-      mockRequireAuthAndRoles.mockRejectedValueOnce(new Error("FORBIDDEN"));
+      mockRequireAdmin.mockRejectedValueOnce(new Error("FORBIDDEN"));
 
       await expect(
         updateStaff({
@@ -274,6 +349,28 @@ describe("Admin service", () => {
       expect(mockDb.delete).toHaveBeenCalled();
       expect(mockDb.insert).toHaveBeenCalled();
       expect(mockDb.update).not.toHaveBeenCalled();
+    });
+
+    it("leaves roles alone when only profile fields are provided", async () => {
+      await updateStaff({
+        requesterId: adminId,
+        userId: targetUserId,
+        districtId: 3,
+      });
+
+      expect(mockDb.delete).not.toHaveBeenCalled();
+      expect(mockDb.insert).not.toHaveBeenCalled();
+      expect(mockDb.update).toHaveBeenCalledTimes(1);
+    });
+
+    it("allows clearing the district with null", async () => {
+      await updateStaff({
+        requesterId: adminId,
+        userId: targetUserId,
+        districtId: null,
+      });
+
+      expect(mockDb.update).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -341,70 +438,31 @@ describe("Admin service", () => {
   });
 
   describe("Reference data creation", () => {
-    // Returned row includes every key the services might read, so the mock
-    // works whether a service reads `id` or a named column alias.
-    const insertedRow = {
-      id: 1,
-      districtId: 1,
-      municipalityId: 1,
-      cropId: 1,
-      diseaseId: 1,
-      officeId: 1,
-    };
-
     beforeEach(() => {
       mockDb.insert.mockReturnValue({
         values: vi.fn().mockReturnValue({
-          returning: vi.fn().mockResolvedValue([insertedRow]),
+          returning: vi.fn().mockResolvedValue([{ districtId: 1 }]),
         }),
       } as never);
     });
 
-    const operations = {
-      createDistrict: () =>
-        createDistrict({
-          requesterId: adminId,
-          nameEn: "Lalitpur",
-          province: "Bagmati",
-        }),
-      createMunicipality: () =>
-        createMunicipality({
-          requesterId: adminId,
-          districtId: 1,
-          nameEn: "Godawari",
-          type: "municipality",
-        }),
-      createCrop: () => createCrop({ requesterId: adminId, nameEn: "Rice" }),
-      createDisease: () =>
-        createDisease({ requesterId: adminId, nameEn: "Leaf Blight" }),
-      createOffice: () =>
-        createOffice({
-          requesterId: adminId,
-          name: "District Agriculture Office",
-          level: "district",
-          districtId: 1,
-        }),
-    };
+    const addDistrict = () =>
+      createDistrict({
+        requesterId: adminId,
+        nameEn: "Lalitpur",
+        province: "Bagmati",
+      });
 
-    it.each(
-      Object.entries(operations),
-    )("%s rejects non-admin users", async (_name, operation) => {
+    it("createDistrict rejects non-admin users", async () => {
       mockRequireAdmin.mockRejectedValueOnce(new Error("FORBIDDEN"));
 
-      await expect(operation()).rejects.toThrow("FORBIDDEN");
+      await expect(addDistrict()).rejects.toThrow("FORBIDDEN");
       expect(mockDb.insert).not.toHaveBeenCalled();
     });
 
-    it.each([
-      ["createDistrict", { districtId: 1 }],
-      ["createMunicipality", { municipalityId: 1 }],
-      ["createCrop", { cropId: 1 }],
-      ["createDisease", { diseaseId: 1 }],
-      ["createOffice", { officeId: 1 }],
-    ] as const)("%s returns the new record's ID", async (name, expected) => {
-      const result = await operations[name]();
+    it("createDistrict returns the new record's ID", async () => {
+      await expect(addDistrict()).resolves.toEqual({ districtId: 1 });
 
-      expect(result).toEqual(expected);
       expect(mockRequireAdmin).toHaveBeenCalled();
       expect(mockDb.insert).toHaveBeenCalledTimes(1);
     });

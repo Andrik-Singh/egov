@@ -41,7 +41,10 @@ function getInitials(name?: string | null): string {
     .trim()
     .split(/\s+/)
     .slice(0, 2)
-    .map((part) => segmenter.segment(part)[Symbol.iterator]().next().value?.segment ?? "")
+    .map(
+      (part) =>
+        segmenter.segment(part)[Symbol.iterator]().next().value?.segment ?? "",
+    )
     .join("")
     .toUpperCase();
 }

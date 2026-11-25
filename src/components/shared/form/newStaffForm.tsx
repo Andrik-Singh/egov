@@ -32,12 +32,12 @@ type DistrictOption = {
   id: number;
   nameEn: string;
   nameNe: string | null;
-}
+};
 type OfficeOption = {
   id: number;
   name: string;
   level: string | null;
-}
+};
 type Option = { id: number; label: string };
 
 const EMPTY = "—";
@@ -89,7 +89,8 @@ const STEPS: {
   {
     title: "Role",
     heading: "Role",
-    description: "Pick one. The role sets what this person can do in the system",
+    description:
+      "Pick one. The role sets what this person can do in the system",
     fields: ["role", "designation"],
   },
   {
@@ -278,7 +279,12 @@ export default function NewStaffForm({
                   )}
                 </span>
                 {/* On small screens only the current step shows its name */}
-                <span className={cn("font-medium", !active && "sr-only sm:not-sr-only")}>
+                <span
+                  className={cn(
+                    "font-medium",
+                    !active && "sr-only sm:not-sr-only",
+                  )}
+                >
                   {s.title}
                 </span>
               </button>
@@ -464,7 +470,7 @@ export default function NewStaffForm({
                       <SelectContent>
                         {districts.map((d) => (
                           <SelectItem key={d.id} value={d.id.toString()}>
-                            {d.nameEn}({ d.nameNe})
+                            {d.nameEn}({d.nameNe})
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -499,7 +505,7 @@ export default function NewStaffForm({
                       <SelectContent>
                         {offices.map((o) => (
                           <SelectItem key={o.id} value={o.id.toString()}>
-                            {o.name}({ o.level})
+                            {o.name}({o.level})
                           </SelectItem>
                         ))}
                       </SelectContent>

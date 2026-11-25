@@ -8,7 +8,7 @@ import {
 import { getSession } from "@/lib/session";
 import { createApiResponse, handleApiError } from "@/lib/http";
 import { eq } from "drizzle-orm";
-import { deleteObject } from "@/server/storage";
+import { deleteFile } from "@/server/storage";
 import { NextRequest } from "next/server";
 
 /** DELETE /api/reports/:id/photos/:photoId - Delete a photo */
@@ -103,7 +103,7 @@ export async function DELETE(
     }
 
     // Delete from ImageKit and database
-    await deleteObject(photo[0].storageKey);
+    await deleteFile(photo[0].storageKey);
 
     // Delete from database
     await db.delete(reportPhotos).where(eq(reportPhotos.id, photoIdNum));

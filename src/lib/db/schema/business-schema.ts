@@ -181,7 +181,7 @@ export const crops = pgTable("crops", {
   scientificName: varchar("scientific_name", { length: 80 }),
   category: varchar("category"),
   season: varchar("season"),
-  content:jsonb("content"),
+  content: jsonb("content"),
   isActive: boolean("is_active").notNull().default(true),
 });
 
@@ -193,7 +193,7 @@ export const cropPhotos = pgTable(
       .references(() => crops.id, { onDelete: "cascade" }),
     url: text("url").notNull(),
     fileSize: integer("file_size"),
-    fileId:text("file_id"),
+    fileId: text("file_id"),
   },
   (t) => [primaryKey({ columns: [t.cropId, t.url] })],
 );
@@ -205,7 +205,7 @@ export const diseases = pgTable("diseases", {
   pathogenName: varchar("pathogen_name", { length: 150 }),
   pathogenType: pathogenTypeEnum("pathogen_type").notNull().default("unknown"),
   symptoms: text("symptoms"),
-  treatment:text("treatment"),
+  treatment: text("treatment"),
   content: jsonb("description"),
   isActive: boolean("is_active").notNull().default(true),
 });
@@ -218,7 +218,7 @@ export const diseasePhotos = pgTable(
       .references(() => diseases.id, { onDelete: "cascade" }),
     url: text("url").notNull(),
     fileSize: integer("file_size"),
-    fileId:text("file_id"),
+    fileId: text("file_id"),
   },
   (t) => [primaryKey({ columns: [t.diseaseId, t.url] })],
 );
@@ -248,7 +248,7 @@ export const cropDiseasePhotos = pgTable(
       .references(() => diseases.id, { onDelete: "cascade" }),
     url: text("url").notNull(),
     fileSize: integer("file_size"),
-    fileId:text("file_id"),
+    fileId: text("file_id"),
   },
   (t) => [primaryKey({ columns: [t.cropId, t.diseaseId, t.url] })],
 );

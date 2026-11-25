@@ -1,24 +1,25 @@
-import { requireAdmin } from "@/lib/session";
-import { createCrop, createDisease, createMunicipality, createOffice } from "../services/references";
+import {
+  createCrop,
+  createDisease,
+  createMunicipality,
+  createOffice,
+} from "../services/references";
 import { createApiResponse, handleApiError } from "@/lib/http";
 import { revalidatePath } from "next/cache";
-import { cropCreateSchema, diseaseCreateSchema, municipalityCreateSchema, officeCreateSchema } from "../validators/post/references";
-
-export async function createMunicipalityAction(formData: FormData) {
+import {
+  cropCreateSchema,
+  diseaseCreateSchema,
+  municipalityCreateSchema,
+  officeCreateSchema,
+} from "../validators/post/references";
+import { normalizeFormInput } from "@/lib/utils";
+export async function createMunicipalityAction(formData: unknown) {
   try {
-    const user = await requireAdmin();
-    const raw = Object.fromEntries(formData.entries());
-    const parsed = municipalityCreateSchema.safeParse({
-      districtId: Number(raw.districtId),
-      nameEn: raw.nameEn,
-      nameNe: raw.nameNe || undefined,
-      type: raw.type,
-    });
-
+    const raw = normalizeFormInput(formData)
+    const parsed=municipalityCreateSchema.safeParse(raw)
     if (!parsed.success) {
       return handleApiError(parsed.error);
     }
-
     const result = await createMunicipality({
       ...parsed.data,
     });
@@ -29,11 +30,12 @@ export async function createMunicipalityAction(formData: FormData) {
   }
 }
 
+
+
 export async function createCropAction(formData: unknown) {
   try {
-    const user = await requireAdmin();
-    const parsed = cropCreateSchema.safeParse(formData);
-
+    const raw = normalizeFormInput(formData)
+    const parsed=cropCreateSchema.safeParse(raw)
     if (!parsed.success) {
       return handleApiError(parsed.error);
     }
@@ -46,18 +48,10 @@ export async function createCropAction(formData: unknown) {
   }
 }
 
-export async function createDiseaseAction(formData: FormData) {
+export async function createDiseaseAction(formData: unknown) {
   try {
-    const user = await requireAdmin();
-    const raw = Object.fromEntries(formData.entries());
-    const parsed = diseaseCreateSchema.safeParse({
-      nameEn: raw.nameEn,
-      nameNe: raw.nameNe || undefined,
-      pathogenName: raw.pathogenName || undefined,
-      pathogenType: raw.pathogenType || undefined,
-      description: raw.description || undefined,
-    });
-
+    const raw = normalizeFormInput(formData)
+    const parsed=diseaseCreateSchema.safeParse(raw)
     if (!parsed.success) {
       return handleApiError(parsed.error);
     }
@@ -72,23 +66,10 @@ export async function createDiseaseAction(formData: FormData) {
   }
 }
 
-export async function createOfficeAction(formData: FormData) {
+export async function createOfficeAction(formData: unknown) {
   try {
-    const user = await requireAdmin();
-    const raw = Object.fromEntries(formData.entries());
-    const parsed = officeCreateSchema.safeParse({
-      name: raw.name,
-      level: raw.level,
-      districtId: Number(raw.districtId),
-      municipalityId: raw.municipalityId
-        ? Number(raw.municipalityId)
-        : undefined,
-      phone: raw.phone || undefined,
-      whatsappNo: raw.whatsappNo || undefined,
-      email: raw.email || undefined,
-      address: raw.address || undefined,
-    });
-
+    const raw = normalizeFormInput(formData)
+    const parsed=officeCreateSchema.safeParse(raw)
     if (!parsed.success) {
       return handleApiError(parsed.error);
     }

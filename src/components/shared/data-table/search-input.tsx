@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { useQueryParams } from "@/hooks/use-query-params";
+import { useQueryParams } from "@/hooks/use-search-params";
 
 interface SearchInputProps {
   placeholder?: string;

@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { createApiResponse, handleApiError } from "@/lib/http";
-import { getMunicipalities, municipalitiesResultSchema } from "@/server/services/references";
+import { getMunicipalityByDistrict } from "@/server/services/references";
+import { createMunicipalityAction } from "@/server/actions/references";
+import { municipalitiesResultSchema } from "@/server/validators/get/references";
 
 export const dynamic = "force-dynamic";
 
@@ -17,11 +19,20 @@ export async function GET(request: Request) {
       return handleApiError(query.error);
     }
 
-    const raw = await getMunicipalities(query.data.districtId);
+    const raw = await getMunicipalityByDistrict(query.data.districtId);
     const parsed = municipalitiesResultSchema.parse(raw);
 
     return createApiResponse(parsed);
   } catch (error) {
     return handleApiError(error);
+  }
+}
+export async function POST(req: Request) {
+  try {
+    const raw = await req.json();
+    const value = await createMunicipalityAction(raw);
+    return value;
+  } catch (e) {
+    return handleApiError(e);
   }
 }

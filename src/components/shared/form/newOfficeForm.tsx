@@ -4,7 +4,19 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Building2, MapPin, Phone } from "lucide-react";
-import { IdOption, labelOfId, labelOfValue, orDash, PhoneField, SelectField, SwitchField, TextareaField, TextField, toOptions, ValueOption } from "./form-helper-components";
+import {
+  IdOption,
+  labelOfId,
+  labelOfValue,
+  orDash,
+  PhoneField,
+  SelectField,
+  SwitchField,
+  TextareaField,
+  TextField,
+  toOptions,
+  ValueOption,
+} from "./form-helper-components";
 import { FormStep, MultiStepForm } from "./multi-step-helper";
 import { officeBase } from "@/server/validators/post/references";
 import { toE164 } from "@/lib/utils";
@@ -14,7 +26,13 @@ const officeFormSchema = officeBase
   .extend({
     phone: localPhoneFormSchema,
     whatsappNo: localPhoneFormSchema,
-    email: z.string().trim().email("Invalid email").max(150).optional().or(z.literal("")),
+    email: z
+      .string()
+      .trim()
+      .email("Invalid email")
+      .max(150)
+      .optional()
+      .or(z.literal("")),
   })
   .refine((o) => o.level !== "municipal" || o.municipalityId !== undefined, {
     message: "Municipal-level offices must have a municipality",
@@ -57,9 +75,25 @@ export default function OfficeForm({
   const districtId = form.watch("districtId");
   const level = form.watch("level");
   const muniOptions = municipalities.filter((m) => m.districtId === districtId);
-  const formSubmit = async (values:Out) => {
-    console.log(values)
-  }
+  const formSubmit = async (values: Out) => {
+    try {
+      const res = await fetch("/api/reference/offices", {
+        method: "POST",
+        body: JSON.stringify(values),
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        console.error(data?.error ?? "Request failed");
+        return;
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
   const steps: FormStep<In>[] = [
     {
       title: "Basic",
@@ -69,9 +103,25 @@ export default function OfficeForm({
       fields: ["name", "level", "isActive"],
       content: (
         <>
-          <TextField control={c} name="name" label="Office name" placeholder="District Agriculture Office" />
-          <SelectField control={c} name="level" label="Level" options={LEVEL_OPTIONS} placeholder="Select level" />
-          <SwitchField control={c} name="isActive" label="Active" description="Inactive offices are hidden from farmers." />
+          <TextField
+            control={c}
+            name="name"
+            label="Office name"
+            placeholder="District Agriculture Office"
+          />
+          <SelectField
+            control={c}
+            name="level"
+            label="Level"
+            options={LEVEL_OPTIONS}
+            placeholder="Select level"
+          />
+          <SwitchField
+            control={c}
+            name="isActive"
+            label="Active"
+            description="Inactive offices are hidden from farmers."
+          />
         </>
       ),
     },
@@ -95,11 +145,15 @@ export default function OfficeForm({
           <SelectField
             control={c}
             name="municipalityId"
-            label={level === "municipal" ? "Municipality" : "Municipality (optional)"}
+            label={
+              level === "municipal" ? "Municipality" : "Municipality (optional)"
+            }
             numeric
             disabled={!districtId}
             options={toOptions(muniOptions)}
-            placeholder={districtId ? "Select municipality" : "Select a district first"}
+            placeholder={
+              districtId ? "Select municipality" : "Select a district first"
+            }
           />
         </>
       ),
@@ -114,8 +168,18 @@ export default function OfficeForm({
         <>
           <PhoneField control={c} name="phone" label="Phone" />
           <PhoneField control={c} name="whatsappNo" label="WhatsApp number" />
-          <TextField control={c} name="email" label="Email (optional)" type="email" />
-          <TextareaField control={c} name="address" label="Address (optional)" rows={3} />
+          <TextField
+            control={c}
+            name="email"
+            label="Email (optional)"
+            type="email"
+          />
+          <TextareaField
+            control={c}
+            name="address"
+            label="Address (optional)"
+            rows={3}
+          />
         </>
       ),
     },
@@ -129,7 +193,7 @@ export default function OfficeForm({
       redirectTo="/admin/offices"
       submitLabel="Save office"
       onSubmit={(v) =>
-        formSubmit( {
+        formSubmit({
           ...v,
           phone: toE164(v.phone),
           whatsappNo: toE164(v.whatsappNo),
@@ -137,9 +201,30 @@ export default function OfficeForm({
         })
       }
       review={(v) => [
-        { section: "Office", rows: [["Name", orDash(v.name)], ["Level", labelOfValue(LEVEL_OPTIONS, v.level)], ["Status", v.isActive ? "Active" : "Inactive"]] },
-        { section: "Location", rows: [["District", labelOfId(districts, v.districtId)], ["Municipality", labelOfId(municipalities, v.municipalityId)]] },
-        { section: "Contact", rows: [["Phone", v.phone ? `+977 ${v.phone}` : "—"], ["WhatsApp", v.whatsappNo ? `+977 ${v.whatsappNo}` : "—"], ["Email", orDash(v.email)], ["Address", orDash(v.address)]] },
+        {
+          section: "Office",
+          rows: [
+            ["Name", orDash(v.name)],
+            ["Level", labelOfValue(LEVEL_OPTIONS, v.level)],
+            ["Status", v.isActive ? "Active" : "Inactive"],
+          ],
+        },
+        {
+          section: "Location",
+          rows: [
+            ["District", labelOfId(districts, v.districtId)],
+            ["Municipality", labelOfId(municipalities, v.municipalityId)],
+          ],
+        },
+        {
+          section: "Contact",
+          rows: [
+            ["Phone", v.phone ? `+977 ${v.phone}` : "—"],
+            ["WhatsApp", v.whatsappNo ? `+977 ${v.whatsappNo}` : "—"],
+            ["Email", orDash(v.email)],
+            ["Address", orDash(v.address)],
+          ],
+        },
       ]}
     />
   );

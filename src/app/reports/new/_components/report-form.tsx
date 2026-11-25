@@ -25,8 +25,9 @@ import { useMunicipalities } from "@/hooks/use-municipalities";
 import {
   reportFormSchema,
   type ReportFormData,
-} from "@/features/reports/validators/report-form-schema";
+} from "@/server/validators/report-form-schema";
 import { toast } from "sonner";
+import { useReportPhotos, CompressedPhoto } from "@/features/reports/hooks/use-report-photos";
 
 export function ReportForm() {
   const { t } = useTranslations();
@@ -39,6 +40,10 @@ export function ReportForm() {
       // We'll get districtId from watch
       0,
     );
+
+  // Use the photo upload hook to manage compressed photos
+  const { photos, isCompressing, error: photoError, clearPhotos } =
+    useReportPhotos();
 
   const form = useForm<ReportFormData>({
     resolver: zodResolver(reportFormSchema),
@@ -57,6 +62,80 @@ export function ReportForm() {
   const { options: muniOptions, isLoading: muniLoading } = useMunicipalities(
     watchedDistrictId || 0,
   );
+
+  const uploadPhotos = async (reportId: number, reportCode: string) => {
+    if (photos.length === 0) return;
+
+    for (let i = 0; i < photos.length; i++) {
+      const photo = photos[i];
+      const fileToUpload = photo.compressedFile;
+
+      // Get upload auth params for this photo
+      const authResponse = await fetch(
+        `/api/reports/${reportId}/photos/upload-url`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            mimeType: fileToUpload.type,
+            fileSize: fileToUpload.size,
+            originalName: fileToUpload.name,
+          }),
+        }
+      );
+
+      if (!authResponse.ok) {
+        const error = await authResponse.json();
+        throw new Error(
+          error.error?.message || "Failed to get upload authorization"
+        );
+      }
+
+      const authData = await authResponse.json();
+      const { token, expire, signature, publicKey, storageKey } = authData.data;
+
+      // Upload to ImageKit
+      const formData = new FormData();
+      formData.append("file", fileToUpload);
+      formData.append("fileName", fileToUpload.name);
+      formData.append("token", token);
+      formData.append("expire", expire.toString());
+      formData.append("signature", signature);
+      formData.append("publicKey", publicKey);
+      formData.append("folder", `/reports/${reportCode}`);
+
+      const uploadResponse = await fetch(
+        "https://upload.imagekit.io/api/v1/files/upload",
+        {
+          method: "POST",
+          body: formData,
+        }
+      );
+
+      if (!uploadResponse.ok) {
+        throw new Error("Failed to upload photo to ImageKit");
+      }
+
+      const uploadResult = await uploadResponse.json();
+
+      // Save photo metadata
+      const saveResponse = await fetch(`/api/reports/${reportId}/photos`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          storageKey: uploadResult.filePath, // ImageKit returns filePath as storage key
+          mimeType: fileToUpload.type,
+          fileSizeKb: Math.round(fileToUpload.size / 1024),
+          caption: "", // Could add caption support later
+        }),
+      });
+
+      if (!saveResponse.ok) {
+        const error = await saveResponse.json();
+        throw new Error(error.error?.message || "Failed to save photo metadata");
+      }
+    }
+  };
 
   const onSubmit = async (data: ReportFormData) => {
     try {
@@ -85,9 +164,31 @@ export function ReportForm() {
         throw new Error(errorMsg);
       }
 
+      // Upload photos after report is created
+      if (photos.length > 0) {
+        toast.loading(t("reports.uploadingPhotos") || "Uploading photos...", {
+          id: "photo-upload",
+        });
+        try {
+          await uploadPhotos(result.data.reportId, result.data.reportCode);
+          toast.success(
+            t("reports.photosUploaded") || "Photos uploaded successfully",
+            { id: "photo-upload" }
+          );
+        } catch (photoError) {
+          toast.error(
+            photoError instanceof Error
+              ? photoError.message
+              : t("reports.photoUploadFailed") || "Photo upload failed",
+            { id: "photo-upload" }
+          );
+        }
+      }
+
       toast.success(
-        t("reports.submittedSuccess") || "Report submitted successfully",
+        t("reports.submittedSuccess") || "Report submitted successfully"
       );
+      clearPhotos();
       router.push(`/my/reports/${result.data.reportId}`);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : t("common.error"));
@@ -185,11 +286,22 @@ export function ReportForm() {
 
       <PhotoUpload form={form} />
 
+      {photoError && (
+        <p className="text-sm text-destructive" role="alert">
+          {photoError}
+        </p>
+      )}
+      {isCompressing && (
+        <p className="text-sm text-muted-foreground">
+          {t("reports.compressing") || "Compressing photos..."}
+        </p>
+      )}
+
       <div className="flex gap-4 pt-4 border-t">
         <Button
           type="submit"
           className="flex-1"
-          disabled={form.formState.isSubmitting}
+          disabled={form.formState.isSubmitting || isCompressing}
         >
           {form.formState.isSubmitting
             ? t("common.submitting")

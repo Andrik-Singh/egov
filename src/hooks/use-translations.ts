@@ -2,8 +2,6 @@
 
 import { useParams } from "next/navigation";
 import { locales, defaultLocale, type Locale } from "@/lib/constants";
-
-// Client-side message cache
 const messageCache = new Map<Locale, Record<string, string>>();
 
 async function loadMessages(locale: Locale): Promise<Record<string, string>> {
@@ -23,13 +21,9 @@ async function loadMessages(locale: Locale): Promise<Record<string, string>> {
 export function useTranslations() {
   const params = useParams<{ locale: Locale }>();
   const locale = (params?.locale as Locale) || defaultLocale;
-
-  // We'll load messages synchronously from a context or use a pre-loaded approach
-  // For now, return a function that will be filled by a provider
   return {
     locale,
     t: (key: string): string => {
-      // This will be overridden by the TranslationProvider
       return key;
     },
   };

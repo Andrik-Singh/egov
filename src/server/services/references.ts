@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, or, SQL, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import {
@@ -12,25 +12,86 @@ import {
   districts,
   municipalities,
 } from "@/lib/db/schema/business-schema";
-import { CropItem, cropsResultSchema, DistrictItem, districtsResultSchema, MunicipalityItem, municipalitiesResultSchema, AgriOfficeItem, agriOfficesResultSchema } from "../validators/get/references";
+import {
+  CropItem,
+  cropsResultSchema,
+  DistrictItem,
+  districtsResultSchema,
+  MunicipalityItem,
+  municipalitiesResultSchema,
+  AgriOfficeItem,
+  agriOfficesResultSchema,
+  DiseaseItem,
+} from "../validators/get/references";
 import { assertOwnStorage } from "@/lib/utils";
-import { requireAuthAndRoles } from "@/lib/session";
-import { CropDiseaseInput, CropInput, DiseaseInput, MunicipalityInput, OfficeInput } from "../validators/post/references";
+import {  getYourRoles } from "@/lib/session";
+import {
+  CropDiseaseInput,
+  CropInput,
+  DiseaseInput,
+  MunicipalityInput,
+  OfficeInput,
+} from "../validators/post/references";
+import { MunicipalityFilters } from "@/app/reference/municipalities/page";
+import { AgriOfficeFilters, OFFICE_LEVELS } from "@/types/offices";
+
+type GetCropsOptions = {
+  search?: string;
+  isActive?: 'active' | 'inactive' | 'all';
+  order?: "asc" | "desc";
+};
+
+const toId = (v?: string) => {
+  const n = Number(v);
+  return v && Number.isInteger(n) ? n : undefined;
+};
 
 
+async function authorizeReference() {
+  try {
+    const data = await getYourRoles()
+    const valid = data.includes('admin') || data.includes("scientist")
+    if (!valid) throw new Error("FORBIDDEN")
+    return true
+  } catch (e) {
+    throw e
+  }
+}
 
-export async function getCrops(): Promise<CropItem[]> {
+export async function getCrops(option:GetCropsOptions={}): Promise<CropItem[]> {
+  const { search, isActive = 'true', order = "asc" } = option;
+  const conditions = []
+  if (isActive === 'active') {
+    conditions.push(crops.isActive,true)
+  } else if (isActive === 'inactive') {
+    conditions.push(crops.isActive,false)
+  }
+  if (search && search.length > 3) {
+    conditions.push(or(
+      ilike(crops.nameEn, `%${search.trim()}%`),
+      ilike(crops.nameNe, `%${search.trim()}%`),
+    ))
+  }
   const rows = await db
     .select({
       id: crops.id,
       nameEn: crops.nameEn,
       nameNe: crops.nameNe,
+      scientificName: crops.scientificName,
+      season: crops.season,
       isActive: crops.isActive,
+      photos: sql<string | null>`(
+        select ${cropPhotos.url}
+        from ${cropPhotos}
+        where ${cropPhotos.cropId} = ${crops.id}
+        order by ${cropPhotos.fileId}
+        limit 1
+      )`,
     })
     .from(crops)
     .where(eq(crops.isActive, true))
-    .orderBy(crops.nameEn);
-
+    .orderBy(order === 'asc' ? asc(crops.nameEn) : desc(crops.nameEn));
+  console.log(rows)
   return cropsResultSchema.parse(rows);
 }
 
@@ -47,22 +108,13 @@ export async function getDistricts(): Promise<DistrictItem[]> {
 
   return districtsResultSchema.parse(rows);
 }
-export async function getAllMunicipality():Promise<MunicipalityItem[]> {
-  const rows = await db
-    .select({
-      id: municipalities.id,
-      districtId: municipalities.districtId,
-      nameEn: municipalities.nameEn,
-      nameNe: municipalities.nameNe,
-      type: municipalities.type,
-    })
-    .from(municipalities)
-    .orderBy(municipalities.nameEn);
-  return municipalitiesResultSchema.parse(rows)
-}
-export async function getMunicipalityByDistrict(
-  districtId: number,
+
+
+export async function getMunicipalities(
+  { q, type, sort = "az", districtId }: MunicipalityFilters = {},
 ): Promise<MunicipalityItem[]> {
+  const term = q?.replace(/[\\%_]/g, "\\$&");
+
   const rows = await db
     .select({
       id: municipalities.id,
@@ -72,20 +124,89 @@ export async function getMunicipalityByDistrict(
       type: municipalities.type,
     })
     .from(municipalities)
-    .where(eq(municipalities.districtId, districtId))
-    .orderBy(municipalities.nameEn);
+    .where(
+      and(
+        districtId !== undefined ? eq(municipalities.districtId, districtId) : undefined,
+        type ? eq(municipalities.type, type) : undefined,
+        term
+          ? or(
+              ilike(municipalities.nameEn, `%${term}%`),
+              ilike(municipalities.nameNe, `%${term}%`),
+            )
+          : undefined,
+      ),
+    )
+    .orderBy(sort === "za" ? desc(municipalities.nameEn) : asc(municipalities.nameEn));
 
   return municipalitiesResultSchema.parse(rows);
 }
 
-export async function getAgriOffices(
-  districtId?: number,
-): Promise<AgriOfficeItem[]> {
-  const conditions = [eq(agriOffices.isActive, true)];
+export const getAllMunicipality = (filters?: Omit<MunicipalityFilters, "districtId">) =>
+  getMunicipalities(filters);
+
+export const getMunicipalityByDistrict = (
+  districtId: number,
+  filters?: Omit<MunicipalityFilters, "districtId">,
+) => getMunicipalities({ ...filters, districtId });
+export async function getDisease(diseaseId?: number):Promise<DiseaseItem[]> {
+  const conditions = [];
+  if (diseaseId !== undefined) {
+    conditions.push(eq(diseases.id, diseaseId));
+  }
+  const rows = await db.select().from(diseases).where(and(...conditions)).orderBy(diseases.pathogenName)
+  return rows
+}
+export function parseAgriOfficeFilters(sp: {
+  q?: string;
+  level?: string;
+  sort?: string;
+  district?: string;
+  municipality?: string;
+}): AgriOfficeFilters {
+  return {
+    q: sp.q?.trim().slice(0, 80) || undefined,
+    level: OFFICE_LEVELS.find((l) => l === sp.level),
+    sort: sp.sort === "za" ? "za" : "az",
+    districtId: toId(sp.district),
+    municipalityId: toId(sp.municipality),
+  };
+}
+
+export async function searchAgriOffices({
+  q,
+  level,
+  sort = "az",
+  districtId,
+  municipalityId,
+}: AgriOfficeFilters = {}): Promise<AgriOfficeItem[]> {
+  const term = q?.replace(/[\\%_]/g, "\\$&");
+  const like = `%${term}%`;
+  const conditions :(SQL | undefined)[] = [eq(agriOffices.isActive, true)];
+
   if (districtId !== undefined) {
     conditions.push(eq(agriOffices.districtId, districtId));
   }
 
+  if (municipalityId !== undefined) {
+    conditions.push(eq(agriOffices.municipalityId, municipalityId));
+  }
+
+  if (level) {
+    conditions.push(eq(agriOffices.level, level));
+  }
+
+  if (term && term.length>3) {
+    conditions.push(
+      or(
+        ilike(agriOffices.name, like),
+        ilike(agriOffices.address, like),
+        ilike(districts.nameEn, like),
+        ilike(districts.nameNe, like),
+        ilike(municipalities.nameEn, like),
+        ilike(municipalities.nameNe, like),
+      ),
+    );
+  }
   const rows = await db
     .select({
       id: agriOffices.id,
@@ -104,23 +225,23 @@ export async function getAgriOffices(
     })
     .from(agriOffices)
     .leftJoin(districts, eq(agriOffices.districtId, districts.id))
-    .leftJoin(
-      municipalities,
-      eq(agriOffices.municipalityId, municipalities.id),
-    )
+    .leftJoin(municipalities, eq(agriOffices.municipalityId, municipalities.id))
     .where(and(...conditions))
-    .orderBy(agriOffices.name);
+    .orderBy(sort === "za" ? desc(agriOffices.name) : asc(agriOffices.name));
 
   return agriOfficesResultSchema.parse(rows);
 }
+
+
+
 export async function createMunicipality(input: MunicipalityInput) {
-  await requireAuthAndRoles("admin");
+  await authorizeReference()
   const [row] = await db.insert(municipalities).values(input).returning();
   return row;
 }
 
 export async function createOffice(input: OfficeInput) {
-  await requireAuthAndRoles("admin");
+  await authorizeReference()
 
   if (input.municipalityId) {
     const [muni] = await db
@@ -141,7 +262,7 @@ export async function createOffice(input: OfficeInput) {
 }
 
 export async function createCrop(input: CropInput) {
-  await requireAuthAndRoles("admin");
+  await authorizeReference();
   const { photos, ...fields } = input;
   assertOwnStorage(photos);
 
@@ -163,7 +284,7 @@ export async function createCrop(input: CropInput) {
 }
 
 export async function createDisease(input: DiseaseInput) {
-  await requireAuthAndRoles("admin");
+  await authorizeReference();
   const { photos, ...fields } = input;
   assertOwnStorage(photos);
 
@@ -185,7 +306,7 @@ export async function createDisease(input: DiseaseInput) {
 }
 
 export async function createCropDisease(input: CropDiseaseInput) {
-  await requireAuthAndRoles("admin");
+  await authorizeReference();
   const { photos, ...fields } = input;
   assertOwnStorage(photos);
 
@@ -196,7 +317,7 @@ export async function createCropDisease(input: CropDiseaseInput) {
       await tx.insert(cropDiseasePhotos).values(
         photos.map((p) => ({
           cropId: link.cropId,
-          diseaseId:link.diseaseId,
+          diseaseId: link.diseaseId,
           url: p.url,
           fileId: p.fileId,
           fileSize: p.fileSize,

@@ -1,7 +1,7 @@
 "use client";
 
 import { Switch } from "@/components/ui/switch";
-import { useQueryParams } from "@/hooks/use-query-params";
+import { useQueryParams } from "@/hooks/use-search-params";
 
 interface ToggleFilterProps {
   label: string;

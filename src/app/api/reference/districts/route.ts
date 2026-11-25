@@ -1,6 +1,8 @@
-
 import { createApiResponse, handleApiError } from "@/lib/http";
-import { districtsResultSchema, getDistricts } from "@/server/services/references";
+import {
+  getDistricts,
+} from "@/server/services/references";
+import { districtsResultSchema } from "@/server/validators/get/references";
 
 export async function GET() {
   try {

@@ -9,7 +9,10 @@ import { toast } from "sonner";
 import { Check } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { farmerRegistrationSchema, localPhoneFormSchema } from "@/server/validators";
+import {
+  farmerRegistrationSchema,
+  localPhoneFormSchema,
+} from "@/server/validators";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -30,7 +33,7 @@ import {
 } from "@/components/ui/select";
 
 const farmerFormSchema = farmerRegistrationSchema.extend({
-  phone:localPhoneFormSchema
+  phone: localPhoneFormSchema,
 });
 
 type FarmerFormInput = z.input<typeof farmerFormSchema>;
@@ -316,7 +319,9 @@ export default function NewFarmerForm({
                 control={form.control}
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor="farmer-phone">Mobile number</FieldLabel>
+                    <FieldLabel htmlFor="farmer-phone">
+                      Mobile number
+                    </FieldLabel>
                     <div className="flex gap-2">
                       <span className="flex h-9 shrink-0 items-center rounded-md border bg-muted px-3 text-sm text-muted-foreground">
                         +977
@@ -354,7 +359,9 @@ export default function NewFarmerForm({
                   control={form.control}
                   render={({ field, fieldState }) => (
                     <Field data-invalid={fieldState.invalid}>
-                      <FieldLabel htmlFor="farmer-district">District</FieldLabel>
+                      <FieldLabel htmlFor="farmer-district">
+                        District
+                      </FieldLabel>
                       <Select
                         name={field.name}
                         value={field.value?.toString() ?? ""}

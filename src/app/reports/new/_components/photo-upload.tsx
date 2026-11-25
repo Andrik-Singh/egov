@@ -11,7 +11,7 @@ import {
   CompressedPhoto,
 } from "@/features/reports/hooks/use-report-photos";
 import { useTranslations } from "@/components/providers/translation-provider";
-import { REPORT_CONFIG } from "@/features/reports/validators/report-form-schema";
+import { REPORT_CONFIG } from "@/server/validators/report-form-schema";
 import { FormField } from "@/components/shared/form-field";
 
 interface PhotoUploadProps {

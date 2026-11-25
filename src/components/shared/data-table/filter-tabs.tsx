@@ -1,6 +1,6 @@
 "use client";
 
-import { useQueryParams } from "@/hooks/use-query-params";
+import { useQueryParams } from "@/hooks/use-search-params";
 import { cn } from "@/lib/utils";
 
 export type TabOption = { value: string; label: string };
@@ -35,7 +35,9 @@ export function FilterTabs({
             role="tab"
             aria-selected={isActive}
             onClick={() =>
-              setParams({ [paramKey]: tab.value === allValue ? null : tab.value })
+              setParams({
+                [paramKey]: tab.value === allValue ? null : tab.value,
+              })
             }
             className={cn(
               "flex items-center gap-2 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition-colors",

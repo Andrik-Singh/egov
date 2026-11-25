@@ -182,7 +182,11 @@ export function SelectField<T extends FieldValues>({
               onChange?.(v);
             }}
           >
-            <SelectTrigger id={id} className="w-full" aria-invalid={fieldState.invalid}>
+            <SelectTrigger
+              id={id}
+              className="w-full"
+              aria-invalid={fieldState.invalid}
+            >
               <SelectValue placeholder={placeholder} />
             </SelectTrigger>
             <SelectContent>
