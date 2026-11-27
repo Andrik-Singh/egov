@@ -1,9 +1,9 @@
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { farmers, staffProfiles, user } from "@/lib/db/schema";
-import { getSession, requireAuthAndRoles } from "@/lib/session";
+import { getSession, requireAuthAndRoles } from "@/lib/auth/session";
 import { profileUpdateSchema } from "@/server/validators";
-import { createApiResponse, handleApiError } from "@/lib/http";
+import { createApiResponse, handleApiError } from "@/server/actions/http";
 import { z } from "zod";
 
 export async function GET() {
@@ -129,7 +129,7 @@ export async function PATCH(request: Request) {
 
     if (staff.length > 0 && data.districtId !== undefined) {
       // Only admin can change staff district
-      const { getRoles } = await import("@/lib/session");
+      const { getRoles } = await import("@/lib/auth/session");
       const roles = await getRoles(userId);
       if (roles.includes("admin")) {
         await db

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db";
-import { auth } from "@/lib/auth";
-import { requireAdmin } from "@/lib/session";
+import { auth } from "@/lib/auth/auth";
+import { requireAdmin } from "@/lib/auth/session";
 import {
   listStaff,
   createStaff,

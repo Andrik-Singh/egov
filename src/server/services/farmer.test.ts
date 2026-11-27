@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db";
 import * as farmerService from "./farmer";
-import { getRoles, requireDistrictScope } from "@/lib/session";
+import { getRoles, requireDistrictScope } from "@/lib/auth/session";
 
 // Mock the database - following the pattern in session.test.ts
 vi.mock("@/lib/db", () => ({

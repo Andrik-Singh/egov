@@ -323,7 +323,6 @@ function PhotoUploader({
         }}
       />
 
-      {/* Uploaded photos */}
       {value.length > 0 && (
         <div className="space-y-3">
           <SectionTitle icon={null}>Uploaded ({value.length})</SectionTitle>
@@ -353,7 +352,6 @@ function PhotoUploader({
         </div>
       )}
 
-      {/* Uploading */}
       {uploading.length > 0 && (
         <div className="space-y-3">
           <SectionTitle icon={<Loader2 className="size-4 animate-spin" />}>

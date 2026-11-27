@@ -5,8 +5,8 @@ import {
   staffProfiles,
   reportPhotos,
 } from "@/lib/db/schema/business-schema";
-import { getSession } from "@/lib/session";
-import { createApiResponse, handleApiError } from "@/lib/http";
+import { getSession } from "@/lib/auth/session";
+import { createApiResponse, handleApiError } from "@/server/actions/http";
 import { eq } from "drizzle-orm";
 import { deleteFile } from "@/server/storage";
 import { NextRequest } from "next/server";
@@ -69,7 +69,7 @@ export async function DELETE(
 
     // Authorization checks
     const roles = await (async () => {
-      const { getRoles } = await import("@/lib/session");
+      const { getRoles } = await import("@/lib/auth/session");
       return getRoles(session.user.id);
     })();
 

@@ -12,8 +12,8 @@ import {
 } from "@/lib/db/schema/business-schema";
 import { user } from "@/lib/db/schema/auth-schema";
 import { staffProfiles } from "@/lib/db/schema/business-schema";
-import { getSession } from "@/lib/session";
-import { createApiResponse, handleApiError } from "@/lib/http";
+import { getSession } from "@/lib/auth/session";
+import { createApiResponse, handleApiError } from "@/server/actions/http";
 import { z } from "zod";
 import { getReport, updateReportStatus } from "@/server/services/report";
 import { isValidReportTransition } from "@/server/rules/report-transitions";
@@ -74,7 +74,7 @@ export async function PATCH(
     }
 
     const roles = await (async () => {
-      const { getRoles } = await import("@/lib/session");
+      const { getRoles } = await import("@/lib/auth/session");
       return getRoles(session.user.id);
     })();
 

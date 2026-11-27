@@ -1,4 +1,4 @@
-import { PhotoInput } from "@/server/validators/post/references";
+import {type PhotoInput } from "@/server/validators/post/references";
 
 export { cn } from "cn";
 export const toE164 = (local: string) => `+977${local}`;
@@ -58,4 +58,8 @@ export function normalizeFormInput(input: unknown): Record<string, unknown> {
     return input;
   }
   throw new TypeError("Expected FormData or a plain object");
+}
+
+export const ROUTES = {
+
 }

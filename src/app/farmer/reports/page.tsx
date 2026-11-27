@@ -1,76 +1,118 @@
-"use client";
-
 import { Suspense } from "react";
 import { PageHeader } from "@/components/shared/page-header";
-import { ReportsTable } from "./_components/reports-table";
-import { ReportFilters } from "./_components/report-filters";
 import { EmptyState } from "@/components/shared/empty-state";
-import { useReports } from "@/features/reports/hooks/use-reports";
-import { useTranslations } from "@/components/providers/translation-provider";
+import { getYourReportList, listReports } from "@/server/services/report";
+import { getServerLocaleMessage } from "@/components/locale-initializer";
+import { ReportFilters } from "../../reports/_components/report-filters";
+import { ReportsGroupedList } from "../../reports/_components/reports-grouped-list";
+import { ReportsPagination } from "../../reports/_components/reports-pagination";
+import { getCrops, getDistricts } from "@/server/services/references";
+import { ReportListItem, ReportListResult } from "@/server/validators/report-form-schema";
 
-function ReportsListContent() {
-  const { t } = useTranslations();
-  const { reports, total, isLoading, page, pageSize, refetch } = useReports({
-    page: 1,
-    pageSize: 20,
-  });
+const PAGE_SIZE = 12;
+const STATUSES = [
+  "submitted",
+  "under_review",
+  "sample_requested",
+  "resolved",
+  "closed",
+] as const;
 
-  if (isLoading) {
-    return (
-      <div className="space-y-4">
-        {[...Array(5)].map((_, i) => (
-          <div key={i} className="h-20 animate-pulse bg-muted rounded-lg" />
-        ))}
-      </div>
+type SearchParams = Record<string, string | string[] | undefined>;
+type T = (str: string) => string;
+
+const first = (v: string | string[] | undefined) =>
+  Array.isArray(v) ? v[0] : v;
+
+const toDate = (v: string | undefined, endOfDay = false) => {
+  if (!v) return undefined;
+  const d = new Date(endOfDay ? `${v}T23:59:59.999` : v);
+  return Number.isNaN(d.getTime()) ? undefined : d;
+};
+
+function parseSearchParams(sp: SearchParams) {
+  const status = first(sp.status);
+  return {
+    page: Math.max(1, Number(first(sp.page)) || 1),
+    cropId: Number(first(sp.cropId)) || undefined,
+    districtId: Number(first(sp.districtId)) || undefined,
+    status: STATUSES.find((s) => s === status),
+    from: toDate(first(sp.from)),
+    to: toDate(first(sp.to), true),
+  };
+}
+
+async function ReportsListContent({
+  t,
+  query,
+  result
+}: {
+  t: T;
+  query: {[key:string]:any};
+  result:ReportListResult
+}) {
+  if (result.data.length === 0) {
+    const filtered = Boolean(
+      query.cropId || query.districtId || query.status || query.from || query.to,
     );
-  }
-
-  if (reports.length === 0) {
     return (
       <EmptyState
         icon="file-text"
-        title={t("reports.noReports") || "No reports yet"}
+        title={filtered ? t("reports.noMatches") : t("reports.noReports")}
         description={
-          t("reports.noReportsDesc") ||
-          "Submit your first disease report to get started"
+          filtered ? t("reports.noMatchesDesc") : t("reports.noReportsDesc")
         }
-        action={{
-          label: t("reports.new"),
-          href: "/reports/new",
-        }}
+        action={
+          filtered ? undefined : { label: t("reports.new"), href: "/reports/new" }
+        }
       />
     );
+  }
+  const params: Record<string, string> = {};
+  for (const key of ["cropId", "districtId", "status", "from", "to"]) {
+    const v = first(query[key]);
+    if (v) params[key] = v;
   }
 
   return (
     <div className="space-y-6">
-      <ReportFilters onFiltersChange={refetch} />
-      <ReportsTable reports={reports} />
-      {total > pageSize && (
-        <div className="flex justify-center gap-2">
-          <span className="flex items-center px-4 text-sm text-muted-foreground">
-            Page {page} of {Math.ceil(total / pageSize)}
-          </span>
-        </div>
-      )}
+      <ReportsGroupedList reports={result.data} />
+      <ReportsPagination
+        page={result.page}
+        totalPages={result.totalPages}
+        total={result.total}
+        params={params}
+      />
     </div>
   );
 }
 
-export default function MyReportsPage() {
-  const { t } = useTranslations();
-
+export default async function MyReportsPage({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+  }) {
+  const sp = await searchParams;
+  const query = parseSearchParams(sp);
+  const [t,result,crops] = await Promise.all([getServerLocaleMessage(),getYourReportList({...query, pageSize: PAGE_SIZE }),getCrops()]);
+  const cropOptions = crops.map((c) => ({
+    value: c.id,
+    label:`${c.nameEn}(${c.nameNe})`
+  }))
   return (
-    <div className="container mx-auto py-6 px-4 max-w-6xl">
+    <div className="container mx-auto max-w-6xl space-y-6 px-4 py-6">
       <PageHeader
         title={t("dashboard.myReports")}
-        description={
-          t("reports.myReportsDesc") ||
-          "View and manage your submitted disease reports"
-        }
+        description={t("reports.myReportsDesc")}
       />
-      <Suspense fallback={<div>Loading...</div>}>
-        <ReportsListContent />
+      <Suspense fallback={null}>
+        <ReportFilters cropOptions={cropOptions} districtOptions={null}/>
+      </Suspense>
+      <Suspense
+        key={JSON.stringify(sp)}
+        fallback={<div className="text-sm text-muted-foreground">Loading...</div>}
+      >
+        <ReportsListContent t={t} query={query} result={result}/>
       </Suspense>
     </div>
   );

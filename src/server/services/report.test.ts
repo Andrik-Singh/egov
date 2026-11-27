@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { db } from "@/lib/db";
 import * as reportService from "./report";
-import { getRoles, requireDistrictScope } from "@/lib/session";
+import { getRoles, requireDistrictScope } from "@/lib/auth/session";
 
 // Mock the database - following the pattern in session.test.ts
 vi.mock("@/lib/db", () => ({

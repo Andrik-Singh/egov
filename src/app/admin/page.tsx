@@ -1,54 +1,59 @@
-import { ChevronRight, FileText, Settings, Shield, Users } from "lucide-react";
+
+import {
+  ChevronRight,
+  FileText,
+  Shield,
+  Users,
+  UserCog,
+  Wheat,
+} from "lucide-react";
 import Link from "next/link";
+
 import { getServerLocaleMessage } from "@/components/locale-initializer";
 import { cn } from "@/lib/utils";
-import { getSession, requireAuthAndRoles } from "@/lib/session";
-import { listStaff } from "@/server/services/admin";
-import { listReports } from "@/server/services/report";
 
 const focusRing =
   "outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
 
 export default async function AdminHomePage() {
-  await requireAuthAndRoles("admin");
   const t = await getServerLocaleMessage();
-  const session = await getSession();
-  const requesterId = session?.user?.id ?? "";
 
-  const userResult = await listStaff(requesterId, { pageSize: 1 });
-  const totalUsers = userResult.total;
-
-  const [reportsSubmitted, reportsUnderReview] = await Promise.all([
-    listReports(requesterId, { status: "submitted", pageSize: 1 }),
-    listReports(requesterId, { status: "under_review", pageSize: 1 }),
-  ]);
-  const pendingReports = reportsSubmitted.total + reportsUnderReview.total;
-
-  const stats: { label: string; value: string | null; href: string }[] = [
+  const managementCards = [
     {
-      label: t("admin.stats.totalUsers"),
-      value: totalUsers.toString(),
-      href: "/admin/users",
+      icon: Users,
+      label: t("admin.farmerManagement"),
+      description: t("admin.farmerManagementDesc"),
+      href: "/admin/farmers",
+      actions: [
+        {
+          label: t("admin.createFarmer"),
+          href: "/admin/farmers/new",
+        },
+        {
+          label: t("admin.manageFarmers"),
+          href: "/admin/farmers",
+        },
+      ],
     },
     {
-      label: t("admin.stats.pendingReports"),
-      value: pendingReports.toString(),
-      href: "/scientist/reports",
-    },
-    {
-      label: t("admin.stats.activeSamples"),
-      value: null,
-      href: "/lab/samples",
+      icon: UserCog,
+      label: t("admin.staffManagement"),
+      description: t("admin.staffManagementDesc"),
+      href: "/admin/staff",
+      actions: [
+        {
+          label: t("admin.createStaff"),
+          href: "/admin/staff/new",
+        },
+        {
+          label: t("admin.manageStaff"),
+          href: "/admin/staff",
+        },
+      ],
     },
   ];
 
   const quickActions = [
-    {
-      icon: Users,
-      label: t("admin.viewUsers"),
-      description: t("admin.usersDesc"),
-      href: "/admin/users",
-    },
     {
       icon: Shield,
       label: t("admin.viewReference"),
@@ -56,92 +61,141 @@ export default async function AdminHomePage() {
       href: "/reference",
     },
     {
-      icon: FileText,
-      label: t("admin.viewAudit"),
-      description: "View system audit logs",
-      href: "/admin/audit",
-    },
-    {
-      icon: Settings,
-      label: t("admin.viewSettings"),
-      description: "Configure system settings",
-      href: "/admin/settings",
+      icon: Wheat,
+      label: t("admin.viewCrops"),
+      description: t("admin.cropsDesc"),
+      href: "/admin/crops",
     },
   ];
 
   return (
-    <div className="space-y-8">
+    <div className="mx-auto max-w-7xl space-y-8 px-6 py-8">
+      {/* Page heading */}
       <div>
         <h1 className="font-heading text-2xl font-semibold">
           {t("admin.title")}
         </h1>
-        <p className="mt-1 text-muted-foreground">{t("admin.welcome")}</p>
+        <p className="mt-1 text-muted-foreground">
+          {t("admin.welcome")}
+        </p>
       </div>
 
-      <div className="grid divide-y overflow-hidden rounded-xl border md:grid-cols-3 md:divide-x md:divide-y-0">
-        {stats.map((stat) => (
+      {/* Farmer and staff management */}
+      <div className="grid gap-5 md:grid-cols-2">
+        {managementCards.map((card) => {
+          const Icon = card.icon;
+
+          return (
+            <section
+              key={card.label}
+              className="rounded-xl border bg-card p-6"
+            >
+              <div className="flex items-start gap-4">
+                <div className="rounded-lg bg-primary/10 p-3">
+                  <Icon className="size-6 text-primary" />
+                </div>
+
+                <div>
+                  <h2 className="text-lg font-semibold">
+                    {card.label}
+                  </h2>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    {card.description}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-8 flex flex-wrap gap-3">
+                {card.actions.map((action, index) => (
+                  <Link
+                    key={action.label}
+                    href={action.href}
+                    className={cn(
+                      "inline-flex h-9 items-center justify-center rounded-md px-4 text-sm font-medium transition-colors",
+                      focusRing,
+                      index === 0
+                        ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                        : "border bg-background hover:bg-muted",
+                    )}
+                  >
+                    {action.label}
+                    {index !== 0 && (
+                      <ChevronRight className="ml-2 size-4" />
+                    )}
+                  </Link>
+                ))}
+              </div>
+            </section>
+          );
+        })}
+      </div>
+
+      {/* District reports */}
+      <section className="rounded-xl border bg-card p-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-4">
+            <div className="rounded-lg bg-primary/10 p-3">
+              <FileText className="size-6 text-primary" />
+            </div>
+
+            <div>
+              <h2 className="text-lg font-semibold">
+                {t("admin.districtReports")}
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {t("admin.districtReportsDesc")}
+              </p>
+            </div>
+          </div>
+
           <Link
-            key={stat.label}
-            href={stat.href}
+            href="/admin/reports"
             className={cn(
-              "group flex flex-col gap-2 p-5 transition-colors hover:bg-muted/50",
+              "inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90",
               focusRing,
             )}
           >
-            <span className="flex items-center justify-between gap-2 text-sm text-muted-foreground">
-              {stat.label}
-              <ChevronRight
-                className="size-4 shrink-0 text-muted-foreground/60 transition-colors group-hover:text-foreground"
-                strokeWidth={1.5}
-              />
-            </span>
-            <span
-              className={cn(
-                "text-3xl font-semibold tabular-nums",
-                stat.value === null && "text-muted-foreground",
-              )}
-            >
-              {stat.value ?? "—"}
-            </span>
+            {t("admin.manageReports")}
+            <ChevronRight className="ml-2 size-4" />
           </Link>
-        ))}
-      </div>
+        </div>
+      </section>
 
+      {/* Reference management */}
       <section>
-        <h2 className="mb-4 text-lg font-medium">{t("admin.quickActions")}</h2>
-        <ul className="divide-y overflow-hidden rounded-xl border">
+        <h2 className="mb-4 text-lg font-semibold">
+          {t("admin.quickActions")}
+        </h2>
+
+        <div className="grid gap-4 sm:grid-cols-2">
           {quickActions.map((action) => {
             const Icon = action.icon;
+
             return (
-              <li key={action.label}>
-                <Link
-                  href={action.href}
-                  className={cn(
-                    "group flex items-center gap-4 px-4 py-3 transition-colors hover:bg-muted/50",
-                    focusRing,
-                  )}
-                >
-                  <Icon
-                    className="size-4 shrink-0 text-muted-foreground"
-                    strokeWidth={1.5}
-                  />
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-medium">
-                      {action.label}
-                    </span>
-                    <span className="block line-clamp-2 text-sm text-muted-foreground">
-                      {action.description}
-                    </span>
+              <Link
+                key={action.label}
+                href={action.href}
+                className={cn(
+                  "group flex items-center gap-4 rounded-xl border bg-card p-5 transition-colors hover:bg-muted/50",
+                  focusRing,
+                )}
+              >
+                <Icon className="size-5 shrink-0 text-muted-foreground" />
+
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold">
+                    {action.label}
                   </span>
-                  <ChevronRight
-                    className="size-4 shrink-0 text-muted-foreground/60 transition-colors group-hover:text-foreground"
-                    strokeWidth={1.5}
-                  />
-                </Link>
-              </li>
+                  <span className="mt-1 block text-sm text-muted-foreground">
+                    {action.description}
+                  </span>
+                </span>
+
+                <ChevronRight className="size-4 shrink-0 text-muted-foreground/60" />
+              </Link>
             );
           })}
-        </ul>
+        </div>
       </section>
     </div>
   );

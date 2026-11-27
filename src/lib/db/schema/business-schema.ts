@@ -12,6 +12,7 @@ import {
   check,
   index,
   jsonb,
+  date,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { user } from "./auth-schema";
@@ -82,7 +83,6 @@ export const appRole = pgEnum("app_role", [
   "office",
   "lab",
   "scientist",
-  "info",
   "admin",
 ]);
 const timestamps = {
@@ -259,59 +259,62 @@ export const diseaseReports = pgTable(
   {
     id: integer("report_id").primaryKey().generatedAlwaysAsIdentity(),
     reportCode: varchar("report_code", { length: 20 }).unique(),
-    farmerId: integer("farmer_id")
+
+    createdBy: text("entered_by")
       .notNull()
-      .references(() => farmers.id),
-    enteredBy: text("entered_by")
-      .notNull()
-      .references(() => user.id),
+      .references(() => user.id, { onDelete: "restrict" }),
     cropId: integer("crop_id")
       .notNull()
-      .references(() => crops.id),
+      .references(() => crops.id, { onDelete: "restrict" }),
     suspectedDiseaseId: integer("suspected_disease_id").references(
       () => diseases.id,
+      { onDelete: "set null" },
     ),
+
     symptomsText: text("symptoms_text").notNull(),
     severity: severityEnum("severity").notNull().default("unknown"),
-    observedOn: timestamp("observed_on", { withTimezone: true }).notNull(),
+    observedOn: date("observed_on", { mode: "string" }).notNull(),
+
     districtId: integer("district_id")
       .notNull()
-      .references(() => districts.id),
+      .references(() => districts.id, { onDelete: "restrict" }),
     municipalityId: integer("municipality_id").references(
       () => municipalities.id,
+      { onDelete: "restrict" },
     ),
     wardNo: smallint("ward_no"),
-    latitude: numeric("latitude", { precision: 9, scale: 6 }),
-    longitude: numeric("longitude", { precision: 9, scale: 6 }),
+    latitude: numeric("latitude", { precision: 9, scale: 6, mode: "number" }),
+    longitude: numeric("longitude", { precision: 9, scale: 6, mode: "number" }),
+
     channel: channelEnum("channel").notNull().default("web"),
     status: reportStatusEnum("status").notNull().default("submitted"),
-    assignedTo: text("assigned_to").references(() => user.id),
+    assignedTo: text("assigned_to").references(() => user.id, {
+      onDelete: "set null",
+    }),
     resolutionNote: text("resolution_note"),
     ...timestamps,
   },
   (t) => [
-    index("ix_reports_farmer").on(t.farmerId),
-    index("ix_reports_status").on(t.status, t.createdAt),
+    index("disease_reports_status_idx").on(t.status),
+    index("disease_reports_district_idx").on(t.districtId),
+    index("disease_reports_crop_idx").on(t.cropId),
+    index("disease_reports_observed_on_idx").on(t.observedOn),
+    index("disease_reports_created_by_idx").on(t.createdBy),
+    index("disease_reports_assigned_to_idx").on(t.assignedTo),
+    check("ward_no_range", sql`${t.wardNo} IS NULL OR ${t.wardNo} BETWEEN 1 AND 100`),
     check(
-      "chk_reports_lat",
-      sql`${t.latitude} IS NULL OR ${t.latitude} BETWEEN -90 AND 90`,
-    ),
-    check(
-      "chk_reports_lng",
-      sql`${t.longitude} IS NULL OR ${t.longitude} BETWEEN -180 AND 180`,
+      "lat_lng_together",
+      sql`(${t.latitude} IS NULL) = (${t.longitude} IS NULL)`,
     ),
   ],
 );
-
 export const reportPhotos = pgTable("report_photos", {
-  id: integer("photo_id").primaryKey().generatedAlwaysAsIdentity(),
+  fileId: text("file_id").primaryKey(),
   reportId: integer("report_id")
     .notNull()
     .references(() => diseaseReports.id, { onDelete: "cascade" }),
-  storageKey: varchar("storage_key", { length: 255 }).notNull(),
-  mimeType: varchar("mime_type", { length: 50 }).notNull(),
-  fileSizeKb: integer("file_size_kb").notNull(),
-  caption: varchar("caption", { length: 200 }),
+  url: text("url").notNull(),
+  caption: text("caption"),
   uploadedAt: timestamp("uploaded_at", { withTimezone: true })
     .notNull()
     .defaultNow(),

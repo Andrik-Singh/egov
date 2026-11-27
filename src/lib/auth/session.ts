@@ -2,8 +2,8 @@ import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import { cache } from "react";
 import { auth } from "./auth";
-import { db } from "./db";
-import { staffProfiles, userRoles } from "./db/schema/business-schema";
+import { db } from "../db";
+import { staffProfiles, userRoles } from "../db/schema/business-schema";
 import { redirect } from "next/navigation";
 
 export type AppRole =
@@ -11,7 +11,6 @@ export type AppRole =
   | "office"
   | "lab"
   | "scientist"
-  | "info"
   | "admin";
 
 export const getSession = cache(async () => {
@@ -25,7 +24,6 @@ export const getYourRoles = cache(async () => {
   return await getRoles(session.user.id);
 });
 
-/** Get the current user's roles (cached per request). */
 export const getRoles = cache(async (userId: string): Promise<AppRole[]> => {
   const rows = await db
     .select({ role: userRoles.roles })
@@ -34,7 +32,6 @@ export const getRoles = cache(async (userId: string): Promise<AppRole[]> => {
   return rows.map((r) => r.role as AppRole);
 });
 
-/** Get the current user's district scope (for office staff). */
 export const getDistrictScope = cache(
   async (userId: string): Promise<number | null> => {
     const profile = await db
@@ -45,6 +42,12 @@ export const getDistrictScope = cache(
     return profile[0]?.districtId ?? null;
   },
 );
+
+export async function getYourDistrict() {
+  const session = await getSession()
+  if (!session) throw new Error("UNAUTHORIZED")
+  return getDistrictScope(session.user.id)
+}
 
 export async function requireDistrictScope(
   userId: string,
@@ -99,11 +102,12 @@ export async function authorizeRoles(
     roles,
   };
 }
-export function getRedirectPath(roles: AppRole[]): string {
+export async function getRedirectPath(): Promise<string> {
+  const roles = await getYourRoles()
   if (roles.includes("admin")) return "/admin";
   if (roles.includes("scientist")) return "/scientist";
   if (roles.includes("lab")) return "/lab";
   if (roles.includes("office")) return "/office";
-  if (roles.includes("farmer")) return "/my";
+  if (roles.includes("farmer")) return "/farmer";
   return "/";
 }

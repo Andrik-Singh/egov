@@ -14,11 +14,10 @@ import { NotificationButton } from "./notification-button";
 import AccountGroup from "./user-menu";
 
 type HeaderProps = {
-  onMenuClick?: () => void;
   unreadCount?: number;
 };
 
-export default function Header({ onMenuClick, unreadCount = 0 }: HeaderProps) {
+export default function Header({ unreadCount = 0 }: HeaderProps) {
   const { t } = useTranslations();
   const [searchOpen, setSearchOpen] = React.useState(false);
 

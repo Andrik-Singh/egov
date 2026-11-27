@@ -1,8 +1,8 @@
 import { db } from "@/lib/db";
 import { getFarmer, updateFarmer } from "@/server/services/farmer";
 import { profileUpdateSchema } from "@/server/validators";
-import { getSession } from "@/lib/session";
-import { createApiResponse, handleApiError } from "@/lib/http";
+import { getSession } from "@/lib/auth/session";
+import { createApiResponse, handleApiError } from "@/server/actions/http";
 
 export async function GET(
   request: Request,

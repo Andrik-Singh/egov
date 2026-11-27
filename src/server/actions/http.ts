@@ -43,7 +43,6 @@ export function handleApiError(error: unknown): Response {
     );
   }
 
-  // Known error codes
   if (error instanceof Error) {
     switch (error.message) {
       case "UNAUTHORIZED":

@@ -47,7 +47,6 @@ interface MultiStepFormProps<
   successMessage: string;
   redirectTo: string;
   submitLabel?: string;
-  onSuccess?: () => void;
 }
 
 export function MultiStepForm<
@@ -61,7 +60,6 @@ export function MultiStepForm<
   successMessage,
   redirectTo,
   submitLabel = "Save",
-  onSuccess,
 }: MultiStepFormProps<TIn, TOut>) {
   const router = useRouter();
   const [step, setStep] = useState(0);
@@ -77,6 +75,7 @@ export function MultiStepForm<
   async function goNext() {
     if (current) {
       const valid = await form.trigger(current.fields);
+      console.log(form.getErrors())
       if (!valid) return;
     }
     setStep((s) => Math.min(s + 1, reviewIndex));
@@ -86,13 +85,6 @@ export function MultiStepForm<
     setSubmitting(true);
     try {
       await onSubmit(values);
-      toast.success(successMessage);
-      form.reset();
-      if (onSuccess) onSuccess();
-      else {
-        router.push(redirectTo);
-        router.refresh();
-      }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Something went wrong");
     } finally {

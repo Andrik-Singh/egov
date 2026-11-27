@@ -1,0 +1,201 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "575fd89f-ef76-4988-8fb7-6cded46168ba",
+  "prevIds": [
+    "8c63c5c5-d872-4d74-a36a-7fc5fcd9854b"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "disease_reports"
+      ],
+      "writes": [
+        "s|fk|public.disease_reports.disease_reports_farmer_id_farmers_farmer_id_fkey",
+        "n|fk|public.disease_reports.disease_reports_farmer_id_farmers_farmer_id_fkey",
+        "e|fk|public.disease_reports.disease_reports_farmer_id_farmers_farmer_id_fkey",
+        "n|con|public.disease_reports.disease_reports_farmer_id_farmers_farmer_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.disease_reports",
+        "n|sch|public",
+        "e|col|public.disease_reports.farmer_id"
+      ]
+    },
+    {
+      "statementType": "recreate_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "app_role"
+      ],
+      "writes": [
+        "s|enum|public.app_role",
+        "n|enum|public.app_role",
+        "e|enum|public.app_role",
+        "n|type|public.app_role",
+        "s|colprop|public.user_roles.role.type",
+        "s|colprop|public.user_roles.role.default"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|tbl|public.user_roles",
+        "n|sch|public",
+        "n|col|public.user_roles.role"
+      ],
+      "sqlHash": "7ad38d8ee9fe7f6c"
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "disease_reports",
+        "farmer_id"
+      ],
+      "writes": [
+        "s|col|public.disease_reports.farmer_id",
+        "n|col|public.disease_reports.farmer_id",
+        "e|col|public.disease_reports.farmer_id"
+      ],
+      "reads": [
+        "n|tbl|public.disease_reports",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "report_photos",
+        "mime_type"
+      ],
+      "writes": [
+        "s|col|public.report_photos.mime_type",
+        "n|col|public.report_photos.mime_type",
+        "e|col|public.report_photos.mime_type"
+      ],
+      "reads": [
+        "n|tbl|public.report_photos",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "report_photos",
+        "file_size_kb"
+      ],
+      "writes": [
+        "s|col|public.report_photos.file_size_kb",
+        "n|col|public.report_photos.file_size_kb",
+        "e|col|public.report_photos.file_size_kb"
+      ],
+      "reads": [
+        "n|tbl|public.report_photos",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "report_photos",
+        "photo_id"
+      ],
+      "writes": [
+        "s|colprop|public.report_photos.photo_id.type",
+        "s|colprop|public.report_photos.photo_id.default",
+        "s|colprop|public.report_photos.photo_id.identity",
+        "s|colprop|public.report_photos.photo_id.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.report_photos",
+        "n|sch|public",
+        "n|col|public.report_photos.photo_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "disease_reports",
+        "ix_reports_farmer"
+      ],
+      "writes": [
+        "s|idx|public.ix_reports_farmer",
+        "n|idx|public.ix_reports_farmer",
+        "e|idx|public.ix_reports_farmer",
+        "n|rel|public.ix_reports_farmer"
+      ],
+      "reads": [
+        "n|tbl|public.disease_reports",
+        "n|sch|public",
+        "n|col|public.disease_reports.entered_by"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"disease_reports\",\"farmer_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"report_photos\",\"mime_type\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"report_photos\",\"file_size_kb\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"disease_reports\",\"disease_reports_farmer_id_farmers_farmer_id_fkey\"]"
+    },
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"app_role\"]",
+      "set": {
+        "values": [
+          "farmer",
+          "office",
+          "lab",
+          "scientist",
+          "admin"
+        ]
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"report_photos\",\"photo_id\"]",
+      "set": {
+        "type": "text",
+        "identity": null
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"ix_reports_farmer\"]",
+      "set": {
+        "columns": [
+          {
+            "value": "entered_by",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ]
+      }
+    }
+  ]
+}

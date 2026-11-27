@@ -4,7 +4,7 @@ export const cropItemSchema = z.object({
   nameEn: z.string(),
   nameNe: z.string().nullable(),
   isActive: z.boolean(),
-  photos: z.string().optional(),
+  photos: z.string().optional().nullable(),
   scientificName: z.string().nullable().optional(),
   season:z.string().optional().nullable(),
 });

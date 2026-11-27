@@ -10,7 +10,6 @@ interface StatusBadgeProps {
 }
 
 const statusColors: Record<string, string> = {
-  // Report statuses
   submitted: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200",
   under_review:
     "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200",

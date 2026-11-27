@@ -4,7 +4,7 @@ import { TranslationProvider } from "@/components/providers/translation-provider
 import { QueryProvider } from "@/components/providers/query-provider";
 import { getLocaleData } from "@/components/locale-initializer";
 import { defaultLocale } from "@/lib/constants";
-import { getRoles, getSession } from "@/lib/session";
+import { getRoles, getSession } from "@/lib/auth/session";
 import { redirect } from "next/navigation";
 
 async function LocaleInitializerWrapper({

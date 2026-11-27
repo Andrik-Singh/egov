@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { redirect } from "next/navigation";
-import { db } from "./db";
+import { db } from "../db";
 import { auth } from "./auth";
 import {
   getRoles,

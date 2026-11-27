@@ -1,4 +1,4 @@
-import { getRoles, getYourRoles } from "@/lib/session";
+import { getRoles, getYourRoles } from "@/lib/auth/session";
 import { redirect } from "next/navigation";
 
 export default async function NewReferenceLayout({

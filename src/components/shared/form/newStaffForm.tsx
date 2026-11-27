@@ -62,16 +62,6 @@ const ROLE_OPTIONS: {
     label: "Scientist",
     description: "Analyses samples and results and reports findings",
   },
-  {
-    value: "info",
-    label: "Information",
-    description: "Manages and shares information for farmers and the public",
-  },
-  {
-    value: "admin",
-    label: "Admin",
-    description: "Manages staff accounts and system settings",
-  },
 ];
 
 const STEPS: {
@@ -109,7 +99,6 @@ const STEPS: {
 
 const LAST_STEP = STEPS.length - 1;
 
-/** Quiet marker for optional fields, instead of "(optional)" in the label. */
 function Optional() {
   return <span className="font-normal text-muted-foreground">Optional</span>;
 }
@@ -238,7 +227,6 @@ export default function NewStaffForm({
 
   return (
     <div className="mx-auto w-full max-w-2xl rounded-xl border bg-card p-6 sm:p-8">
-      {/* Progress: the steps are a real sequence, so they are numbered */}
       <ol className="flex items-center">
         {STEPS.map((s, i) => {
           const active = i === step;
@@ -278,7 +266,6 @@ export default function NewStaffForm({
                     i + 1
                   )}
                 </span>
-                {/* On small screens only the current step shows its name */}
                 <span
                   className={cn(
                     "font-medium",
@@ -384,7 +371,6 @@ export default function NewStaffForm({
             </>
           )}
 
-          {/* Step 2: Role */}
           {step === 1 && (
             <>
               <Controller

@@ -7,8 +7,8 @@ import {
   reportPhotos,
 } from "@/lib/db/schema/business-schema";
 import { user } from "@/lib/db/schema/auth-schema";
-import { getSession } from "@/lib/session";
-import { createApiResponse, handleApiError } from "@/lib/http";
+import { getSession } from "@/lib/auth/session";
+import { createApiResponse, handleApiError } from "@/server/actions/http";
 import { eq, sql } from "drizzle-orm";
 import { addPhoto } from "@/server/services/report";
 import { NextRequest } from "next/server";
@@ -85,7 +85,7 @@ export async function POST(
 
     // Authorization check
     const roles = await (async () => {
-      const { getRoles } = await import("@/lib/session");
+      const { getRoles } = await import("@/lib/auth/session");
       return getRoles(session.user.id);
     })();
 

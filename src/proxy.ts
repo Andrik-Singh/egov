@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { auth } from "@/lib/auth";
+import { auth } from "@/lib/auth/auth";
 import { locales, defaultLocale, type Locale } from "@/lib/constants";
 
 const PUBLIC_PATHS = [

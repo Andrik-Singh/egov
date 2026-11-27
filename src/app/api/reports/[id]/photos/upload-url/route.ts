@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { getSession } from "@/lib/session";
-import { handleApiError } from "@/lib/http";
+import { getSession } from "@/lib/auth/session";
+import { handleApiError } from "@/server/actions/http";
 import { generateStorageKey, getUploadAuthParams } from "@/server/storage";
 import { reports } from "@/lib/config";
 import { NextRequest } from "next/server";

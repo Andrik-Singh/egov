@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { createApiResponse, handleApiError } from "@/lib/http";
+import { createApiResponse, handleApiError } from "@/server/actions/http";
 import { getMunicipalityByDistrict } from "@/server/services/references";
 import { createMunicipalityAction } from "@/server/actions/references";
 import { municipalitiesResultSchema } from "@/server/validators/get/references";

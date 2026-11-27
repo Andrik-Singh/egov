@@ -66,7 +66,6 @@ export const appRoleSchema = z.enum([
   "office",
   "lab",
   "scientist",
-  "info",
   "admin",
 ]);
 
@@ -237,54 +236,7 @@ export const dateRangeSchema = z.object({
   to: z.coerce.date().optional(),
 });
 
-/** Report list filters. */
-export const reportFiltersSchema = paginationSchema.extend({
-  cropId: z.number().int().positive().optional(),
-  districtId: z.number().int().positive().optional(),
-  status: reportStatusSchema.optional(),
-  ...dateRangeSchema.shape,
-});
 
-/** Report status update (scientist triage). */
-export const reportStatusUpdateSchema = z
-  .object({
-    status: reportStatusSchema,
-    assignedTo: z.string().optional(),
-    resolutionNote: z.string().max(5000).optional(),
-  })
-  .refine(
-    (data) => {
-      if (data.status === "resolved" && !data.resolutionNote) {
-        return false;
-      }
-      return true;
-    },
-    {
-      message: "Resolution note is required when resolving a report",
-      path: ["resolutionNote"],
-    },
-  );
-
-/** Photo upload URL request. */
-export const photoUploadUrlSchema = z.object({
-  mimeType: z.enum(["image/jpeg", "image/png"]),
-  fileSize: z.number().int().positive(),
-});
-
-/** Photo metadata save after upload. */
-export const photoSaveSchema = z.object({
-  storageKey: z.string().min(1),
-  mimeType: z.enum(["image/jpeg", "image/png"]),
-  fileSizeKb: z.number().int().positive(),
-  caption: z.string().max(200).optional(),
-});
-
-/** Sample list filters. */
-export const sampleFiltersSchema = paginationSchema.extend({
-  status: sampleStatusSchema.optional(),
-  districtId: z.number().int().positive().optional(),
-  olderThanDays: z.coerce.number().int().positive().optional(),
-});
 
 /** Notice list filters. */
 export const noticeFiltersSchema = paginationSchema.extend({
@@ -299,14 +251,14 @@ export const staffCreateSchema = z.object({
   email: emailSchema,
   name: nonEmptyString,
   password: passwordSchema,
-  role: z.enum(["office", "lab", "scientist", "info", "admin"]),
+  role: z.enum(["office", "lab", "scientist",  "admin"]),
   districtId: z.number().int().positive().optional(),
   officeId: z.number().int().positive().optional(),
   designation: optionalString,
 });
 
 export const staffUpdateSchema = z.object({
-  role: z.enum(["office", "lab", "scientist", "info", "admin"]).optional(),
+  role: z.enum(["office", "lab", "scientist",  "admin","farmer"]).optional(),
   districtId: z.number().int().positive().nullable().optional(),
   officeId: z.number().int().positive().nullable().optional(),
   designation: optionalString.nullable(),
@@ -323,7 +275,6 @@ export const completeFarmerProfileSchema = z.object({
   wardNo: wardSchema,
 });
 
-/** Staff list filters. */
 export const staffFiltersSchema = paginationSchema.extend({
   search: z.string().optional(),
   role: appRoleSchema.optional(),

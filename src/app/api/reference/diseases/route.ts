@@ -1,4 +1,4 @@
-import { createApiResponse, handleApiError } from "@/lib/http";
+import { createApiResponse, handleApiError } from "@/server/actions/http";
 import { createCropAction, createDiseaseAction } from "@/server/actions/references";
 import { getDisease } from "@/server/services/references";
 import { cropsResultSchema, diseaseItemSchema } from "@/server/validators/get/references";

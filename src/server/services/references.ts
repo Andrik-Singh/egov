@@ -24,7 +24,7 @@ import {
   DiseaseItem,
 } from "../validators/get/references";
 import { assertOwnStorage } from "@/lib/utils";
-import {  getYourRoles } from "@/lib/session";
+import {  getYourRoles } from "@/lib/auth/session";
 import {
   CropDiseaseInput,
   CropInput,
@@ -91,7 +91,6 @@ export async function getCrops(option:GetCropsOptions={}): Promise<CropItem[]> {
     .from(crops)
     .where(eq(crops.isActive, true))
     .orderBy(order === 'asc' ? asc(crops.nameEn) : desc(crops.nameEn));
-  console.log(rows)
   return cropsResultSchema.parse(rows);
 }
 

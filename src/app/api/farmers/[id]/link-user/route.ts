@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
 import { linkUserToFarmer } from "@/server/services/farmer";
-import { getSession, getRoles } from "@/lib/session";
-import { createApiResponse, handleApiError } from "@/lib/http";
+import { getSession, getRoles } from "@/lib/auth/session";
+import { createApiResponse, handleApiError } from "@/server/actions/http";
 import { z } from "zod";
 
 const bodySchema = z.object({

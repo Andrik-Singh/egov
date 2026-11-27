@@ -4,8 +4,8 @@ import {
   farmerRegistrationSchema,
   reportFiltersSchema,
 } from "@/server/validators";
-import { getSession, getRoles } from "@/lib/session";
-import { createApiResponse, handleApiError } from "@/lib/http";
+import { getSession, getRoles } from "@/lib/auth/session";
+import { createApiResponse, handleApiError } from "@/server/actions/http";
 
 async function requireOfficeOrAdmin() {
   const session = await getSession();

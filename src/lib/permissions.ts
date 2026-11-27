@@ -1,15 +1,10 @@
-/**
- * Role-to-capability matrix.
- * Matches PROJECTSTRUCTURE.md Section 6 Permission Matrix.
- * `✓` = allowed, `own` = only user's own records, `district` = only staff member's district
- */
+
 
 export type AppRole =
   | "farmer"
   | "office"
   | "lab"
   | "scientist"
-  | "info"
   | "admin";
 
 export type Capability =
@@ -69,10 +64,6 @@ const matrix: Record<
     "alert:publish": "allow",
     "event:manage": "allow",
   },
-  info: {
-    "notice:publish": "allow",
-    "event:manage": "allow",
-  },
   admin: {
     "report:view": "allow",
     "result:view-released": "allow",
@@ -83,7 +74,6 @@ const matrix: Record<
   },
 };
 
-/** Check if a role has a capability (optionally with scope). */
 export function can(
   role: AppRole,
   capability: Capability,
@@ -95,7 +85,6 @@ export function can(
   return entry;
 }
 
-/** Check if any of the user's roles grants the capability. */
 export function canAny(
   roles: AppRole[],
   capability: Capability,
@@ -108,7 +97,6 @@ export function canAny(
   return false;
 }
 
-/** Get all roles that have a given capability. */
 export function rolesWithCapability(capability: Capability): AppRole[] {
   return (Object.keys(matrix) as AppRole[]).filter(
     (role) => matrix[role][capability],

@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { Footer } from "@/components/shared/footer";
 import Header from "@/components/shared/header/header";
-import { requireAuthAndRoles } from "@/lib/session";
+import { requireRole } from "@/lib/auth/session";
 
 export default async function ScientistLayout({
   children,
@@ -9,7 +9,7 @@ export default async function ScientistLayout({
   children: React.ReactNode;
 }) {
   try {
-    await requireAuthAndRoles("scientist");
+    await requireRole("scientist");
   } catch {
     redirect("/login");
   }

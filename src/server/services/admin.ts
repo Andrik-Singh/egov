@@ -10,9 +10,9 @@ import {
   userRoles,
 } from "@/lib/db/schema/business-schema";
 import { user } from "@/lib/db/schema/auth-schema";
-import { auth } from "@/lib/auth";
+import { auth } from "@/lib/auth/auth";
 import type { AppRole } from "@/lib/permissions";
-import { authorizeRoles } from "@/lib/session";
+import { authorizeRoles } from "@/lib/auth/session";
 
 
 async function authorizeAdmin() {
@@ -56,10 +56,6 @@ export type StaffFilters = {
   pageSize?: number;
 };
 
-/**
- * List staff users with roles and profiles.
- * Only admin can access.
- */
 const rolesOf = sql<AppRole[]>`coalesce((
   select array_agg(${userRoles.roles}::text)
   from ${userRoles}
@@ -70,7 +66,6 @@ const hasRole = (role: AppRole) => sql`exists (
   where ${userRoles.userId} = ${user.id} and ${userRoles.roles} = ${role}
 )`;
 export async function listStaff(
-  requesterId: string,
   filters: StaffFilters = {},
 ): Promise<PaginatedStaff> {
   await authorizeAdmin();

@@ -11,7 +11,7 @@ import { useTranslations } from "@/components/providers/translation-provider";
 import { FormField } from "@/components/shared/form-field";
 import { FormError } from "@/components/shared/form-error";
 import { cn } from "@/lib/utils";
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth/auth-client";
 import { useToast } from "@/components/ui/use-toast";
 
 export function LoginPageContent() {

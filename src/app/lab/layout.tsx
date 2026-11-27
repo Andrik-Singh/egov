@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { Footer } from "@/components/shared/footer";
 import Header from "@/components/shared/header/header";
-import { requireAuthAndRoles } from "@/lib/session";
+import { requireAuthAndRoles } from "@/lib/auth/session";
 
 export const dynamic = "force-dynamic";
 

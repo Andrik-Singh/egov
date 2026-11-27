@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { Footer } from "@/components/shared/footer";
-import { requireAdmin } from "@/lib/session";
+import { requireAdmin } from "@/lib/auth/session";
 import Header from "@/components/shared/header/header";
 
 async function AdminLayoutContent({ children }: { children: React.ReactNode }) {

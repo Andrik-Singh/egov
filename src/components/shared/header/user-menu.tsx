@@ -23,7 +23,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
 
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth/auth-client";
 import { cn } from "@/lib/utils";
 import { useTranslations } from "@/components/providers/translation-provider";
 
@@ -68,7 +68,6 @@ function NavItem({
   );
 }
 
-/** Self-contained: reads session and sign-out itself. No props. */
 export default function AccountGroup() {
   const { t } = useTranslations();
   const { data: session, isPending } = authClient.useSession();
@@ -79,7 +78,6 @@ export default function AccountGroup() {
     await authClient.signOut();
   }
 
-  // Same 40px footprint as the icon buttons, so nothing shifts when it loads
   if (isPending) return <Skeleton className="size-10 rounded-full" />;
 
   if (!user) {

@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getSession, requireRole, getRoles, authorizeRoles } from "@/lib/session";
+import { getSession, requireRole, getRoles, authorizeRoles } from "@/lib/auth/session";
 import {
   createStaff,
   listStaff,
@@ -18,7 +18,7 @@ import {
   districtCreateSchema,
   staffFiltersSchema,
 } from "@/server/validators";
-import { createApiResponse, handleApiError } from "@/lib/http";
+import { createApiResponse, handleApiError } from "@/server/actions/http";
 
 export async function authorizeAdmin() {
   try {
@@ -56,7 +56,7 @@ export async function listStaffAction(formData: FormData) {
     throw new Error("VALIDATION_ERROR");
   }
 
-  const result = await listStaff(session.user.id, parsed.data);
+  const result = await listStaff(parsed.data);
   return result;
 }
 
@@ -111,7 +111,6 @@ export async function updateStaffAction(userId: string, formData: FormData) {
     }
 
     await updateStaff({
-      userId,
       ...parsed.data,
     });
 

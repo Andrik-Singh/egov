@@ -39,12 +39,10 @@ export async function sendOtp(data: { phoneNumber: string; code: string }) {
       `[OTP] Twilio send failed for ${mask(data.phoneNumber)}`,
       err,
     );
-    // Do not leak provider details to the client.
     throw new Error("Could not send the verification code. Please try again.");
   }
 }
 
-/** Only used with Twilio: Twilio checks the code, not Better Auth. */
 export async function verifyOtp(data: { phoneNumber: string; code: string }) {
   try {
     const check = await verify().verificationChecks.create({
@@ -53,7 +51,6 @@ export async function verifyOtp(data: { phoneNumber: string; code: string }) {
     });
     return check.status === "approved";
   } catch (err) {
-    // Twilio returns 404 when the code expired or was already used.
     console.error(
       `[OTP] Twilio check failed for ${mask(data.phoneNumber)}`,
       err,

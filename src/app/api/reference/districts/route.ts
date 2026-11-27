@@ -1,4 +1,4 @@
-import { createApiResponse, handleApiError } from "@/lib/http";
+import { createApiResponse, handleApiError } from "@/server/actions/http";
 import {
   getDistricts,
 } from "@/server/services/references";

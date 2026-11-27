@@ -1,5 +1,5 @@
-import { createApiResponse, handleApiError } from "@/lib/http";
-import { getSession, getRoles } from "@/lib/session";
+import { createApiResponse, handleApiError } from "@/server/actions/http";
+import { getSession, getRoles } from "@/lib/auth/session";
 import { staffCreateSchema, staffFiltersSchema } from "@/server/validators";
 import { createStaff, listStaff } from "@/server/services/admin";
 
