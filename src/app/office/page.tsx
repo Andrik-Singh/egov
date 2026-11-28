@@ -116,7 +116,7 @@ export default async function OfficeHomePage() {
             </div>
 
             <Button asChild>
-              <Link href="/office/reports">
+              <Link href="/reports">
                 {t("dashboard.manageReports")}
                 <ArrowUpRight className="ml-2 size-4" />
               </Link>

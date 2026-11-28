@@ -16,9 +16,8 @@ import {
 import { user } from "@/lib/db/schema/auth-schema";
 import { getDistrictScope, getRoles, getSession, getYourDistrict, getYourRoles, requireDistrictScope } from "@/lib/auth/session";
 import { generateReportCode } from "@/server/rules/codes";
-import { SubmitReportData, SubmitReportResult, submitReportFormSchema,type ReportFilters,type ReportListResult,type ReportDetail, reportFiltersSchema } from "../validators/report-form-schema";
-import { use } from "react";
-import { Session } from "node:inspector/promises";
+import { SubmitReportData, SubmitReportResult, submitReportFormSchema,type ReportFilters,type ReportListResult,type ReportDetail, reportFiltersSchema, UpdateReportInput, updateReportSchema } from "../validators/report-form-schema";
+import { isValidReportTransition } from "../rules/report-transitions";
 
 function toDateString(value: Date | string): string {
   if (typeof value === "string") {
@@ -97,6 +96,167 @@ export async function submitReport(
     })
     return { reportId: row.reportId, reportCode };
   });
+}
+
+
+
+async function updateReport({
+  reportId,
+  rawData,
+}: {
+    reportId: number,
+    rawData:Partial<UpdateReportInput>
+  }) {
+  const parsed = updateReportSchema.safeParse(rawData)
+  if (!parsed.success) throw new Error("You sent wrong data")
+  const data = parsed.data
+  const updateData: Partial<typeof diseaseReports.$inferInsert> = {};
+  if (data.status !== undefined) {
+    updateData.status = data.status;
+  }
+
+  if (data.severity !== undefined) {
+    updateData.severity = data.severity;
+  }
+
+  if (data.assignedTo !== undefined) {
+    updateData.assignedTo = data.assignedTo;
+  }
+
+  if (data.resolutionNote !== undefined) {
+    updateData.resolutionNote = data.resolutionNote;
+  }
+  const [updatedReport] = await db
+    .update(diseaseReports)
+    .set(updateData)
+    .where(eq(diseaseReports.id, reportId))
+    .returning();
+
+  if (!updatedReport) {
+    throw new Error("Failed to update report")
+  }
+
+  return {
+    success: true as const,
+    data: updatedReport,
+  };
+}
+
+export async function updateStatus({ reportId, newStatus }: {
+  reportId: number,
+  newStatus:UpdateReportInput['status']
+}) {
+  if(!newStatus) throw new Error("No status sent")
+  const [existingReport] = await db
+      .select()
+      .from(diseaseReports)
+      .where(eq(diseaseReports.id, reportId))
+    .limit(1);
+  if (!existingReport) throw new Error("No report exists")
+  const [role] = await getYourRoles()
+  const valid = role === 'scientist' || role === 'admin'
+  if (!valid) throw new Error("FORBIDDEN")
+  const currentstatus = existingReport.status
+  if (!isValidReportTransition(currentstatus, newStatus)) throw new Error("You cant transition from the current state to desired state")
+  return await updateReport({
+    reportId: reportId,
+    rawData: {
+      status:newStatus
+    }
+  })
+}
+
+export async function updateReportSeverity({ reportId, newSeverity }: {
+  reportId: number,
+  newSeverity:UpdateReportInput['severity']
+}) {
+  if(!newSeverity) throw new Error("No status sent")
+  const [existingReport] = await db
+      .select()
+      .from(diseaseReports)
+      .where(eq(diseaseReports.id, reportId))
+    .limit(1);
+  if (!existingReport) throw new Error("No report exists")
+  const [role] = await getYourRoles()
+  const valid = role === 'scientist' || role === 'admin'
+  if (!valid) throw new Error("FORBIDDEN")
+  const currentSeverity = existingReport.severity
+  if(currentSeverity === newSeverity) throw new Error("Same severity as before")
+  return await updateReport({
+    reportId: reportId,
+    rawData: {
+      severity:newSeverity
+    }
+  })
+}
+
+export async function updateReportAssignee({ reportId, assigneeId }: {
+  reportId: number,
+  assigneeId:UpdateReportInput['assignedTo']
+}) {
+  if(!assigneeId) throw new Error("No assigneeId sent")
+  const [existingReport] = await db
+      .select()
+      .from(diseaseReports)
+      .where(eq(diseaseReports.id, reportId))
+    .limit(1);
+  if (!existingReport) throw new Error("No report exists")
+  const [role] = await getYourRoles()
+  const valid = role === 'scientist' || role === 'admin' || role === 'office'
+  if (!valid) throw new Error("FORBIDDEN")
+  if (existingReport.assignedTo) throw new Error("Already assigned to somebody")
+  return await updateReport({
+    reportId: reportId,
+    rawData: {
+      assignedTo:assigneeId
+    }
+  })
+}
+
+export async function updateReportDisease({ reportId, suspecetedDiseaseId }: {
+  reportId: number,
+  suspecetedDiseaseId:UpdateReportInput['suspectedDiseaseId']
+}) {
+  if (!suspecetedDiseaseId) throw new Error("No suspecetedDiseaseId sent")
+  if(!suspecetedDiseaseId) throw new Error("No assigneeId sent")
+  const [existingReport] = await db
+      .select()
+      .from(diseaseReports)
+      .where(eq(diseaseReports.id, reportId))
+    .limit(1);
+  if (!existingReport) throw new Error("No report exists")
+  const [role] = await getYourRoles()
+  const valid = role === 'scientist' || role === 'admin'
+  if (!valid) throw new Error("FORBIDDEN")
+  if (existingReport.suspectedDiseaseId === suspecetedDiseaseId) throw new Error("Same suspected disease as before")
+  return await updateReport({
+    reportId: reportId,
+    rawData: {
+      suspectedDiseaseId:suspecetedDiseaseId
+    }
+  })
+}
+
+export async function updateResolutionNote({ reportId, resolutionNote }: {
+  reportId: number,
+  resolutionNote:UpdateReportInput['resolutionNote']
+}) {
+  if (!resolutionNote) throw new Error("No suspecetedDiseaseId sent")
+  const [existingReport] = await db
+      .select()
+      .from(diseaseReports)
+      .where(eq(diseaseReports.id, reportId))
+    .limit(1);
+  if (!existingReport) throw new Error("No report exists")
+  const [role] = await getYourRoles()
+  const valid = role === 'scientist' || role === 'admin'
+  if (!valid) throw new Error("FORBIDDEN")
+  return await updateReport({
+    reportId: reportId,
+    rawData: {
+      resolutionNote:resolutionNote
+    }
+  })
 }
 
 async function listReports(

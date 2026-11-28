@@ -1,3 +1,4 @@
+import { diseaseReports } from "@/lib/db/schema";
 import { z } from "zod";
 
 export const severitySchema = z.enum(["low", "moderate", "high", "unknown"]);
@@ -131,22 +132,12 @@ export const reportDetailSchema = reportListItemSchema
     photos: z.array(reportPhotoSchema),
   });
 export type ReportDetail = z.infer<typeof reportDetailSchema>;
+export const updateReportSchema = z.object({
+  status: reportStatusSchema,
+  severity:severitySchema,
+  assignedTo: z.string().nullish(),
+  suspectedDiseaseId:z.number(),
+  resolutionNote: z.string().max(2000).nullable(),
+}).partial();
 
-
-export const updateStatusSchema = z
-  .object({
-    status: reportStatusSchema,
-    assignedTo: z.string().min(1).optional(),
-    resolutionNote: z.string().trim().optional(),
-  })
-  .refine((d) => d.status !== "resolved" || !!d.resolutionNote, {
-    message: "Resolution note is required when resolving a report",
-    path: ["resolutionNote"],
-  });
-export type UpdateStatusData = z.infer<typeof updateStatusSchema>;
-
-export const updateReportStatusArgsSchema = z.object({
-  requesterId: z.string().min(1),
-  reportId: z.coerce.number().int().positive(),
-  data: updateStatusSchema,
-});
+export type UpdateReportInput = z.infer<typeof updateReportSchema>;

@@ -23,15 +23,15 @@ export default async function AdminHomePage() {
       icon: Users,
       label: t("admin.farmerManagement"),
       description: t("admin.farmerManagementDesc"),
-      href: "/admin/farmers",
+      href: "/admin/users",
       actions: [
         {
           label: t("admin.createFarmer"),
-          href: "/admin/farmers/new",
+          href: "/admin/users/new/farmer",
         },
         {
           label: t("admin.manageFarmers"),
-          href: "/admin/farmers",
+          href: "/admin/users",
         },
       ],
     },
@@ -43,11 +43,11 @@ export default async function AdminHomePage() {
       actions: [
         {
           label: t("admin.createStaff"),
-          href: "/admin/staff/new",
+          href: "/admin/users/staff/new",
         },
         {
           label: t("admin.manageStaff"),
-          href: "/admin/staff",
+          href: "/admin/users",
         },
       ],
     },
@@ -64,13 +64,12 @@ export default async function AdminHomePage() {
       icon: Wheat,
       label: t("admin.viewCrops"),
       description: t("admin.cropsDesc"),
-      href: "/admin/crops",
+      href: "/reference/crops",
     },
   ];
 
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-6 py-8">
-      {/* Page heading */}
       <div>
         <h1 className="font-heading text-2xl font-semibold">
           {t("admin.title")}
@@ -129,8 +128,6 @@ export default async function AdminHomePage() {
           );
         })}
       </div>
-
-      {/* District reports */}
       <section className="rounded-xl border bg-card p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-4">
@@ -149,7 +146,7 @@ export default async function AdminHomePage() {
           </div>
 
           <Link
-            href="/admin/reports"
+            href="/reports"
             className={cn(
               "inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90",
               focusRing,
@@ -161,7 +158,6 @@ export default async function AdminHomePage() {
         </div>
       </section>
 
-      {/* Reference management */}
       <section>
         <h2 className="mb-4 text-lg font-semibold">
           {t("admin.quickActions")}
