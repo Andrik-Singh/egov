@@ -363,6 +363,7 @@ export async function getReport(
       municipalityNameEn: municipalities.nameEn,
       assigneeId: assignee.id,
       assigneeName: assignee.name,
+      cropId:crops.id
     })
     .from(diseaseReports)
     .leftJoin(crops, eq(crops.id, diseaseReports.cropId))
@@ -457,6 +458,7 @@ export async function getReport(
     resolutionNote: r.resolutionNote,
     createdAt: r.createdAt,
     releasedResult,
+    cropId:row.cropId,
     photos,
   };
 }

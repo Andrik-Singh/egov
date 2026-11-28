@@ -155,6 +155,12 @@ export async function getDisease(diseaseId?: number):Promise<DiseaseItem[]> {
   const rows = await db.select().from(diseases).where(and(...conditions)).orderBy(diseases.pathogenName)
   return rows
 }
+
+export async function getDiseaseByCrop(cropId:number) {
+  const rows = await db.select().from(cropDiseases).where(eq(cropDiseases.cropId, cropId)).orderBy(cropDiseases.diseaseId)
+  return rows
+}
+
 export function parseAgriOfficeFilters(sp: {
   q?: string;
   level?: string;

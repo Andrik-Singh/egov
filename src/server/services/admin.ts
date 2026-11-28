@@ -1,4 +1,4 @@
-import { and, count, desc, eq, ilike, isNull, or, sql } from "drizzle-orm";
+import { and, count, desc, eq, ilike, isNull, or, SQL, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
   agriOffices,
@@ -12,7 +12,7 @@ import {
 import { user } from "@/lib/db/schema/auth-schema";
 import { auth } from "@/lib/auth/auth";
 import type { AppRole } from "@/lib/permissions";
-import { authorizeRoles } from "@/lib/auth/session";
+import { authorizeRoles, getRoles, getSession, getYourRoles } from "@/lib/auth/session";
 
 
 async function authorizeAdmin() {
@@ -68,12 +68,43 @@ const hasRole = (role: AppRole) => sql`exists (
 export async function listStaff(
   filters: StaffFilters = {},
 ): Promise<PaginatedStaff> {
-  await authorizeAdmin();
+  const session = await getSession()
+  if (!session) throw new Error('UNAUTHORIZED')
+  const [role] =await getRoles(session?.user.id)
+  if (role === 'farmer') throw new Error("FORBIDDEN")
+  const admin = role === 'admin'
+  let scope: SQL | undefined;
+  if (!admin) {
+    if (role !== "office" && role !== "scientist") {
+      throw new Error("FORBIDDEN");
+    }
 
+    const [profile] = await db
+      .select({
+        officeId: staffProfiles.officeId,
+        districtId: staffProfiles.districtId,
+      })
+      .from(staffProfiles)
+      .where(eq(staffProfiles.userId, session.user.id))
+      .limit(1);
+
+    if (!profile) throw new Error("FORBIDDEN");
+
+    if (role === "office") {
+      if (profile.officeId === null) throw new Error("FORBIDDEN");
+
+      scope = eq(staffProfiles.officeId, profile.officeId);
+    } else {
+      if (profile.districtId === null) throw new Error("FORBIDDEN");
+
+      scope = eq(staffProfiles.districtId, profile.districtId);
+    }
+  }
   const page = filters.page ?? 1;
   const pageSize = filters.pageSize ?? 20;
   const pattern = filters.search ? `%${filters.search}%` : null;
   const where = and(
+    scope,
     pattern
       ? or(ilike(user.name, pattern), ilike(user.email, pattern))
       : undefined,

@@ -130,6 +130,7 @@ export const reportDetailSchema = reportListItemSchema
     resolutionNote: z.string().nullable(),
     releasedResult: releasedResultSchema.nullable(),
     photos: z.array(reportPhotoSchema),
+    cropId:z.number().nullish()
   });
 export type ReportDetail = z.infer<typeof reportDetailSchema>;
 export const updateReportSchema = z.object({

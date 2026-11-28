@@ -1,4 +1,4 @@
-import { and, count, eq, ilike, isNull, or, sql } from "drizzle-orm";
+import { and, asc, count, eq, ilike, isNull, or, SQL, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
   farmers,
@@ -6,12 +6,14 @@ import {
   userRoles,
   districts,
   municipalities,
+  agriOffices,
 } from "@/lib/db/schema/business-schema";
 import { user } from "@/lib/db/schema/auth-schema";
-import { requireDistrictScope, getRoles } from "@/lib/auth/session";
+import { requireDistrictScope, getRoles, getYourRoles, getSession } from "@/lib/auth/session";
 import type { AppRole } from "@/lib/permissions";
+import { StaffFilterSchema, staffFiltersSchema } from "../validators";
+import { PaginatedStaff, StaffFilters } from "./admin";
 
-/** Result shape for farmer list. */
 export type FarmerListItem = {
   farmerId: number;
   fullName: string;
@@ -126,149 +128,6 @@ export async function registerFarmer(data: {
   return { farmerId: result[0].farmerId };
 }
 
-/**
- * List farmers with filters and pagination.
- * Office users see only farmers in their district (BR-04).
- * Other roles (scientist, admin) see all.
- */
-export async function listFarmers(
-  requesterId: string,
-  filters: FarmerFilters = {},
-): Promise<PaginatedFarmers> {
-  const roles = await getRoles(requesterId);
-  const isOffice = roles.includes("office");
-  const isAdmin = roles.includes("admin");
-  const isScientist = roles.includes("scientist");
-
-  let districtScope: number | null = null;
-  if (isOffice) {
-    const profile = await db
-      .select({ districtId: staffProfiles.districtId })
-      .from(staffProfiles)
-      .where(eq(staffProfiles.userId, requesterId))
-      .limit(1);
-    districtScope = profile[0]?.districtId ?? null;
-  }
-
-  const page = filters.page ?? 1;
-  const pageSize = filters.pageSize ?? 20;
-  const offset = (page - 1) * pageSize;
-
-  // Build where conditions
-  const conditions = [];
-
-  if (filters.search) {
-    conditions.push(
-      or(
-        ilike(farmers.fullName, `%${filters.search}%`),
-        ilike(farmers.phone, `%${filters.search}%`),
-      ),
-    );
-  }
-
-  if (filters.districtId) {
-    conditions.push(eq(farmers.districtId, filters.districtId));
-  } else if (isOffice && districtScope !== null) {
-    // Office users are scoped to their district unless admin overrides
-    conditions.push(eq(farmers.districtId, districtScope));
-  }
-
-  if (filters.municipalityId) {
-    conditions.push(eq(farmers.municipalityId, filters.municipalityId));
-  }
-
-  if (filters.status) {
-    conditions.push(eq(farmers.status, filters.status));
-  }
-
-  if (filters.hasLogin !== undefined) {
-    if (filters.hasLogin) {
-      conditions.push(sql`${farmers.userId} IS NOT NULL`);
-    } else {
-      conditions.push(isNull(farmers.userId));
-    }
-  }
-
-  const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
-
-  // Get total count
-  const totalResult = await db
-    .select({ count: count() })
-    .from(farmers)
-    .where(whereClause);
-  const total = totalResult[0]?.count ?? 0;
-
-  // Get paginated data with joins
-  const data = await db
-    .select({
-      farmerId: farmers.id,
-      fullName: farmers.fullName,
-      phone: farmers.phone,
-      districtId: farmers.districtId,
-      districtNameEn: districts.nameEn,
-      districtNameNe: districts.nameNe,
-      municipalityId: farmers.municipalityId,
-      municipalityNameEn: municipalities.nameEn,
-      municipalityNameNe: municipalities.nameNe,
-      wardNo: farmers.wardNo,
-      language: farmers.language,
-      smsOptIn: farmers.smsOptIn,
-      status: farmers.status,
-      registeredBy: farmers.registeredBy,
-      hasLogin: sql<boolean>`${farmers.userId} IS NOT NULL`.as("has_login"),
-      createdAt: farmers.createdAt,
-    })
-    .from(farmers)
-    .leftJoin(districts, eq(farmers.districtId, districts.id))
-    .leftJoin(municipalities, eq(farmers.municipalityId, municipalities.id))
-    .where(whereClause)
-    .orderBy(farmers.createdAt)
-    .limit(pageSize)
-    .offset(offset);
-
-  // Fetch registeredBy names separately to avoid complex join
-  const registeredByIds = [
-    ...new Set(
-      data.map((d) => d.registeredBy).filter((id): id is string => id !== null),
-    ),
-  ];
-  const userNames = new Map<string, string>();
-
-  if (registeredByIds.length > 0) {
-    const users = await db
-      .select({ id: user.id, name: user.name })
-      .from(user)
-      .where(
-        sql`${user.id} IN (${sql.join(
-          registeredByIds.map((id) => sql`${id}`),
-          sql`, `,
-        )})`,
-      );
-    for (const u of users) {
-      userNames.set(u.id, u.name ?? "");
-    }
-  }
-
-  const enrichedData = data.map((d) => ({
-    ...d,
-    registeredByName: d.registeredBy
-      ? (userNames.get(d.registeredBy) ?? null)
-      : null,
-  }));
-
-  return {
-    data: enrichedData,
-    page,
-    pageSize,
-    total,
-    totalPages: Math.ceil(total / pageSize),
-  };
-}
-
-/**
- * Get a single farmer by ID.
- * Authorization: farmer sees own, office sees district, scientist/admin see all.
- */
 export async function getFarmer(
   requesterId: string,
   farmerId: number,
@@ -339,10 +198,6 @@ export async function getFarmer(
   };
 }
 
-/**
- * Update farmer profile.
- * Authorization: farmer updates own, office updates in district, admin updates all.
- */
 export async function updateFarmer(
   requesterId: string,
   farmerId: number,
@@ -365,7 +220,6 @@ export async function updateFarmer(
   const isOffice = roles.includes("office");
   const isAdmin = roles.includes("admin");
 
-  // Phone uniqueness check if changing phone
   if (data.phone && data.phone !== farmer.phone) {
     const existing = await db
       .select({ id: farmers.id })
@@ -377,7 +231,6 @@ export async function updateFarmer(
     }
   }
 
-  // Office users cannot change district
   if (
     isOffice &&
     !isAdmin &&
@@ -387,12 +240,9 @@ export async function updateFarmer(
     throw new Error("FORBIDDEN_DISTRICT");
   }
 
-  // Office users can only update farmers in their district
   if (isOffice && !isAdmin) {
     await requireDistrictScope(requesterId, farmer.districtId);
   }
-
-  // Farmers can only update certain fields
   if (isFarmer && !isAdmin && !isOffice) {
     const allowedFields = [
       "fullName",
@@ -411,10 +261,6 @@ export async function updateFarmer(
   await db.update(farmers).set(data).where(eq(farmers.id, farmerId));
 }
 
-/**
- * Link a login account to an existing farmer (BR-06).
- * Only admin or the registering office can do this.
- */
 export async function linkUserToFarmer(
   requesterId: string,
   farmerId: number,
@@ -457,9 +303,125 @@ export async function linkUserToFarmer(
 
   await db.update(farmers).set({ userId }).where(eq(farmers.id, farmerId));
 
-  // Grant farmer role to the user
   await db
     .insert(userRoles)
     .values({ userId, roles: "farmer" })
     .onConflictDoNothing();
+}
+
+const rolesOf = sql<AppRole[]>`coalesce((
+  select array_agg(${userRoles.roles}::text)
+  from ${userRoles}
+  where ${userRoles.userId} = ${user.id}
+), '{}')`;
+const hasRole = (role: AppRole) => sql`exists (
+  select 1 from ${userRoles}
+  where ${userRoles.userId} = ${user.id} and ${userRoles.roles} = ${role}
+)`;
+
+export async function listFarmers(
+  filters: StaffFilters = {},
+): Promise<PaginatedStaff> {
+  const session = await getSession();
+  if (!session) throw new Error("UNAUTHORIZED");
+
+  const [role] = await getRoles(session.user.id);
+  const admin = role === "admin";
+
+  let scope: SQL | undefined;
+
+  if (!admin) {
+    if (role !== "office" && role !== "scientist") {
+      throw new Error("FORBIDDEN");
+    }
+
+    const [profile] = await db
+      .select({
+        officeId: staffProfiles.officeId,
+        districtId: staffProfiles.districtId,
+      })
+      .from(staffProfiles)
+      .where(eq(staffProfiles.userId, session.user.id))
+      .limit(1);
+
+    if (!profile) throw new Error("FORBIDDEN");
+
+    if (role === "office") {
+      if (profile.officeId === null) throw new Error("FORBIDDEN");
+
+      scope = eq(staffProfiles.officeId, profile.officeId);
+    } else {
+      if (profile.districtId === null) throw new Error("FORBIDDEN");
+
+      scope = eq(staffProfiles.districtId, profile.districtId);
+    }
+  }
+
+  const page = filters.page ?? 1;
+  const pageSize = filters.pageSize ?? 20;
+  const pattern = filters.search?.trim()
+    ? `%${filters.search.trim()}%`
+    : null;
+
+  const where = and(
+    scope,
+    hasRole("farmer"),
+
+    pattern
+      ? or(ilike(user.name, pattern), ilike(user.email, pattern))
+      : undefined,
+
+    filters.districtId !== undefined
+      ? eq(staffProfiles.districtId, filters.districtId)
+      : undefined,
+
+    filters.officeId !== undefined
+      ? eq(staffProfiles.officeId, filters.officeId)
+      : undefined,
+
+    filters.banned
+      ? eq(user.banned, true)
+      : or(eq(user.banned, false), isNull(user.banned)),
+  );
+
+  const [data, [{ total }]] = await Promise.all([
+    db
+      .select({
+        userId: user.id,
+        name: user.name,
+        email: user.email,
+        image: user.image,
+        phoneNumber: user.phoneNumber,
+        phoneNumberVerified: user.phoneNumberVerified,
+        createdAt: user.createdAt,
+        roles: rolesOf,
+        officeId: staffProfiles.officeId,
+        officeName: agriOffices.name,
+        districtId: staffProfiles.districtId,
+        districtNameEn: districts.nameEn,
+        districtNameNe: districts.nameNe,
+      })
+      .from(user)
+      .leftJoin(farmers, eq(farmers.userId, user.id))
+      .leftJoin(agriOffices, eq(staffProfiles.officeId, agriOffices.id))
+      .leftJoin(districts, eq(staffProfiles.districtId, districts.id))
+      .where(where)
+      .orderBy(asc(user.createdAt))
+      .limit(pageSize)
+      .offset((page - 1) * pageSize),
+
+    db
+      .select({ total: count() })
+      .from(user)
+      .leftJoin(staffProfiles, eq(staffProfiles.userId, user.id))
+      .where(where),
+  ]);
+
+  return {
+    data,
+    page,
+    pageSize,
+    total,
+    totalPages: Math.ceil(total / pageSize),
+  };
 }

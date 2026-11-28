@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-/** Common validation helpers. */
 export const nepalPhoneSchema = z
   .string()
   .regex(
@@ -69,7 +68,6 @@ export const appRoleSchema = z.enum([
   "admin",
 ]);
 
-/** Profile update schema. */
 export const profileUpdateSchema = z.object({
   name: nonEmptyString.optional(),
   phone: nepalPhoneSchema.optional(),
@@ -80,7 +78,6 @@ export const profileUpdateSchema = z.object({
   smsOptIn: z.boolean().optional(),
 });
 
-/** Farmer registration (office-assisted). */
 export const farmerRegistrationSchema = z.object({
   fullName: nonEmptyString.max(120),
   phone: nepalPhoneSchema,
@@ -91,7 +88,6 @@ export const farmerRegistrationSchema = z.object({
   smsOptIn: z.boolean().default(true),
 });
 
-/** Disease report submission. */
 export const reportSubmissionSchema = z.object({
   cropId: z.number().int().positive(),
   suspectedDiseaseId: z.number().int().positive().optional(),
@@ -120,7 +116,6 @@ export const sampleRegistrationSchema = z.object({
   testType: testTypeSchema.default("conventional"),
 });
 
-/** Sample status transition. */
 export const sampleTransitionSchema = z
   .object({
     to: sampleStatusSchema,
@@ -282,3 +277,4 @@ export const staffFiltersSchema = paginationSchema.extend({
   officeId: z.number().int().positive().optional(),
   banned: z.boolean().optional(),
 });
+export type StaffFilterSchema=z.infer<typeof staffFiltersSchema>
