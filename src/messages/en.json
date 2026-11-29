@@ -230,7 +230,10 @@
   "reports.severity.high": "High",
   "reports.severity.unknown": "Unknown",
   "common.submitting": "Submitting...",
-
+  "reports.myReportsDesc": "View and filter your submitted disease reports.",
+  "reports.noMatches": "No matching reports",
+  "reports.noMatchesDesc": "No reports match the selected filters. Try adjusting the filters or clear them.",
+  "common.all": "All",
   "samples.title": "Sample Management",
   "samples.new": "Register New Sample",
   "samples.list": "Sample List",
@@ -384,6 +387,20 @@
   "admin.officesDesc": "Agriculture offices by district",
   "admin.cropsDesc": "Crops that can be reported",
   "admin.diseasesDesc": "Diseases used in reports and lab results",
+  "admin.farmerManagement": "Farmer Management",
+  "admin.farmerManagementDesc": "Create and manage registered farmers.",
+  "admin.createFarmer": "Create farmer",
+  "admin.manageFarmers": "Manage farmers",
+
+  "admin.staffManagement": "Staff Management",
+  "admin.staffManagementDesc": "Create and manage staff members.",
+  "admin.createStaff": "Create staff",
+  "admin.manageStaff": "Manage staff",
+
+  "admin.viewCrops": "Crops",
+  "admin.districtReports": "District Reports",
+  "admin.districtReportsDesc": "Review and manage disease reports submitted in your district.",
+  "admin.manageReports": "Manage reports",
 
   "common.save": "Save",
   "common.cancel": "Cancel",

@@ -9,9 +9,7 @@ import {
   agriOffices,
 } from "@/lib/db/schema/business-schema";
 import { user } from "@/lib/db/schema/auth-schema";
-import { requireDistrictScope, getRoles, getYourRoles, getSession } from "@/lib/auth/session";
-import type { AppRole } from "@/lib/permissions";
-import { StaffFilterSchema, staffFiltersSchema } from "../validators";
+import { requireDistrictScope, getRoles, getYourRoles, getSession, AppRole } from "@/lib/auth/session";
 import { PaginatedStaff, StaffFilters } from "./admin";
 
 export type FarmerListItem = {

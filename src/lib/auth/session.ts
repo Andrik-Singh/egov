@@ -102,12 +102,15 @@ export async function authorizeRoles(
     roles,
   };
 }
-export async function getRedirectPath(): Promise<string> {
-  const roles = await getYourRoles()
+export function pathForRoles(roles: AppRole[]): string {
   if (roles.includes("admin")) return "/admin";
   if (roles.includes("scientist")) return "/scientist";
   if (roles.includes("lab")) return "/lab";
   if (roles.includes("office")) return "/office";
   if (roles.includes("farmer")) return "/farmer";
   return "/";
+}
+
+export async function getRedirectPath(): Promise<string> {
+  return pathForRoles(await getYourRoles());
 }

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { createApiResponse, handleApiError } from "@/server/actions/http";
 import {
-  getAgriOffices,
+  searchAgriOffices,
 } from "@/server/services/references";
 import { agriOfficesResultSchema } from "@/server/validators/get/references";
 import { createOfficeAction } from "@/server/actions/references";
@@ -21,7 +21,9 @@ export async function GET(request: Request) {
       return handleApiError(query.error);
     }
 
-    const raw = await getAgriOffices(query.data.districtId);
+    const raw = await searchAgriOffices({
+      ...query.data
+    });
     const parsed = agriOfficesResultSchema.parse(raw);
 
     return createApiResponse(parsed);

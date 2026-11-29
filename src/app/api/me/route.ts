@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { farmers, staffProfiles, user } from "@/lib/db/schema";
-import { getSession, requireAuthAndRoles } from "@/lib/auth/session";
+import { getSession } from "@/lib/auth/session";
 import { profileUpdateSchema } from "@/server/validators";
 import { createApiResponse, handleApiError } from "@/server/actions/http";
 import { z } from "zod";

@@ -34,7 +34,7 @@ export async function PATCH(
       if (!parsed.success) {
         return handleApiError(parsed.error);
       }
-      await resetStaffPassword(user.id, id, parsed.data.newPassword);
+      await resetStaffPassword(user.id, parsed.data.newPassword);
       return createApiResponse({ success: true });
     }
 
@@ -44,7 +44,6 @@ export async function PATCH(
     }
 
     await updateStaff({
-      requesterId: user.id,
       userId: id,
       ...parsed.data,
     });
@@ -62,7 +61,7 @@ export async function DELETE(
   try {
     const user = await requireAdmin();
     const { id } = await params;
-    await deactivateStaff(user.id, id);
+    await deactivateStaff(id);
     return createApiResponse({ success: true });
   } catch (error) {
     return handleApiError(error);
@@ -76,7 +75,7 @@ export async function POST(
   try {
     const user = await requireAdmin();
     const { id } = await params;
-    await reactivateStaff(user.id, id);
+    await reactivateStaff(id);
     return createApiResponse({ success: true });
   } catch (error) {
     return handleApiError(error);

@@ -229,8 +229,11 @@
   "reports.severity.moderate": "मध्यम",
   "reports.severity.high": "उच्च",
   "reports.severity.unknown": "अज्ञात",
+  "reports.myReportsDesc": "तपाईंले पेश गरेका रोग रिपोर्टहरू हेर्नुहोस् र फिल्टर गर्नुहोस्।",
+  "reports.noMatches": "मिल्दो रिपोर्ट फेला परेन",
+  "reports.noMatchesDesc": "चयन गरिएका फिल्टरअनुसार कुनै रिपोर्ट मिलेन। फिल्टर परिवर्तन गर्नुहोस् वा हटाउनुहोस्।",
   "common.submitting": "पेश गर्दै...",
-
+  "common.all": "सबै",
   "samples.title": "नमूना व्यवस्थापन",
   "samples.new": "नयाँ नमूना दर्ता",
   "samples.list": "नमूना सूची",
@@ -384,6 +387,20 @@
   "admin.officesDesc": "जिल्ला अनुसार कृषि कार्यालयहरू",
   "admin.cropsDesc": "रिपोर्ट गर्न मिल्ने बालीहरू",
   "admin.diseasesDesc": "रिपोर्ट र प्रयोगशाला नतिजामा प्रयोग हुने रोगहरू",
+  "admin.farmerManagement": "किसान व्यवस्थापन",
+  "admin.farmerManagementDesc": "दर्ता भएका किसानहरू सिर्जना र व्यवस्थापन गर्नुहोस्।",
+  "admin.createFarmer": "किसान थप्नुहोस्",
+  "admin.manageFarmers": "किसान व्यवस्थापन",
+
+  "admin.staffManagement": "कर्मचारी व्यवस्थापन",
+  "admin.staffManagementDesc": "कर्मचारीहरू सिर्जना तथा व्यवस्थापन गर्नुहोस्।",
+  "admin.createStaff": "कर्मचारी थप्नुहोस्",
+  "admin.manageStaff": "कर्मचारी व्यवस्थापन",
+
+  "admin.viewCrops": "बालीहरू",
+  "admin.districtReports": "जिल्लाका रिपोर्टहरू",
+  "admin.districtReportsDesc": "आफ्नो जिल्लामा दर्ता भएका रोगका रिपोर्टहरू समीक्षा र व्यवस्थापन गर्नुहोस्।",
+  "admin.manageReports": "रिपोर्ट व्यवस्थापन",
 
   "common.save": "सुरक्षित गर्नुहोस्",
   "common.cancel": "रद्द गर्नुहोस्",

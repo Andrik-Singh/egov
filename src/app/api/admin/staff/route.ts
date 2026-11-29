@@ -44,7 +44,7 @@ export async function GET(request: Request) {
       return handleApiError(parsed.error);
     }
 
-    const result = await listStaff(session.user.id, parsed.data);
+    const result = await listStaff(parsed.data);
     return createApiResponse(result.data, {
       page: result.page,
       pageSize: result.pageSize,

@@ -2,8 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { getSession } from "@/lib/auth/session";
-import { listReports, submitReport } from "@/server/services/report";
-import { createApiResponse, handleApiError } from "@/server/actions/http";
+import {  getYourReportList, submitReport } from "@/server/services/report";
+import { handleApiError } from "@/server/actions/http";
 import { normalizeFormInput } from "@/lib/utils";
 import { reportFiltersSchema, submitReportFormSchema } from "../validators/report-form-schema";
 
@@ -69,5 +69,5 @@ export async function listReportsAction(formData:unknown) {
     throw new Error("VALIDATION_ERROR");
   }
 
-  return listReports(parsed.data);
+  return getYourReportList(parsed.data);
 }

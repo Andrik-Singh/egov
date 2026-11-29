@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { Footer } from "@/components/shared/footer";
 import Header from "@/components/shared/header/header";
-import { requireAuthAndRoles } from "@/lib/auth/session";
+import { requireRole } from "@/lib/auth/session";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +11,7 @@ export default async function LabLayout({
   children: React.ReactNode;
 }) {
   try {
-    await requireAuthAndRoles("lab");
+    await requireRole("lab");
   } catch {
     redirect("/login");
   }

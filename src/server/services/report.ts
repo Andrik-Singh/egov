@@ -86,177 +86,109 @@ export async function submitReport(
       .update(diseaseReports)
       .set({ reportCode })
       .where(eq(diseaseReports.id, row.reportId));
-    data.photos.map(async(p) => {
-      await tx.insert(reportPhotos).values({
-        fileId: p.fileId,
-        url: p.url,
-        caption: p.caption,
-        reportId:row.reportId
-      })
-    })
+    if (data.photos.length > 0) {
+      await tx.insert(reportPhotos).values(
+        data.photos.map((p) => ({
+          fileId: p.fileId,
+          url: p.url,
+          caption: p.caption,
+          reportId: row.reportId,
+        })),
+      );
+    }
     return { reportId: row.reportId, reportCode };
   });
 }
 
+export type EditField =
+  | "status"
+  | "severity"
+  | "assignedTo"
+  | "suspectedDiseaseId"
+  | "resolutionNote";
+
+const STAFF = ["scientist", "admin"];
+
+export const FIELD_ROLES: Record<EditField, string[]> = {
+  status: [...STAFF, "office"],
+  severity: STAFF,
+  assignedTo: [...STAFF, "office"],
+  suspectedDiseaseId: STAFF,
+  resolutionNote: STAFF,
+};
+
+export const canEditField = (role: string, field: string) =>
+  FIELD_ROLES[field as EditField]?.includes(role) ?? false;
+
+export const canEdit = (role: string) =>
+  Object.fromEntries(
+    Object.entries(FIELD_ROLES).map(([field, roles]) => [field, roles.includes(role)]),
+  ) as Record<EditField, boolean>;
 
 
-async function updateReport({
+export async function updateReport({
   reportId,
   rawData,
 }: {
-    reportId: number,
-    rawData:Partial<UpdateReportInput>
-  }) {
-  const parsed = updateReportSchema.safeParse(rawData)
-  if (!parsed.success) throw new Error("You sent wrong data")
-  const data = parsed.data
-  const updateData: Partial<typeof diseaseReports.$inferInsert> = {};
-  if (data.status !== undefined) {
-    updateData.status = data.status;
+  reportId: number;
+  rawData: Partial<UpdateReportInput>;
+}) {
+  const parsed = updateReportSchema.safeParse(rawData);
+  if (!parsed.success) throw new Error("Invalid data");
+
+  const changes = Object.fromEntries(
+    Object.entries(parsed.data).filter(([, value]) => value !== undefined),
+  ) as Partial<typeof diseaseReports.$inferInsert>;
+  const fields = Object.keys(changes);
+  if (fields.length === 0) throw new Error("Nothing to update");
+  const [role] = await getYourRoles();
+  if (!fields.every((field) => canEditField(role, field))) {
+    throw new Error("FORBIDDEN");
   }
 
-  if (data.severity !== undefined) {
-    updateData.severity = data.severity;
+  let sameStatus
+  if (changes.status !== undefined || changes.assignedTo) {
+    const [current] = await db
+      .select({
+        status: diseaseReports.status,
+        assigneeId: diseaseReports.assignedTo,
+      })
+      .from(diseaseReports)
+      .where(eq(diseaseReports.id, reportId))
+      .limit(1);
+    if (!current) throw new Error("No report exists");
+
+    if (changes.status !== undefined) {
+      const assigneeAfter =
+        changes.assignedTo !== undefined ? changes.assignedTo : current.assigneeId;
+
+      if (!assigneeAfter && changes.status !== "submitted") {
+        throw new Error("Choose a scientist to move forward");
+      }
+      if (!isValidReportTransition(current.status, changes.status)) {
+        throw new Error("You can't move the report from its current status to that one");
+      }
+    } else if (
+      changes.assignedTo &&
+      changes.assignedTo !== current.assigneeId &&
+      current.status !== "under_review" &&
+      isValidReportTransition(current.status, "under_review")
+    ) {
+      changes.status = "under_review";
+    }
+
+    sameStatus = eq(diseaseReports.status, current.status);
   }
 
-  if (data.assignedTo !== undefined) {
-    updateData.assignedTo = data.assignedTo;
-  }
-
-  if (data.resolutionNote !== undefined) {
-    updateData.resolutionNote = data.resolutionNote;
-  }
-  const [updatedReport] = await db
+  const [updated] = await db
     .update(diseaseReports)
-    .set(updateData)
-    .where(eq(diseaseReports.id, reportId))
+    .set(changes)
+    .where(and(eq(diseaseReports.id, reportId), sameStatus))
     .returning();
 
-  if (!updatedReport) {
-    throw new Error("Failed to update report")
-  }
+  if (!updated) throw new Error("Report not found, or it changed while saving");
 
-  return {
-    success: true as const,
-    data: updatedReport,
-  };
-}
-
-export async function updateStatus({ reportId, newStatus }: {
-  reportId: number,
-  newStatus:UpdateReportInput['status']
-}) {
-  if(!newStatus) throw new Error("No status sent")
-  const [existingReport] = await db
-      .select()
-      .from(diseaseReports)
-      .where(eq(diseaseReports.id, reportId))
-    .limit(1);
-  if (!existingReport) throw new Error("No report exists")
-  const [role] = await getYourRoles()
-  const valid = role === 'scientist' || role === 'admin'
-  if (!valid) throw new Error("FORBIDDEN")
-  const currentstatus = existingReport.status
-  if (!isValidReportTransition(currentstatus, newStatus)) throw new Error("You cant transition from the current state to desired state")
-  return await updateReport({
-    reportId: reportId,
-    rawData: {
-      status:newStatus
-    }
-  })
-}
-
-export async function updateReportSeverity({ reportId, newSeverity }: {
-  reportId: number,
-  newSeverity:UpdateReportInput['severity']
-}) {
-  if(!newSeverity) throw new Error("No status sent")
-  const [existingReport] = await db
-      .select()
-      .from(diseaseReports)
-      .where(eq(diseaseReports.id, reportId))
-    .limit(1);
-  if (!existingReport) throw new Error("No report exists")
-  const [role] = await getYourRoles()
-  const valid = role === 'scientist' || role === 'admin'
-  if (!valid) throw new Error("FORBIDDEN")
-  const currentSeverity = existingReport.severity
-  if(currentSeverity === newSeverity) throw new Error("Same severity as before")
-  return await updateReport({
-    reportId: reportId,
-    rawData: {
-      severity:newSeverity
-    }
-  })
-}
-
-export async function updateReportAssignee({ reportId, assigneeId }: {
-  reportId: number,
-  assigneeId:UpdateReportInput['assignedTo']
-}) {
-  if(!assigneeId) throw new Error("No assigneeId sent")
-  const [existingReport] = await db
-      .select()
-      .from(diseaseReports)
-      .where(eq(diseaseReports.id, reportId))
-    .limit(1);
-  if (!existingReport) throw new Error("No report exists")
-  const [role] = await getYourRoles()
-  const valid = role === 'scientist' || role === 'admin' || role === 'office'
-  if (!valid) throw new Error("FORBIDDEN")
-  if (existingReport.assignedTo) throw new Error("Already assigned to somebody")
-  return await updateReport({
-    reportId: reportId,
-    rawData: {
-      assignedTo:assigneeId
-    }
-  })
-}
-
-export async function updateReportDisease({ reportId, suspecetedDiseaseId }: {
-  reportId: number,
-  suspecetedDiseaseId:UpdateReportInput['suspectedDiseaseId']
-}) {
-  if (!suspecetedDiseaseId) throw new Error("No suspecetedDiseaseId sent")
-  if(!suspecetedDiseaseId) throw new Error("No assigneeId sent")
-  const [existingReport] = await db
-      .select()
-      .from(diseaseReports)
-      .where(eq(diseaseReports.id, reportId))
-    .limit(1);
-  if (!existingReport) throw new Error("No report exists")
-  const [role] = await getYourRoles()
-  const valid = role === 'scientist' || role === 'admin'
-  if (!valid) throw new Error("FORBIDDEN")
-  if (existingReport.suspectedDiseaseId === suspecetedDiseaseId) throw new Error("Same suspected disease as before")
-  return await updateReport({
-    reportId: reportId,
-    rawData: {
-      suspectedDiseaseId:suspecetedDiseaseId
-    }
-  })
-}
-
-export async function updateResolutionNote({ reportId, resolutionNote }: {
-  reportId: number,
-  resolutionNote:UpdateReportInput['resolutionNote']
-}) {
-  if (!resolutionNote) throw new Error("No suspecetedDiseaseId sent")
-  const [existingReport] = await db
-      .select()
-      .from(diseaseReports)
-      .where(eq(diseaseReports.id, reportId))
-    .limit(1);
-  if (!existingReport) throw new Error("No report exists")
-  const [role] = await getYourRoles()
-  const valid = role === 'scientist' || role === 'admin'
-  if (!valid) throw new Error("FORBIDDEN")
-  return await updateReport({
-    reportId: reportId,
-    rawData: {
-      resolutionNote:resolutionNote
-    }
-  })
+  return { success: true as const, data: updated };
 }
 
 async function listReports(
@@ -296,6 +228,8 @@ async function listReports(
       reportCode: diseaseReports.reportCode,
       farmerName: farmers.fullName,
       symptomsText: diseaseReports.symptomsText,
+      suspectedDiseaseId: diseaseReports.suspectedDiseaseId,
+      cropId:diseaseReports.cropId,
       severity: diseaseReports.severity,
       observedOn: diseaseReports.observedOn,
       status: diseaseReports.status,
@@ -329,6 +263,8 @@ async function listReports(
       farmerName: r.farmerName ?? "Unknown",
       photoCount: r.photoCount ?? 0,
       sampleStatus: r.sampleStatus ?? null,
+      suspectedDiseaseId: r.suspectedDiseaseId ?? null,
+      cropId:r.cropId
     })),
     page,
     pageSize,
@@ -363,7 +299,7 @@ export async function getReport(
       municipalityNameEn: municipalities.nameEn,
       assigneeId: assignee.id,
       assigneeName: assignee.name,
-      cropId:crops.id
+      cropId: crops.id,
     })
     .from(diseaseReports)
     .leftJoin(crops, eq(crops.id, diseaseReports.cropId))
@@ -458,7 +394,8 @@ export async function getReport(
     resolutionNote: r.resolutionNote,
     createdAt: r.createdAt,
     releasedResult,
-    cropId:row.cropId,
+    cropId: row.cropId,
+    suspectedDiseaseId:r.suspectedDiseaseId,
     photos,
   };
 }

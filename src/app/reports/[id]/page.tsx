@@ -1,6 +1,6 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowLeft, CalendarDays, FlaskConical, ImageOff, MapPin, User } from "lucide-react"
+import { ArrowLeft, CalendarDays, FlaskConical, ImageOff, MapPin, Pencil, User } from "lucide-react"
 
 import { getReport } from "@/server/services/report"
 
@@ -58,18 +58,30 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
           <h1 className="text-2xl font-semibold tracking-tight">
             {report.cropNameEn ?? "Crop not recorded"}
             {report.cropNameNe && (
-              <span className="ml-2 font-normal text-muted-foreground">{report.cropNameNe}</span>
+              <span className="ml-2 font-normal text-muted-foreground">
+                {report.cropNameNe}
+              </span>
             )}
           </h1>
           <p className="text-sm text-muted-foreground">
             {report.reportCode ?? `Report ${report.reportId}`}
           </p>
         </div>
-        <div className="flex gap-2">
-          <Badge variant={SEVERITY_VARIANT[report.severity]?? "outline"}>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge variant={SEVERITY_VARIANT[report.severity] ?? "outline"}>
             {sentence(String(report.severity))}
           </Badge>
-          <Badge variant="outline">{sentence(String(report.status))}</Badge>
+          <Badge variant="outline">
+            {sentence(String(report.status))}
+          </Badge>
+
+          <Button variant="outline" size="sm" asChild>
+            <Link href={`/reports/${report.reportId}/edit`}>
+              <Pencil className="mr-2 size-4" />
+              Edit report
+            </Link>
+          </Button>
         </div>
       </div>
 

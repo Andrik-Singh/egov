@@ -111,6 +111,7 @@ export async function updateStaffAction(userId: string, formData: FormData) {
     }
 
     await updateStaff({
+      userId:user.id,
       ...parsed.data,
     });
 

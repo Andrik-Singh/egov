@@ -1,268 +1,254 @@
-import { describe, expect, it, vi, beforeEach } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db";
-import * as reportService from "./report";
 import { getRoles, requireDistrictScope } from "@/lib/auth/session";
+import * as reportService from "./report";
 
-// Mock the database - following the pattern in session.test.ts
+
 vi.mock("@/lib/db", () => ({
   db: {
-    select: vi.fn().mockReturnThis(),
-    from: vi.fn().mockReturnThis(),
-    where: vi.fn().mockReturnThis(),
-    limit: vi.fn().mockReturnThis(),
-    leftJoin: vi.fn().mockReturnThis(),
-    orderBy: vi.fn().mockReturnThis(),
-    offset: vi.fn().mockReturnThis(),
-    insert: vi.fn().mockReturnThis(),
-    values: vi.fn().mockReturnThis(),
-    returning: vi.fn().mockReturnThis(),
-    update: vi.fn().mockReturnThis(),
-    set: vi.fn().mockReturnThis(),
-    delete: vi.fn().mockReturnThis(),
-    execute: vi.fn().mockResolvedValue([]),
+    select: vi.fn(),
+    transaction: vi.fn(),
   },
 }));
 
-// Mock session helpers
-vi.mock("@/lib/session", () => ({
+vi.mock("@/lib/auth/session", () => ({
   getRoles: vi.fn(),
-  requireDistrictScope: vi.fn(),
+  getYourRoles: vi.fn(),
+  getYourDistrict: vi.fn(),
+  getDistrictScope: vi.fn(),
   getSession: vi.fn(),
+  requireDistrictScope: vi.fn(),
 }));
 
-// Mock storage
-vi.mock("@/server/storage", () => ({
-  generateStorageKey: vi.fn().mockReturnValue("test-key.jpg"),
-  getStorageService: vi.fn().mockReturnValue({
-    createUploadUrl: vi.fn().mockResolvedValue({
-      uploadUrl: "http://test.com/upload",
-      storageKey: "test-key.jpg",
-      expiresIn: 3600,
+vi.mock("@/server/rules/codes", () => ({
+  generateReportCode: vi.fn(
+    (id: number) => `RPT-2026-${String(id).padStart(6, "0")}`,
+  ),
+}));
+
+vi.mock("../validators/report-form-schema", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("../validators/report-form-schema")>();
+  return {
+    ...actual,
+    submitReportFormSchema: {
+      parse: (d: any) => ({ photos: [], ...d }),
+    },
+  };
+});
+
+const selectLimit = (result: unknown[]) => ({
+  from: vi.fn().mockReturnValue({
+    where: vi.fn().mockReturnValue({
+      limit: vi.fn().mockResolvedValue(result),
     }),
   }),
-}));
+});
 
-// Mock code generation
-vi.mock("@/server/rules/codes", () => ({
-  generateReportCode: vi
-    .fn()
-    .mockImplementation(
-      (id) => `RPT-${new Date().getFullYear()}-${String(id).padStart(6, "0")}`,
-    ),
-}));
+const mockReportId = 100;
 
-// Use actual transition rules (test them in report-transitions.test.ts)
+/** Fake transaction client. */
+const tx = {
+  insert: vi.fn(),
+  update: vi.fn(),
+};
 
 describe("Report Service - Business Rules", () => {
-  const mockFarmerUserId = "farmer-user-1";
-  const mockOfficeUserId = "office-user-1";
-  const mockScientistUserId = "scientist-user-1";
-  const mockAdminUserId = "admin-user-1";
-  const mockDistrictId = 5;
-  const mockReportId = 100;
-  const mockFarmerId = 10;
-  const mockCropId = 1;
+  const farmerUserId = "farmer-user-1";
+  const officeUserId = "office-user-1";
+  const districtId = 5;
+  const cropId = 1;
 
   const validReportData = {
-    cropId: mockCropId,
+    cropId,
     symptomsText: "Yellow spots on leaves",
     severity: "unknown" as const,
     observedOn: new Date("2026-11-15"),
-    districtId: mockDistrictId,
-    channel: "web" as const,
-  };
+    districtId,
+    photos: [],
+  } as any;
 
   beforeEach(() => {
-    vi.clearAllMocks();
+    vi.mocked(db.select).mockReset();
+    vi.mocked(db.transaction).mockReset();
+    vi.mocked(getRoles).mockReset();
+    vi.mocked(requireDistrictScope).mockReset();
+    tx.insert.mockReset();
+    tx.update.mockReset();
+
+    // db.transaction(cb) just runs cb with the fake tx
+    vi.mocked(db.transaction).mockImplementation(async (cb: any) => cb(tx));
+
+    // tx.insert(table).values(v) is awaitable AND has .returning()
+    tx.insert.mockImplementation(() => ({
+      values: vi.fn(() => {
+        const p: any = Promise.resolve(undefined);
+        p.returning = vi.fn().mockResolvedValue([{ reportId: mockReportId }]);
+        return p;
+      }),
+    }));
+
+    // tx.update(table).set(v).where(cond)
+    tx.update.mockImplementation(() => ({
+      set: vi.fn().mockReturnValue({
+        where: vi.fn().mockResolvedValue(undefined),
+      }),
+    }));
   });
 
   describe("Authorization - Role-based access", () => {
-    it("allows farmer to submit report for own farm", async () => {
-      (getRoles as any).mockResolvedValue(["farmer"]);
-
-      // Farmer lookup
-      (db.select as any).mockReturnValueOnce({
-        from: vi.fn().mockReturnValue({
-          where: vi.fn().mockReturnValue({
-            limit: vi.fn().mockResolvedValue([{ id: mockFarmerId }]),
-          }),
-        }),
-      });
-
-      // Crop check
-      (db.select as any).mockReturnValueOnce({
-        from: vi.fn().mockReturnValue({
-          where: vi.fn().mockReturnValue({
-            limit: vi.fn().mockResolvedValue([{ id: mockCropId }]),
-          }),
-        }),
-      });
-
-      // Insert result
-      (db.insert as any).mockReturnValueOnce({
-        values: vi.fn().mockReturnValue({
-          returning: vi.fn().mockResolvedValue([
-            {
-              reportId: mockReportId,
-              reportCode: `RPT-${new Date().getFullYear()}-000100`,
-            },
-          ]),
-        }),
-      });
+    it("allows farmer with a farmer profile to submit a report", async () => {
+      vi.mocked(getRoles).mockResolvedValue(["farmer"]);
+      vi.mocked(db.select)
+        .mockReturnValueOnce(selectLimit([{ id: 10 }]) as any) // farmer lookup
+        .mockReturnValueOnce(selectLimit([{ id: cropId }]) as any); // crop check
 
       const result = await reportService.submitReport(
-        { ...validReportData, farmerId: mockFarmerId },
-        mockFarmerUserId,
+        validReportData,
+        farmerUserId,
         "web",
       );
 
       expect(result.reportId).toBe(mockReportId);
+      expect(result.reportCode).toBe("RPT-2026-000100");
     });
 
-    it("allows office user to submit report in their district", async () => {
-      (getRoles as any).mockResolvedValue(["office"]);
-      (requireDistrictScope as any).mockResolvedValue(undefined);
+    it("rejects a farmer user who has no farmer profile", async () => {
+      vi.mocked(getRoles).mockResolvedValue(["farmer"]);
+      vi.mocked(db.select).mockReturnValueOnce(selectLimit([]) as any);
 
-      // Crop check
-      (db.select as any).mockReturnValueOnce({
-        from: vi.fn().mockReturnValue({
-          where: vi.fn().mockReturnValue({
-            limit: vi.fn().mockResolvedValue([{ id: mockCropId }]),
-          }),
-        }),
-      });
+      await expect(
+        reportService.submitReport(validReportData, farmerUserId, "web"),
+      ).rejects.toThrow("NO_FARMER_PROFILE");
+      expect(db.transaction).not.toHaveBeenCalled();
+    });
 
-      // Insert result
-      (db.insert as any).mockReturnValueOnce({
-        values: vi.fn().mockReturnValue({
-          returning: vi.fn().mockResolvedValue([
-            {
-              reportId: mockReportId,
-              reportCode: `RPT-${new Date().getFullYear()}-000100`,
-            },
-          ]),
-        }),
-      });
+    it("rejects roles that cannot submit reports (scientist)", async () => {
+      vi.mocked(getRoles).mockResolvedValue(["scientist"]);
+
+      await expect(
+        reportService.submitReport(validReportData, "sci-1", "web"),
+      ).rejects.toThrow("FORBIDDEN");
+      expect(db.select).not.toHaveBeenCalled();
+    });
+
+    it("allows office user to submit a report in their district", async () => {
+      vi.mocked(getRoles).mockResolvedValue(["office"]);
+      vi.mocked(requireDistrictScope).mockResolvedValue(undefined);
+      vi.mocked(db.select).mockReturnValueOnce(
+        selectLimit([{ id: cropId }]) as any,
+      );
 
       const result = await reportService.submitReport(
-        { ...validReportData, farmerId: mockFarmerId },
-        mockOfficeUserId,
+        validReportData,
+        officeUserId,
         "office_assisted",
       );
 
+      expect(requireDistrictScope).toHaveBeenCalledWith(
+        officeUserId,
+        districtId,
+      );
       expect(result.reportId).toBe(mockReportId);
     });
 
-    it("rejects office user from different district", async () => {
-      (getRoles as any).mockResolvedValue(["office"]);
-      (requireDistrictScope as any).mockResolvedValue(undefined);
-
-      await expect(
-        reportService.submitReport(validReportData, mockOfficeUserId, "web"),
-      ).rejects.toThrow("FORBIDDEN");
-    });
-
-    it("rejects report submission for non-authorized user (farmer submitting for another farmer)", async () => {
-      (getRoles as any).mockResolvedValue(["farmer"]);
-
-      // Farmer lookup
-      (db.select as any).mockReturnValueOnce({
-        from: vi.fn().mockReturnValue({
-          where: vi.fn().mockReturnValue({
-            limit: vi.fn().mockResolvedValue([{ id: mockFarmerId }]),
-          }),
-        }),
-      });
-
-      // Crop check
-      (db.select as any).mockReturnValueOnce({
-        from: vi.fn().mockReturnValue({
-          where: vi.fn().mockReturnValue({
-            limit: vi.fn().mockResolvedValue([{ id: mockCropId }]),
-          }),
-        }),
-      });
-
-      await expect(
-        reportService.submitReport(
-          { ...validReportData, farmerId: 999 },
-          mockFarmerUserId,
-          "web",
-        ),
-      ).rejects.toThrow("FORBIDDEN");
-    });
-  });
-
-  describe("Office-assisted channel submission", () => {
-    it("allows office to submit for farmer in their district", async () => {
-      (getRoles as any).mockResolvedValue(["office"]);
-      (requireDistrictScope as any).mockResolvedValue(undefined);
-
-      // Crop check
-      (db.select as any).mockReturnValueOnce({
-        from: vi.fn().mockReturnValue({
-          where: vi.fn().mockReturnValue({
-            limit: vi.fn().mockResolvedValue([{ id: mockCropId }]),
-          }),
-        }),
-      });
-
-      // Insert result
-      (db.insert as any).mockReturnValueOnce({
-        values: vi.fn().mockReturnValue({
-          returning: vi.fn().mockResolvedValue([
-            {
-              reportId: mockReportId,
-              reportCode: `RPT-${new Date().getFullYear()}-000100`,
-            },
-          ]),
-        }),
-      });
-
-      const result = await reportService.submitReport(
-        { ...validReportData, farmerId: mockFarmerId },
-        mockOfficeUserId,
-        "office_assisted",
-      );
-
-      expect(result.reportCode).toBe(`RPT-${new Date().getFullYear()}-000100`);
-    });
-
-    it("rejects office from different district", async () => {
-      (getRoles as any).mockResolvedValue(["office"]);
-      (requireDistrictScope as any).mockRejectedValue(
+    it("rejects office user submitting for a different district", async () => {
+      vi.mocked(getRoles).mockResolvedValue(["office"]);
+      vi.mocked(requireDistrictScope).mockRejectedValue(
         new Error("FORBIDDEN_DISTRICT"),
       );
 
       await expect(
         reportService.submitReport(
-          { ...validReportData, farmerId: mockFarmerId, districtId: 99 },
-          mockOfficeUserId,
-          "office_assisted",
+          { ...validReportData, districtId: 99 },
+          officeUserId,
+          "web",
         ),
       ).rejects.toThrow("FORBIDDEN_DISTRICT");
+      expect(db.transaction).not.toHaveBeenCalled();
+    });
+
+    it("lets admin skip the farmer-profile and district checks", async () => {
+      vi.mocked(getRoles).mockResolvedValue(["admin"]);
+      vi.mocked(db.select).mockReturnValueOnce(
+        selectLimit([{ id: cropId }]) as any,
+      );
+
+      const result = await reportService.submitReport(
+        validReportData,
+        "admin-1",
+        "web",
+      );
+
+      expect(requireDistrictScope).not.toHaveBeenCalled();
+      expect(result.reportId).toBe(mockReportId);
     });
   });
 
-  describe("Photo upload validation", () => {
-    it("validates MIME type (JPEG/PNG only)", async () => {
-      // This is tested via the upload-url route schema
-      const validMimeTypes = ["image/jpeg", "image/png"];
-      // Invalid MIME types would be rejected by zod enum
-      expect(validMimeTypes).toContain("image/jpeg");
-      expect(validMimeTypes).toContain("image/png");
+  describe("Validation and persistence", () => {
+    it("rejects an unknown crop", async () => {
+      vi.mocked(getRoles).mockResolvedValue(["office"]);
+      vi.mocked(requireDistrictScope).mockResolvedValue(undefined);
+      vi.mocked(db.select).mockReturnValueOnce(selectLimit([]) as any);
+
+      await expect(
+        reportService.submitReport(validReportData, officeUserId, "web"),
+      ).rejects.toThrow("CROP_NOT_FOUND");
+      expect(db.transaction).not.toHaveBeenCalled();
     });
 
-    it("enforces max 5 photos per report", async () => {
-      // The limit is enforced in the service
-      const maxPhotos = 5;
-      // Test passes if service checks photo count before insertion
-      expect(maxPhotos).toBe(5);
+    it("inserts the report as 'submitted' with the channel and creator", async () => {
+      vi.mocked(getRoles).mockResolvedValue(["office"]);
+      vi.mocked(requireDistrictScope).mockResolvedValue(undefined);
+      vi.mocked(db.select).mockReturnValueOnce(
+        selectLimit([{ id: cropId }]) as any,
+      );
+
+      let inserted: any;
+      tx.insert.mockImplementationOnce(() => ({
+        values: vi.fn((v: any) => {
+          inserted = v;
+          return { returning: vi.fn().mockResolvedValue([{ reportId: 7 }]) };
+        }),
+      }));
+
+      const result = await reportService.submitReport(
+        validReportData,
+        officeUserId,
+        "office_assisted",
+      );
+
+      expect(inserted).toMatchObject({
+        cropId,
+        districtId,
+        channel: "office_assisted",
+        status: "submitted",
+        createdBy: officeUserId,
+      });
+      expect(result).toEqual({ reportId: 7, reportCode: "RPT-2026-000007" });
+      expect(tx.update).toHaveBeenCalledTimes(1);
     });
 
-    it("validates file size limit (5MB)", async () => {
-      const maxSizeBytes = 5 * 1024 * 1024; // 5MB
-      expect(maxSizeBytes).toBe(5242880);
+    it("inserts one row per attached photo", async () => {
+      vi.mocked(getRoles).mockResolvedValue(["office"]);
+      vi.mocked(requireDistrictScope).mockResolvedValue(undefined);
+      vi.mocked(db.select).mockReturnValueOnce(
+        selectLimit([{ id: cropId }]) as any,
+      );
+
+      await reportService.submitReport(
+        {
+          ...validReportData,
+          photos: [
+            { fileId: "f1", url: "http://x/1.jpg", caption: "leaf" },
+            { fileId: "f2", url: "http://x/2.jpg", caption: "stem" },
+          ],
+        },
+        officeUserId,
+        "web",
+      );
+
+      expect(tx.insert).toHaveBeenCalledTimes(3);
     });
   });
 });

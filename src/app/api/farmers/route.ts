@@ -2,7 +2,6 @@ import { db } from "@/lib/db";
 import { listFarmers, registerFarmer } from "@/server/services/farmer";
 import {
   farmerRegistrationSchema,
-  reportFiltersSchema,
 } from "@/server/validators";
 import { getSession, getRoles } from "@/lib/auth/session";
 import { createApiResponse, handleApiError } from "@/server/actions/http";
@@ -44,7 +43,9 @@ export async function GET(request: Request) {
         : undefined,
     };
 
-    const result = await listFarmers(session.user.id, filters);
+    const result = await listFarmers({
+      ...filters
+    });
     return createApiResponse(result.data, {
       page: result.page,
       pageSize: result.pageSize,

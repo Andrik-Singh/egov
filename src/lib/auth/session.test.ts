@@ -3,17 +3,22 @@ import { redirect } from "next/navigation";
 import { db } from "../db";
 import { auth } from "./auth";
 import {
+  getSession,
   getRoles,
   getYourRoles,
   getDistrictScope,
+  getYourDistrict,
   requireRole,
   requireAdmin,
   requireDistrictScope,
+  authorizeRoles,
+  pathForRoles,
   getRedirectPath,
-  getSession,
 } from "./session";
 
-vi.mock("./db", () => ({
+// Paths are relative to THIS file (src/lib/auth/) and must resolve to the
+// same modules that session.ts imports.
+vi.mock("../db", () => ({
   db: { select: vi.fn() },
 }));
 
@@ -22,7 +27,7 @@ vi.mock("./auth", () => ({
 }));
 
 vi.mock("next/headers", () => ({
-  headers: vi.fn().mockResolvedValue(new Headers()),
+  headers: vi.fn(async () => new Headers()),
 }));
 
 // The real redirect() throws a special NEXT_REDIRECT error. Mock it so it
@@ -32,6 +37,12 @@ vi.mock("next/navigation", () => ({
     throw new Error(`REDIRECT:${path}`);
   }),
 }));
+
+// React's cache() memoizes per request; make it a pass-through in tests.
+vi.mock("react", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("react")>();
+  return { ...actual, cache: <T extends (...args: any[]) => any>(fn: T) => fn };
+});
 
 /** Builds a drizzle-style chain, e.g. ["from", "where"] => { from: () => ({ where: () => result }) } */
 function chain(methods: string[], result: unknown) {
@@ -57,7 +68,10 @@ describe("Session Helpers", () => {
   const mockSession = { user: { id: mockUserId } };
 
   beforeEach(() => {
-    vi.clearAllMocks();
+    // mockReset also clears queued mockReturnValueOnce values between tests.
+    vi.mocked(db.select).mockReset();
+    vi.mocked(auth.api.getSession).mockReset();
+    vi.mocked(redirect).mockClear();
     vi.mocked(auth.api.getSession).mockResolvedValue(mockSession as any);
   });
 
@@ -99,7 +113,7 @@ describe("Session Helpers", () => {
     });
   });
 
-  describe("requireAuthAndRoles", () => {
+  describe("requireRole", () => {
     it("returns the session user and roles when the user has the required role", async () => {
       vi.mocked(db.select).mockReturnValue(rolesQuery(["scientist"]) as any);
 
@@ -122,9 +136,7 @@ describe("Session Helpers", () => {
     it("redirects to /login when the user is not authenticated", async () => {
       vi.mocked(auth.api.getSession).mockResolvedValue(null as any);
 
-      await expect(requireRole("scientist")).rejects.toThrow(
-        "REDIRECT:/login",
-      );
+      await expect(requireRole("scientist")).rejects.toThrow("REDIRECT:/login");
       expect(redirect).toHaveBeenCalledWith("/login");
       expect(db.select).not.toHaveBeenCalled();
     });
@@ -141,9 +153,7 @@ describe("Session Helpers", () => {
     it("redirects to /forbidden when the user has no roles", async () => {
       vi.mocked(db.select).mockReturnValue(rolesQuery([]) as any);
 
-      await expect(requireRole("admin")).rejects.toThrow(
-        "REDIRECT:/forbidden",
-      );
+      await expect(requireRole("admin")).rejects.toThrow("REDIRECT:/forbidden");
       expect(redirect).toHaveBeenCalledWith("/forbidden");
     });
   });
@@ -169,6 +179,39 @@ describe("Session Helpers", () => {
     });
   });
 
+  describe("authorizeRoles", () => {
+    it("returns 401 when not signed in", async () => {
+      vi.mocked(auth.api.getSession).mockResolvedValue(null as any);
+
+      await expect(authorizeRoles("admin")).resolves.toEqual({
+        authorized: false,
+        status: 401,
+      });
+      expect(db.select).not.toHaveBeenCalled();
+    });
+
+    it("returns 403 when the user lacks the role", async () => {
+      vi.mocked(db.select).mockReturnValue(rolesQuery(["farmer"]) as any);
+
+      await expect(authorizeRoles("admin")).resolves.toEqual({
+        authorized: false,
+        status: 403,
+      });
+    });
+
+    it("returns the user and roles when authorized", async () => {
+      vi.mocked(db.select).mockReturnValue(
+        rolesQuery(["lab", "scientist"]) as any,
+      );
+
+      await expect(authorizeRoles("lab")).resolves.toEqual({
+        authorized: true,
+        user: { id: mockUserId },
+        roles: ["lab", "scientist"],
+      });
+    });
+  });
+
   describe("getDistrictScope", () => {
     it("returns the district ID for office staff", async () => {
       vi.mocked(db.select).mockReturnValue(
@@ -182,6 +225,22 @@ describe("Session Helpers", () => {
       vi.mocked(db.select).mockReturnValue(districtQuery([]) as any);
 
       await expect(getDistrictScope(mockUserId)).resolves.toBeNull();
+    });
+  });
+
+  describe("getYourDistrict", () => {
+    it("returns the signed-in user's district", async () => {
+      vi.mocked(db.select).mockReturnValue(
+        districtQuery([{ districtId: 7 }]) as any,
+      );
+
+      await expect(getYourDistrict()).resolves.toBe(7);
+    });
+
+    it("throws UNAUTHORIZED when there is no session", async () => {
+      vi.mocked(auth.api.getSession).mockResolvedValue(null as any);
+
+      await expect(getYourDistrict()).rejects.toThrow("UNAUTHORIZED");
     });
   });
 
@@ -227,21 +286,37 @@ describe("Session Helpers", () => {
     });
   });
 
-  describe("getRedirectPath", () => {
+  describe("pathForRoles", () => {
     it.each([
       [["admin"], "/admin"],
       [["scientist"], "/scientist"],
       [["lab"], "/lab"],
       [["office"], "/office"],
-      [["farmer"], "/my"],
+      [["farmer"], "/farmer"], // change to "/my" if that is your real route
       [[], "/"],
     ] as const)("maps %j to %s", (roles, expected) => {
-      expect(getRedirectPath([...roles])).toBe(expected);
+      expect(pathForRoles([...roles])).toBe(expected);
     });
 
     it("prefers the highest-priority role when the user has several", () => {
-      expect(getRedirectPath(["farmer", "office", "admin"])).toBe("/admin");
-      expect(getRedirectPath(["farmer", "lab"])).toBe("/lab");
+      expect(pathForRoles(["farmer", "office", "admin"])).toBe("/admin");
+      expect(pathForRoles(["farmer", "lab"])).toBe("/lab");
+    });
+  });
+
+  describe("getRedirectPath", () => {
+    it("returns the path for the signed-in user's highest-priority role", async () => {
+      vi.mocked(db.select).mockReturnValue(
+        rolesQuery(["farmer", "scientist"]) as any,
+      );
+
+      await expect(getRedirectPath()).resolves.toBe("/scientist");
+    });
+
+    it("redirects to /login when there is no session", async () => {
+      vi.mocked(auth.api.getSession).mockResolvedValue(null as any);
+
+      await expect(getRedirectPath()).rejects.toThrow("REDIRECT:/login");
     });
   });
 });

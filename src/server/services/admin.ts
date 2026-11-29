@@ -11,12 +11,15 @@ import {
 } from "@/lib/db/schema/business-schema";
 import { user } from "@/lib/db/schema/auth-schema";
 import { auth } from "@/lib/auth/auth";
-import type { AppRole } from "@/lib/permissions";
-import { authorizeRoles, getRoles, getSession, getYourRoles } from "@/lib/auth/session";
+import { AppRole, authorizeRoles, getRoles, getSession, getYourRoles } from "@/lib/auth/session";
 
 
 async function authorizeAdmin() {
-  return await authorizeRoles('admin')
+  const result = await authorizeRoles("admin");
+  if (!result.authorized) {
+    throw new Error(result.status === 401 ? "UNAUTHORIZED" : "FORBIDDEN");
+  }
+  return result;
 }
 
 /** Result shape for staff list. */
@@ -198,10 +201,6 @@ export async function createStaff(data: {
   }
   return { userId };
 }
-/**
- * Update staff user (admin only).
- * Can update role, district, office, designation.
- */
 export async function updateStaff(data: {
   userId: string;
   role?: AppRole;

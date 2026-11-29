@@ -22,9 +22,10 @@ vi.mock("@/lib/db", () => ({
   },
 }));
 
-// Mock session helpers
-vi.mock("@/lib/session", () => ({
+vi.mock("@/lib/auth/session", () => ({
   getRoles: vi.fn(),
+  getYourRoles: vi.fn(),
+  getSession: vi.fn(),
   requireDistrictScope: vi.fn(),
   getDistrictScope: vi.fn(),
 }));

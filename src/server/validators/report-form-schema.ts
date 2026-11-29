@@ -91,6 +91,7 @@ export const reportListItemSchema = z.object({
   createdAt: z.date(),
   photoCount: z.number().int(),
   sampleStatus: z.string().nullable(),
+  suspectedDiseaseId:z.number().nullable()
 });
 export type ReportListItem = z.infer<typeof reportListItemSchema>;
 

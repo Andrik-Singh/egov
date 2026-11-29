@@ -156,9 +156,20 @@ export async function getDisease(diseaseId?: number):Promise<DiseaseItem[]> {
   return rows
 }
 
-export async function getDiseaseByCrop(cropId:number) {
-  const rows = await db.select().from(cropDiseases).where(eq(cropDiseases.cropId, cropId)).orderBy(cropDiseases.diseaseId)
-  return rows
+export async function getDiseaseByCrop(cropId: number) {
+  return db
+    .select({
+      diseaseId: cropDiseases.diseaseId,
+      diseaseNameEn: diseases.nameEn,
+      diseaseNameNe: diseases.nameNe,
+    })
+    .from(cropDiseases)
+    .innerJoin(
+      diseases,
+      eq(cropDiseases.diseaseId, diseases.id)
+    )
+    .where(eq(cropDiseases.cropId, cropId))
+    .orderBy(cropDiseases.diseaseId);
 }
 
 export function parseAgriOfficeFilters(sp: {
