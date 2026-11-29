@@ -1,4 +1,3 @@
-import { diseaseReports } from "@/lib/db/schema";
 import { z } from "zod";
 
 export const severitySchema = z.enum(["low", "moderate", "high", "unknown"]);

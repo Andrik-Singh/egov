@@ -3,7 +3,7 @@ export type Crop = {
   nameEn: string;
   nameNe: string | null;
   isActive: boolean;
-  photos?: string;
+  photos?: string | null;
 };
 
 export function CropCard({ crop }: { crop: Crop }) {

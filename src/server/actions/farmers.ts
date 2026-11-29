@@ -84,7 +84,7 @@ export async function listFarmersAction(
     throw new Error("UNAUTHORIZED");
   }
 
-  return listFarmers(session.user.id, filters);
+  return listFarmers(filters);
 }
 
 /** Get a single farmer. */

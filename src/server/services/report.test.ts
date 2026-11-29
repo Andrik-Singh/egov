@@ -236,6 +236,17 @@ describe("Report Service - Business Rules", () => {
         selectLimit([{ id: cropId }]) as any,
       );
 
+      // record every payload passed to .values()
+      const valuesCalls: any[] = [];
+      tx.insert.mockImplementation(() => ({
+        values: vi.fn((v: any) => {
+          valuesCalls.push(v);
+          const p: any = Promise.resolve(undefined);
+          p.returning = vi.fn().mockResolvedValue([{ reportId: mockReportId }]);
+          return p;
+        }),
+      }));
+
       await reportService.submitReport(
         {
           ...validReportData,
@@ -247,8 +258,12 @@ describe("Report Service - Business Rules", () => {
         officeUserId,
         "web",
       );
-
-      expect(tx.insert).toHaveBeenCalledTimes(3);
+      const photoRows = valuesCalls.slice(1).flat();
+      expect(photoRows).toHaveLength(2);
+      expect(photoRows).toEqual([
+        expect.objectContaining({ reportId: mockReportId, url: "http://x/1.jpg" }),
+        expect.objectContaining({ reportId: mockReportId, url: "http://x/2.jpg" }),
+      ]);
     });
   });
 });

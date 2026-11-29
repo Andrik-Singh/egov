@@ -19,11 +19,8 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { useTranslations } from "@/components/providers/translation-provider";
-import type { listReports } from "@/server/services/report";
-
-export type ReportListItem = Awaited<
-  ReturnType<typeof listReports>
->["data"][number];
+import type { ReportListResult } from "@/server/validators/report-form-schema";
+export type ReportListItem = ReportListResult["data"][number];
 
 export const STATUS_STYLES: Record<ReportListItem["status"], string> = {
   submitted: "border-blue-500/30 bg-blue-500/10 text-blue-700 dark:text-blue-300",

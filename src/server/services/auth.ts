@@ -1,7 +1,7 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { farmers, userRoles, user } from "@/lib/db/schema";
-import type { AppRole } from "@/lib/permissions";
+import { AppRole } from "@/lib/auth/session";
 
 /**
  * Auth-related service functions.
